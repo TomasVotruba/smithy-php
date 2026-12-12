@@ -4,7 +4,7 @@ BENCHMARK_PHP ?= $(PHP) -d opcache.enable_cli=1 -d opcache.jit=tracing -d opcach
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install autoload test lint static-analysis check codegen codegen-output codegen-output-check license-check package-manifests-check declared-dependencies-check composer-validate clean benchmark benchmark-generate benchmark-serde benchmark-client benchmark-update-results benchmark-clean
+.PHONY: help install autoload test lint static-analysis check codegen codegen-output codegen-output-check license-check package-manifests-check declared-dependencies-check composer-validate changelog-add changelog-check changelog-compile clean benchmark benchmark-generate benchmark-serde benchmark-client benchmark-update-results benchmark-clean
 .NOTPARALLEL: check benchmark
 
 help: ## List available targets
@@ -34,6 +34,7 @@ check: ## Run checks used by CI
 	$(MAKE) package-manifests-check
 	$(MAKE) declared-dependencies-check
 	$(MAKE) composer-validate
+	$(MAKE) changelog-check
 
 codegen: ## Run the code generator; pass options with ARGS
 	$(COMPOSER) codegen $(if $(ARGS),-- $(ARGS))
@@ -58,6 +59,15 @@ composer-validate: ## Validate the root and package manifests with Composer
 	@for manifest in src/*/composer.json; do \
 		$(COMPOSER) validate --strict "$$manifest" || exit 1; \
 	done
+
+changelog-add: ## Add a changelog entry; pass flags with ARGS, e.g. ARGS="--type=bugfix --packages=core --description=..."
+	$(PHP) tools/changelog/add.php $(ARGS)
+
+changelog-check: ## Validate the files in .changes/nextrelease
+	$(PHP) tools/changelog/check.php
+
+changelog-compile: ## Write entries into the changelogs; VERSION=<version>
+	$(PHP) tools/changelog/compile.php $(VERSION)
 
 clean: ## Remove generated build and test artifacts
 	rm -rf build .phpunit.cache
