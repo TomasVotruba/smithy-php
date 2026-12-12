@@ -41,5 +41,4 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           BASE_REF: ${{ github.base_ref }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
         run: php tools/changelog/check.php --base="origin/$BASE_REF"
