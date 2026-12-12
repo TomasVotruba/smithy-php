@@ -81,6 +81,9 @@ final class EndpointOperationOperation implements OperationInterface
                     'method' => 'POST',
                     'uri' => '/EndpointOperation'
                 ]
+            ],
+            directTraitsById: [
+                'smithy.api#endpoint' => ['hostPrefix' => 'foo.']
             ]
         );
     }

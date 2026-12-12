@@ -76,7 +76,10 @@ final class EndpointWithHostLabelOperationOperation implements OperationInterfac
     {
         return self::$SCHEMA ??= new Schema(
             id: 'aws.protocoltests.json#EndpointWithHostLabelOperation',
-            type: ShapeType::Operation
+            type: ShapeType::Operation,
+            directTraitsById: [
+                'smithy.api#endpoint' => ['hostPrefix' => 'foo.{label}.']
+            ]
         );
     }
 

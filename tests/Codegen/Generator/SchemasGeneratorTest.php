@@ -47,6 +47,7 @@ final class SchemasGeneratorTest extends TestCase
     ];
 
     private const DIRECT_TRAIT_IDS = [
+        'smithy.api#endpoint',
         'smithy.rules#contextParam',
         'smithy.rules#operationContextParams',
         'smithy.rules#staticContextParams'

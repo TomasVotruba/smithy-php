@@ -39,12 +39,14 @@ use Smithy\Client\Auth\{
     AuthSchemeResolverInterface,
     StaticAuthSchemeResolver
 };
+use Smithy\Client\Dynamic\DynamicOperation;
 use Smithy\Client\Endpoint\{
     EndpointResolverInterface,
     StaticEndpointResolver
 };
 use Smithy\Client\Interceptor\{
     AbstractInterceptor,
+    HostPrefixInterceptor,
     HttpChecksumInterceptor,
     InputContext,
     InterceptorChain,
@@ -88,6 +90,7 @@ use Smithy\Http\Message\{
     Uri
 };
 use Smithy\Protocol\ClientProtocolInterface;
+use Smithy\Protocol\RpcV2\RpcV2CborClientProtocol;
 use Smithy\Tests\Async\Utils\RecordingEventLoopFixture;
 use Smithy\Tests\Auth\Utils\NotFoundResolverFixture;
 use Smithy\Tests\Client\Fake\{
@@ -101,6 +104,7 @@ use Smithy\Tests\Client\Fake\{
 use Smithy\Tests\Client\Auth\Utils\NullResolverSchemeFixture;
 use Smithy\Tests\Client\Utils\{
     AttemptObserverFixture,
+    HostPrefixServiceFixture,
     NonApplyingInterceptorFixture,
     NullExpiryIdentityFixture
 };
@@ -177,6 +181,124 @@ final class ClientPipelineTest extends TestCase
             (string) $serializedRequest->getBody(),
             (string) $http->sentRequests[0]->getBody()
         );
+    }
+
+    public function testHostPrefixReachesHostHeaderAndSigner(): void
+    {
+        $signed = [];
+        [$pipeline, $http, $operation] = $this->hostPrefixPipeline(
+            'https://example.test',
+            'GetLabel',
+            $signed
+        );
+
+        $pipeline->execute(
+            $operation,
+            $operation->createInputFromValue(['label' => 'bar'])
+        );
+
+        $this->assertSame(
+            ['foo.bar.example.test foo.bar.example.test'],
+            $signed
+        );
+        $this->assertSame(
+            'https://foo.bar.example.test/service/Things/operation/GetLabel',
+            (string) $http->sentRequests[0]->getUri()
+        );
+        $this->assertSame(
+            'foo.bar.example.test',
+            $http->sentRequests[0]->getHeaderLine('Host')
+        );
+    }
+
+    public function testRetryDoesNotRepeatHostPrefix(): void
+    {
+        $signed = [];
+        $http = (new MockHttpClient())
+            ->queueException(new \RuntimeException('temporary'));
+        [$pipeline, , $operation] = $this->hostPrefixPipeline(
+            'https://example.test',
+            'GetLabel',
+            $signed,
+            $http,
+            $this->retryOnceStrategy()
+        );
+
+        $pipeline->execute(
+            $operation,
+            $operation->createInputFromValue(['label' => 'bar'])
+        );
+
+        $this->assertCount(2, $http->sentRequests);
+        $this->assertSame(
+            [
+                'foo.bar.example.test foo.bar.example.test',
+                'foo.bar.example.test foo.bar.example.test'
+            ],
+            $signed
+        );
+        $this->assertSame(
+            'foo.bar.example.test',
+            $http->sentRequests[1]->getUri()->getHost()
+        );
+    }
+
+    public function testHostPrefixKeepsEndpointPortAndPath(): void
+    {
+        $signed = [];
+        [$pipeline, $http, $operation] = $this->hostPrefixPipeline(
+            'https://example.test:8443/base',
+            'GetPrefix',
+            $signed
+        );
+
+        $pipeline->execute($operation, $operation->createInputFromValue());
+
+        $this->assertSame(
+            'https://foo.example.test:8443/base/service/Things/operation/'
+                . 'GetPrefix',
+            (string) $http->sentRequests[0]->getUri()
+        );
+        $this->assertSame(
+            'foo.example.test:8443',
+            $http->sentRequests[0]->getHeaderLine('Host')
+        );
+        $this->assertSame(['foo.example.test foo.example.test:8443'], $signed);
+    }
+
+    public function testHostPrefixAppliesAfterTransportOverrides(): void
+    {
+        $signed = [];
+        [$pipeline, $http, $operation] = $this->hostPrefixPipeline(
+            'https://example.test',
+            'GetPrefix',
+            $signed
+        );
+
+        // Transport overrides apply after the endpoint and before
+        // modifyBeforeSigning, so the prefix sets the Host header last.
+        $pipeline->execute(
+            $operation,
+            $operation->createInputFromValue(),
+            RequestOverrideConfig::fromArray([
+                '@http' => [
+                    'headers' => [
+                        'Host' => 'custom.example',
+                        'x-override' => 'kept'
+                    ]
+                ]
+            ])
+        );
+
+        $this->assertSame(
+            'foo.example.test',
+            $http->sentRequests[0]->getHeaderLine('Host')
+        );
+        $this->assertSame(
+            'kept',
+            $http->sentRequests[0]->getHeaderLine('x-override')
+        );
+        $this->assertSame(['foo.example.test foo.example.test'], $signed);
     }
 
     public function testSkipsInterceptorsThatDoNotApplyToOperation(): void
@@ -2355,6 +2477,69 @@ final class ClientPipelineTest extends TestCase
         );
 
         return [new ClientPipeline($config), $http, $protocol];
+    }
+
+    /**
+     * Build a pipeline for an operation of the host prefix fixture.
+     *
+     * The signer appends "<URI host> <Host header>" to `$signed` for each
+     * request it signs. The transport echoes the request body.
+     *
+     * @param list<string> $signed
+     *
+     * @return array{ClientPipeline, MockHttpClient, DynamicOperation}
+     */
+    private function hostPrefixPipeline(
+        string $endpoint,
+        string $operationName,
+        array &$signed,
+        ?MockHttpClient $http = null,
+        ?RetryStrategyInterface $retryStrategy = null
+    ): array
+    {
+        $service = HostPrefixServiceFixture::service();
+        $http ??= new MockHttpClient();
+        $http->fallbackHandler(
+            static fn(RequestInterface $request): Response => new Response(
+                headers: ['Smithy-Protocol' => 'rpc-v2-cbor'],
+                body: (string) $request->getBody()
+            )
+        );
+        $signer = $this->createMock(SignerInterface::class);
+        $signer->method('sign')->willReturnCallback(
+            static function (
+                TransportRequestInterface $request,
+                IdentityInterface $identity,
+                array $properties = []
+            ) use (&$signed): SignerResult {
+                $httpRequest = HttpTransportRequest::expect($request)->request;
+                $signed[] = $httpRequest->getUri()->getHost() . ' '
+                    . $httpRequest->getHeaderLine('Host');
+
+                return new SignerResult($request);
+            }
+        );
+        $config = new ClientConfig(
+            protocol: new RpcV2CborClientProtocol($service),
+            transport: new \Smithy\Http\Client\HttpClientTransport($http),
+            endpointResolver: new StaticEndpointResolver(
+                new Endpoint($endpoint)
+            ),
+            interceptors: new InterceptorChain(new HostPrefixInterceptor()),
+            retryStrategy: $retryStrategy ?? NoRetryStrategy::instance(),
+            supportedAuthSchemes: [
+                new TestAuthSchemeFixture('smithy.test#auth', null, $signer)
+            ],
+            authSchemeResolver: new StaticAuthSchemeResolver([
+                'smithy.test#auth'
+            ])
+        );
+
+        return [
+            new ClientPipeline($config),
+            $http,
+            HostPrefixServiceFixture::operation($operationName, $service)
+        ];
     }
 
     private function installFakeEventLoop(): RecordingEventLoopFixture

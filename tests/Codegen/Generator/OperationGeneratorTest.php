@@ -9,13 +9,16 @@ declare(strict_types=1);
 
 namespace Smithy\Tests\Codegen\Generator;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Smithy\Codegen\CodeGenerator;
 use Smithy\Codegen\CodegenSettings;
+use Smithy\Codegen\Generator\GeneratedFile;
 use Smithy\Codegen\Generator\OperationGenerator;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProvider;
 use Smithy\Core\Serde\Schema;
+use Smithy\Tests\Core\Model\Utils\HostPrefixModelFixture;
 
 final class OperationGeneratorTest extends TestCase
 {
@@ -482,6 +485,50 @@ final class OperationGeneratorTest extends TestCase
         );
     }
 
+    public function testPreservesEndpointHostPrefixById(): void
+    {
+        $file = $this->generateHostPrefixOperation(
+            HostPrefixModelFixture::model('data.')
+        );
+        $labelFile = $this->generateHostPrefixOperation(
+            HostPrefixModelFixture::model('{foo}.data.', ['foo' => null])
+        );
+
+        $this->assertStringContainsString(
+            "'smithy.api#endpoint' => ['hostPrefix' => 'data.']",
+            $file->content
+        );
+        $this->assertStringContainsString(
+            "'smithy.api#endpoint' => ['hostPrefix' => '{foo}.data.']",
+            $labelFile->content
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $model
+     */
+    #[DataProvider('boundHostLabelProvider')]
+    public function testKeepsHostPrefixThatEndpointRulesBind(
+        array $model,
+        string $hostPrefix
+    ): void
+    {
+        $file = $this->generateHostPrefixOperation($model);
+
+        $this->assertStringContainsString(
+            "'smithy.api#endpoint' => ['hostPrefix' => '{$hostPrefix}']",
+            $file->content
+        );
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public static function boundHostLabelProvider(): array
+    {
+        return HostPrefixModelFixture::boundLabelCases();
+    }
+
     public function testCountsConfiguredAuthSchemeIds(): void
     {
         $model = SmithyModel::fromJson(\json_encode([
@@ -878,6 +925,27 @@ PHP);
             'public function getRequestTarget(): string',
             $file->content
         );
+    }
+
+    /**
+     * @param array<string, mixed> $model
+     */
+    private function generateHostPrefixOperation(array $model): GeneratedFile
+    {
+        $smithyModel = SmithyModel::fromJson(
+            \json_encode($model, JSON_THROW_ON_ERROR)
+        );
+        $settings = new CodegenSettings(
+            namespace: 'Smithy\\Example',
+            outputDir: '/tmp/out',
+            organization: 'flat'
+        );
+
+        return (new OperationGenerator(
+            $smithyModel,
+            new PhpSymbolProvider($smithyModel, $settings),
+            $settings
+        ))->generate(HostPrefixModelFixture::OPERATION_ID);
     }
 
     /**

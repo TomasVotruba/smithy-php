@@ -75,7 +75,10 @@ final class EndpointOperationOperation implements OperationInterface
     {
         return self::$SCHEMA ??= new Schema(
             id: 'aws.protocoltests.query#EndpointOperation',
-            type: ShapeType::Operation
+            type: ShapeType::Operation,
+            directTraitsById: [
+                'smithy.api#endpoint' => ['hostPrefix' => 'foo.']
+            ]
         );
     }
 

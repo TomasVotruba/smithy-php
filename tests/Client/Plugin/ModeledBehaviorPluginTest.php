@@ -12,6 +12,7 @@ namespace Smithy\Tests\Client\Plugin;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Smithy\Client\Plugin\{
+    HostPrefixPlugin,
     HttpChecksumPlugin,
     ModeledBehaviorPlugin,
     RequestCompressionPlugin
@@ -29,7 +30,8 @@ final class ModeledBehaviorPluginTest extends TestCase
         self::assertEquals(
             [
                 new RequestCompressionPlugin(),
-                new HttpChecksumPlugin()
+                new HttpChecksumPlugin(),
+                new HostPrefixPlugin()
             ],
             ModeledBehaviorPlugin::instance()->getChildPlugins()
         );

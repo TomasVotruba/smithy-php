@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Smithy\Tests\Core\Serde;
 
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Smithy\Codec\Json\JsonCodec;
 use Smithy\Core\Model\SmithyModel;
@@ -22,6 +23,7 @@ use Smithy\Core\Serde\{
 use Smithy\Core\Shape\Document\StructDocument;
 use Smithy\Core\Shape\ShapeType;
 use Smithy\Http\Message\StringRequestStream;
+use Smithy\Tests\Core\Model\Utils\HostPrefixModelFixture;
 use Smithy\Tests\Core\Serde\Utils\SchemaMemberFixture;
 
 #[CoversClass(SchemaConverter::class)]
@@ -258,6 +260,53 @@ final class SchemaConverterTest extends TestCase
                 'smithy.rules#staticContextParams'
             )
         );
+    }
+
+    public function testOperationKeepsEndpointHostPrefixDirect(): void
+    {
+        $operation = self::hostPrefixOperation(
+            HostPrefixModelFixture::model('data.')
+        );
+        $labelOperation = self::hostPrefixOperation(
+            HostPrefixModelFixture::model('{foo}.data.', ['foo' => null])
+        );
+
+        self::assertArrayNotHasKey(
+            'smithy.api#endpoint',
+            $operation->getTraitsById()
+        );
+        self::assertSame(
+            ['hostPrefix' => 'data.'],
+            $operation->getDirectTraitById('smithy.api#endpoint')
+        );
+        self::assertSame(
+            ['hostPrefix' => '{foo}.data.'],
+            $labelOperation->getDirectTraitById('smithy.api#endpoint')
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $model
+     */
+    #[DataProvider('boundHostLabelProvider')]
+    public function testKeepsHostPrefixThatEndpointRulesBind(
+        array $model,
+        string $hostPrefix
+    ): void
+    {
+        self::assertSame(
+            ['hostPrefix' => $hostPrefix],
+            self::hostPrefixOperation($model)
+                ->getDirectTraitById('smithy.api#endpoint')
+        );
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public static function boundHostLabelProvider(): array
+    {
+        return HostPrefixModelFixture::boundLabelCases();
     }
 
     public function testOperationErrorsIncludeAllContainingServiceErrors(): void
@@ -666,6 +715,15 @@ final class SchemaConverterTest extends TestCase
                 SchemaMemberFixture::get($next->getSchema(), 'name')
             )
         );
+    }
+
+    /**
+     * @param array<string, mixed> $model
+     */
+    private static function hostPrefixOperation(array $model): Schema
+    {
+        return (new SchemaConverter(SmithyModel::fromArray($model)))
+            ->getSchema(HostPrefixModelFixture::OPERATION_ID);
     }
 
     private function recursiveCollectionModel(): SmithyModel

@@ -125,6 +125,7 @@ final class SchemaTraits
      * Traits read by shape ID from the operation's own declaration.
      */
     public const DIRECT_OPERATION_BY_ID = [
+        'smithy.api#endpoint' => true,
         'smithy.rules#operationContextParams' => true,
         'smithy.rules#staticContextParams' => true
     ];

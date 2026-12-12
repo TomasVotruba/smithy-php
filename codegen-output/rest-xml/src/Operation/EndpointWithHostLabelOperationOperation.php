@@ -82,6 +82,9 @@ final class EndpointWithHostLabelOperationOperation implements OperationInterfac
                     'method' => 'POST',
                     'uri' => '/EndpointWithHostLabelOperation'
                 ]
+            ],
+            directTraitsById: [
+                'smithy.api#endpoint' => ['hostPrefix' => 'foo.{label}.']
             ]
         );
     }
