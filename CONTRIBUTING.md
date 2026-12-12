@@ -57,7 +57,8 @@ answer the prompts, or pass `--type`, `--packages` and `--description`. The file
 * `description` is one sentence for the release notes.
 
 All packages share one version. At release time a maintainer runs `composer changelog:compile -- <version>`, which writes
-`CHANGELOG.md` and the `CHANGELOG.md` of each affected package, and deletes the entries. A pull request that needs no
+`CHANGELOG.md` and the `CHANGELOG.md` of each affected package, merges the entries into `.changes/<version>`, and
+deletes `.changes/nextrelease/`, which exists again when the next entry is added. A pull request that needs no
 entry gets the `no-changelog` label from a maintainer; the check ignores the label when anyone else applied it.
 
 

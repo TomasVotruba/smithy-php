@@ -50,8 +50,9 @@ locally. It only matters once the packages are split and published.
    suffixes: Composer reads the stability from them.
 
    Then run `composer changelog:compile -- 0.1.0` and commit the result. It writes
-   `CHANGELOG.md` and each affected package's `CHANGELOG.md`, and deletes the
-   entries in `.changes/nextrelease`. Rolling back the release commit restores them.
+   `CHANGELOG.md` and each affected package's `CHANGELOG.md`, merges the entries
+   into `.changes/0.1.0`, and deletes `.changes/nextrelease`. Rolling back the
+   release commit restores them.
 
 2. **Tag the monorepo** on the release commit:
 
