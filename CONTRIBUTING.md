@@ -40,6 +40,28 @@ GitHub provides additional document on [forking a repository](https://help.githu
 [creating a pull request](https://help.github.com/articles/creating-a-pull-request/).
 
 
+## Changelog entries
+Every pull request adds one file to `.changes/nextrelease/`. Run `composer changelog:add` (or `make changelog-add`) and
+answer the prompts, or pass `--type`, `--packages` and `--description`. The file is named after your branch and holds:
+
+```json
+{
+    "type": "bugfix",
+    "packages": ["core", "http"],
+    "description": "Fix the retry delay for throttled responses."
+}
+```
+
+* `type` is one of `breaking`, `feature`, `enhancement`, `api-change`, `bugfix`, `docs` or `misc`.
+* `packages` lists names from `tools/split/packages.map` without the vendor (`core`, `protocol-aws`), or `["*"]` for all.
+* `description` is one sentence for the release notes.
+
+All packages share one version. At release time a maintainer runs `composer changelog:compile -- <version>`, which writes
+`CHANGELOG.md` and the `CHANGELOG.md` of each affected package, merges the entries into `.changes/<version>`, and
+deletes `.changes/nextrelease/`, which exists again when the next entry is added. A pull request that needs no
+entry gets the `no-changelog` label from a maintainer; the check ignores the label when anyone else applied it.
+
+
 ## Finding contributions to work on
 Looking at the existing issues is a great way to find something to contribute on. As our projects, by default, use the default GitHub issue labels (enhancement/bug/duplicate/help wanted/invalid/question/wontfix), looking at any 'help wanted' issues is a great place to start.
 

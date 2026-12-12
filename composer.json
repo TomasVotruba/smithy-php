@@ -60,6 +60,7 @@
             "Smithy\\ProtocolTests\\RestJson\\": "codegen-output/rest-json/src/",
             "Smithy\\ProtocolTests\\RestXml\\": "codegen-output/rest-xml/src/",
             "Smithy\\Benchmarks\\Serde\\Support\\": "benchmarks/serde/support/",
+            "Smithy\\Tools\\Changelog\\": "tools/changelog/",
             "Smithy\\Tools\\CodegenOutput\\": "tools/codegen-output/",
             "Smithy\\Tools\\PackageManifests\\": "tools/package-manifests/",
             "Smithy\\Tests\\": "tests/"
@@ -76,6 +77,9 @@
         "codegen-output:check": "php tools/codegen-output/generate.php --check",
         "license:check": "php tools/check-license-headers.php",
         "package-manifests:check": "php tools/package-manifests/check.php",
-        "dependencies:check": "php tools/check-declared-dependencies.php"
+        "dependencies:check": "php tools/check-declared-dependencies.php",
+        "changelog:add": "php tools/changelog/add.php",
+        "changelog:check": "php tools/changelog/check.php",
+        "changelog:compile": "php tools/changelog/compile.php"
     }
 }

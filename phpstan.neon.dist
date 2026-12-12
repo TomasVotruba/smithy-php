@@ -9,3 +9,4 @@ parameters:
         # checks those traits and the code the generator emits.
         - codegen-output
         - tests
+        - tools/changelog
