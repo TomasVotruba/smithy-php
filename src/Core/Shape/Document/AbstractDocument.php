@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Smithy\Core\Shape\Document;
 
+use Psr\Http\Message\StreamInterface;
 use Smithy\Core\Serde\Schema;
 use Smithy\Core\Serde\SerializableStructInterface;
 use Smithy\Core\Serde\ShapeSerializerInterface;
@@ -208,6 +209,15 @@ abstract class AbstractDocument implements DocumentInterface
     }
 
     /**
+     * @return StreamInterface Blob payload stream.
+     * @throws IncompatibleDocumentTypeException Unless overridden by a stream-carrying subclass.
+     */
+    public function asStream(): StreamInterface
+    {
+        throw $this->incompatible('stream');
+    }
+
+    /**
      * @return float Epoch seconds.
      * @throws IncompatibleDocumentTypeException Unless overridden by a timestamp-carrying subclass.
      */
@@ -402,13 +412,14 @@ abstract class AbstractDocument implements DocumentInterface
     /**
      * Build a {@see BlobDocument} from raw bytes or a blob wrapper.
      *
-     * @param string|BlobValue $bytes Blob payload or already-boxed blob marker.
+     * @param string|StreamInterface|BlobValue $bytes Blob payload, payload stream, or already-boxed
+     *                                                blob marker.
      * @param Schema|null $schema Schema to attach, or null for an untyped document.
      *
      * @return BlobDocument Document wrapping the bytes.
      */
     public static function fromBlob(
-        string|BlobValue $bytes,
+        string|StreamInterface|BlobValue $bytes,
         ?Schema $schema = null
     ): BlobDocument
     {
@@ -633,7 +644,12 @@ abstract class AbstractDocument implements DocumentInterface
                     $schema
                 );
             case ShapeType::Blob->value:
-                return new BlobDocument((string) $value, $schema);
+                return new BlobDocument(
+                    $value instanceof StreamInterface
+                        ? $value
+                        : (string) $value,
+                    $schema
+                );
             case ShapeType::Timestamp->value:
                 return new TimestampDocument((float) $value, $schema);
             case ShapeType::IntEnum->value:

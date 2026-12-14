@@ -42,7 +42,6 @@ The client rejects these conditions before HTTP transmission:
 | Condition | Current behavior |
 |---|---|
 | Unknown operation | Raises `InvalidArgumentException` |
-| Streaming blob input | Raises `LogicException` |
 | Event stream input or output | Raises `LogicException` |
 | Invalid request override | Raises `InvalidArgumentException` |
 | Empty auth preference | Raises `InvalidArgumentException` |
@@ -63,7 +62,7 @@ Unmodeled service errors use the protocol's `ApiException` fallback.
 | Requirement | Status | Evidence |
 |---|---|---|
 | Runtime model and schema conversion | Complete | Preview model path |
-| Shared generated and dynamic protocol behavior | Complete for non-streaming operations | Shared official RPC v2 CBOR suite and seven supported provider protocols |
+| Shared generated and dynamic protocol behavior | Complete for streaming blob and non-streaming operations | Shared official RPC v2 CBOR suite and seven supported provider protocols |
 | Generic client resolution and pipeline behavior | Complete for preview scope | Shared client pipeline |
 | AWS protocol, endpoint, retry, and auth configuration | Implementation alignment in progress | AWS dynamic runtime |
 | Generated-versus-dynamic AWS end-to-end call | Planned | Required before preview release |
@@ -85,7 +84,7 @@ items still need to align with it before the preview release:
 ## Deferred Validation
 
 - Replace or exclude the invalid empty AWS JSON healthcheck response fixture.
-- Add dynamic streaming after its value and lifetime contracts are designed.
+- Add dynamic event streams after their value and lifetime contracts are designed.
 
 ## Related Documents
 

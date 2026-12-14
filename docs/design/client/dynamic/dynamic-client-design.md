@@ -315,9 +315,9 @@ AWS configuration, flexible checksums, and standard retry behavior on top.
 | Authentication | No-auth by default, caller-configured HTTP bearer, and SigV4 in `aws-sdk-php` |
 | Errors | Modeled document exceptions and protocol-specific unmodeled exceptions |
 
-The preview rejects operations with streaming input or output members before
-input coercion and transmission. This covers streaming blobs and event
-streams.
+Streaming blob members take and return `StreamInterface` values. The preview
+rejects operations with event stream input or output members before input
+coercion and transmission.
 
 The runtime does not evaluate `smithy.rules#endpointRuleSet`. Dynamic
 endpoint execution requires `smithy.rules#endpointBdd`, a static endpoint, or

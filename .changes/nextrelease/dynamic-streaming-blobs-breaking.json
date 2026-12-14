@@ -1,0 +1,7 @@
+{
+    "type": "breaking",
+    "packages": [
+        "core"
+    ],
+    "description": "`BlobDocument::$bytes` is now typed `string|StreamInterface`."
+}

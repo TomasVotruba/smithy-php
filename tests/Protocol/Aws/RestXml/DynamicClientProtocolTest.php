@@ -108,8 +108,10 @@ final class DynamicClientProtocolTest extends RestXmlClientProtocolTestCase
         OperationInterface $operation
     ): bool
     {
-        return $operation->getInputStreamMember() !== null
-            || $operation->getOutputStreamMember() !== null;
+        return $operation->getInputStreamMember()?->resolveTarget()->type
+                === ShapeType::Union->value
+            || $operation->getOutputStreamMember()?->resolveTarget()->type
+                === ShapeType::Union->value;
     }
 
     private static function normalizeFixtureValue(

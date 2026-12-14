@@ -175,12 +175,26 @@ Protocol-specific unmodeled errors retain their existing exception behavior.
 
 ## Streaming Boundary
 
-The developer preview rejects operations with streaming input or output
-members before input coercion and transmission. This includes streaming blobs
-and event streams.
+Streaming blob members hold a PSR-7 `StreamInterface`. Input coercion accepts a
+`StreamInterface`, a `BlobValue`, or a string for a `@streaming` blob member.
+A stream passes through as the same instance. A `BlobValue` or string becomes
+a `Smithy\Http\Message\Stream` with the same contents. Blob members without
+`@streaming` hold strings.
 
-The existing protocol streaming contracts remain unchanged. Dynamic streaming
-requires a separate value and lifetime design.
+Protocols read the stream when they send the request. `HttpBindingSerializer`
+sends an `@httpPayload` stream body as the request body, and the request path
+is the one generated clients use. Retries follow the transport's body rules: a
+seekable stream is rewound for each attempt, and a non-seekable stream is sent
+once.
+
+The deserializer places the response body stream in the output, including an
+empty body. `StructDocument::getMember()` returns a `BlobDocument` that holds
+the stream. `BlobDocument::asStream()` returns the stream unread, and
+`BlobDocument::asBlob()` rewinds a seekable stream and reads it in full.
+
+The developer preview rejects operations with event stream (streaming union)
+input or output members before input coercion and transmission. The existing
+protocol streaming contracts are unchanged.
 
 ## Invariants
 

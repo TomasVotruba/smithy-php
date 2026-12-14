@@ -191,7 +191,7 @@ configuration type in the generic runtime.
 `DynamicClient::call()` performs these steps:
 
 1. Resolve the operation by modeled name.
-2. Reject streaming operations outside the preview.
+2. Reject event stream operations outside the preview.
 3. Parse the explicit request overrides, when provided.
 4. Call `DynamicOperation::createInputFromValue()` to validate and create the
    schema-backed input.
@@ -283,7 +283,7 @@ Input coercion completes before request overrides enter the pipeline.
 | Missing endpoint strategy | Client construction |
 | Invalid runtime registration | Client construction |
 | Unknown operation | Before input coercion |
-| Streaming preview exclusion | Before input coercion and transmission |
+| Event stream preview exclusion | Before input coercion and transmission |
 | Invalid input value | Input coercion |
 | Unsupported auth scheme | Pipeline auth selection |
 | Modeled service error | Protocol deserialization |

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Smithy\Core\Shape\Document;
 
+use Psr\Http\Message\StreamInterface;
 use Smithy\Core\Serde\Schema;
 use Smithy\Core\Serde\ShapeSerializerInterface;
 use Smithy\Core\Shape\ShapeType;
@@ -21,11 +22,11 @@ class BlobDocument extends AbstractDocument
     /**
      * Build a blob document.
      *
-     * @param string $bytes Blob payload.
+     * @param string|StreamInterface $bytes Blob payload, or a stream of it.
      * @param Schema|null $schema Schema to attach, or null for an untyped document.
      */
     public function __construct(
-        public readonly string $bytes,
+        public readonly string|StreamInterface $bytes,
         ?Schema $schema = null
     )
     {
@@ -43,13 +44,33 @@ class BlobDocument extends AbstractDocument
     }
 
     /**
-     * Return the raw blob bytes.
+     * Return the raw blob bytes. A held stream is rewound when seekable, then read in full.
      *
      * @return string Blob payload.
      */
     public function asBlob(): string
     {
-        return $this->bytes;
+        if (\is_string($this->bytes)) {
+            return $this->bytes;
+        }
+        if ($this->bytes->isSeekable()) {
+            $this->bytes->rewind();
+        }
+
+        return $this->bytes->getContents();
+    }
+
+    /**
+     * Return the held stream, unread.
+     *
+     * @return StreamInterface Blob payload stream.
+     * @throws IncompatibleDocumentTypeException When the document holds a string.
+     */
+    public function asStream(): StreamInterface
+    {
+        return \is_string($this->bytes)
+            ? throw $this->incompatible('stream')
+            : $this->bytes;
     }
 
     /**

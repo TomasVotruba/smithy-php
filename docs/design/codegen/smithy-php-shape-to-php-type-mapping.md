@@ -107,7 +107,7 @@ One concrete subclass per Smithy data-model type lives under `Smithy\Core\Shape\
 | `FloatDocument`, `DoubleDocument`               | `float`                                            | `asFloat`, `asDouble`                      |
 | `BigIntegerDocument`                            | `BigInteger` wrapper                               | `asBigInteger`                             |
 | `BigDecimalDocument`                            | `BigDecimal` wrapper                               | `asBigDecimal`                             |
-| `BlobDocument`                                  | raw `string` bytes                                 | `asBlob`                                   |
+| `BlobDocument`                                  | raw `string` bytes or a `StreamInterface`          | `asBlob`                                   |
 | `TimestampDocument`                             | `float` epoch seconds                              | `asTimestamp`                              |
 | `ListDocument`                                  | `list<AbstractDocument\|null>`                     | `asList`                                   |
 | `MapDocument`                                   | `array<string, AbstractDocument\|null>`            | `asMap`, `getMember(string)`               |
