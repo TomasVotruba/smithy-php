@@ -1,0 +1,8 @@
+{
+    "type": "bugfix",
+    "packages": [
+        "protocol",
+        "protocol-aws"
+    ],
+    "description": "Send no body for an unset restXml structure payload."
+}

@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Smithy\Tests\Protocol\Aws\RestXml;
 
+use Psr\Http\Message\RequestInterface;
 use Smithy\Auth\NoAuthScheme;
 use Smithy\Client\Auth\StaticAuthSchemeResolver;
 use Smithy\Client\ClientInterface;
@@ -110,6 +111,49 @@ final class DynamicClientProtocolTest extends RestXmlClientProtocolTestCase
     {
         return $operation->getInputStreamMember() !== null
             || $operation->getOutputStreamMember() !== null;
+    }
+
+    public function testSendsNoBodyForUnsetStructurePayload(): void
+    {
+        $request = $this->sendStructurePayload([]);
+
+        self::assertSame('', (string) $request->getBody());
+        self::assertFalse($request->hasHeader('Content-Type'));
+        self::assertFalse($request->hasHeader('Content-Length'));
+    }
+
+    public function testSendsElementForEmptyStructurePayload(): void
+    {
+        $request = $this->sendStructurePayload(['nested' => []]);
+
+        self::assertSame('<NestedPayload/>', (string) $request->getBody());
+        self::assertSame(
+            'application/xml',
+            $request->getHeaderLine('Content-Type')
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $input
+     */
+    private function sendStructurePayload(array $input): RequestInterface
+    {
+        $http = new MockHttpClient();
+        $client = $this->createClient($http, 'https://example.amazonaws.com');
+        self::assertInstanceOf(DynamicClient::class, $client);
+        $sentinel = new \RuntimeException('Request captured.');
+        $http->fallbackException($sentinel);
+
+        try {
+            $client->call('HttpPayloadWithStructure', $input);
+        } catch (\RuntimeException $error) {
+            if ($error !== $sentinel) {
+                throw $error;
+            }
+        }
+
+        return $http->getLastRequest()
+            ?? throw new \LogicException('No request was captured.');
     }
 
     private static function normalizeFixtureValue(
