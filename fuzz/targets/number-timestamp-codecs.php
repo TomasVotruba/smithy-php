@@ -150,8 +150,9 @@ function referenceTimestamp(TimestampFormat $format, string $value): ?float
 
 function checkBigNumber(string $bytes): void
 {
+    // The reference conversion needs gmp, which is optional.
     if (!extension_loaded('gmp')) {
-        throw new LogicException('The gmp extension is required.');
+        return;
     }
 
     $digits = CborBigNumber::fromUnsignedBytes($bytes);
