@@ -60,4 +60,55 @@ final class AwsCredentialsTest extends TestCase
         $this->assertNull($creds->getSessionToken());
         $this->assertNull($creds->getExpirationTime());
     }
+
+    public function testRedactsDebugOutput(): void
+    {
+        $creds = new AwsCredentials('AKID', 'SECRET', 'TOKEN', 1234.5, '123456789012');
+
+        $this->assertSame(
+            [
+                'accessKeyId' => 'AKID',
+                'secretAccessKey' => '***REDACTED***',
+                'sessionToken' => '***REDACTED***',
+                'expiration' => 1234.5,
+                'accountId' => '123456789012'
+            ],
+            $creds->__debugInfo()
+        );
+
+        \ob_start();
+        \var_dump($creds);
+        $dumped = (string) \ob_get_clean();
+        foreach ([\print_r($creds, true), $dumped] as $output) {
+            $this->assertStringContainsString('***REDACTED***', $output);
+            $this->assertStringNotContainsString('SECRET', $output);
+            $this->assertStringNotContainsString('TOKEN', $output);
+        }
+    }
+
+    public function testDebugOutputOmitsMarkerForAbsentSessionToken(): void
+    {
+        $creds = new AwsCredentials('AKID', 'SECRET');
+
+        $this->assertNull($creds->__debugInfo()['sessionToken']);
+    }
+
+    public function testRedactsSerializedRepresentation(): void
+    {
+        $serialized = \serialize(new AwsCredentials('AKID', 'SECRET', 'TOKEN'));
+
+        $this->assertStringContainsString('***REDACTED***', $serialized);
+        $this->assertStringNotContainsString('SECRET', $serialized);
+        $this->assertStringNotContainsString('TOKEN', $serialized);
+    }
+
+    public function testRejectsSerializedRestoration(): void
+    {
+        $serialized = \serialize(new AwsCredentials('AKID', 'SECRET'));
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('cannot be restored');
+
+        \unserialize($serialized);
+    }
 }
