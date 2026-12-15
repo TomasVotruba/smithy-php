@@ -16,6 +16,12 @@ final class RecordingEventLoop implements EventLoopInterface
     public array $delays = [];
     private int $nextCallbackId = 0;
 
+    /**
+     * @param bool $sleeps Block until each delay has elapsed on the
+     *                     monotonic clock, as a real timer does.
+     */
+    public function __construct(private readonly bool $sleeps = false) {}
+
     public function run(array $callbacks): array
     {
         $results = [];
@@ -36,6 +42,14 @@ final class RecordingEventLoop implements EventLoopInterface
     public function delay(float $seconds): void
     {
         $this->delays[] = $seconds;
+        if (!$this->sleeps) {
+            return;
+        }
+
+        $until = \hrtime(true) + (int) \ceil($seconds * 1_000_000_000);
+        while (\hrtime(true) < $until) {
+            \usleep(1_000);
+        }
     }
 
     public function schedule(

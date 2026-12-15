@@ -1,0 +1,7 @@
+{
+    "type": "bugfix",
+    "packages": [
+        "client"
+    ],
+    "description": "Match waiter acceptors before the deadline check."
+}

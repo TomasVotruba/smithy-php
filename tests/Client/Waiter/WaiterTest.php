@@ -274,7 +274,7 @@ final class WaiterTest extends TestCase
         $waiter->wait(new PaginationResult('request'), 10.0);
     }
 
-    public function testRequestCompletingAfterDeadlineTimesOut(): void
+    public function testTerminalStateCompletingAfterDeadlineIsReturned(): void
     {
         $poll = static function (
             SerializableStructInterface $input
@@ -293,6 +293,35 @@ final class WaiterTest extends TestCase
             ]
         );
 
+        $result = $waiter->wait(new PaginationResult('request'), 0.001);
+
+        $this->assertInstanceOf(PaginationResult::class, $result->output);
+        $this->assertSame('done', $result->output->nextToken);
+    }
+
+    public function testRetryStateCompletingAfterDeadlineTimesOut(): void
+    {
+        $poll = static function (
+            SerializableStructInterface $input
+        ): SerializableStructInterface {
+            \usleep(5_000);
+
+            return new PaginationResult('pending');
+        };
+        $waiter = new Waiter(
+            $poll,
+            [
+                new Acceptor(
+                    Acceptor::SUCCESS,
+                    Matcher::output(
+                        'nextToken',
+                        'done',
+                        PathComparator::StringEquals
+                    )
+                )
+            ]
+        );
+
         try {
             $waiter->wait(new PaginationResult('request'), 0.001);
             $this->fail('Expected waiter timeout.');
@@ -306,6 +335,261 @@ final class WaiterTest extends TestCase
                 0.001,
                 $failure->elapsedTime
             );
+        }
+    }
+
+    public function testFinalBudgetPollCanSucceed(): void
+    {
+        $loop = new RecordingEventLoop(sleeps: true);
+        Async::configure($loop);
+        $waiter = $this->waiter(
+            [
+                new PaginationResult('pending'),
+                new PaginationResult('done')
+            ],
+            [
+                new Acceptor(
+                    Acceptor::SUCCESS,
+                    Matcher::output(
+                        'nextToken',
+                        'done',
+                        PathComparator::StringEquals
+                    )
+                )
+            ],
+            minDelay: 1,
+            maxDelay: 1
+        );
+
+        $start = \hrtime(true);
+        $result = $waiter->wait(new PaginationResult('request'), 0.25);
+        $elapsedTime = (\hrtime(true) - $start) / 1_000_000_000;
+
+        $this->assertInstanceOf(PaginationResult::class, $result->output);
+        $this->assertSame('done', $result->output->nextToken);
+        $this->assertCount(1, $loop->delays);
+        $this->assertLessThanOrEqual(0.25, $loop->delays[0]);
+        $this->assertGreaterThanOrEqual(0.25, $elapsedTime);
+    }
+
+    public function testFinalBudgetPollCanFail(): void
+    {
+        Async::configure(new RecordingEventLoop(sleeps: true));
+        $waiter = $this->waiter(
+            [
+                new PaginationResult('pending'),
+                new PaginationResult('failed')
+            ],
+            [
+                new Acceptor(
+                    Acceptor::FAILURE,
+                    Matcher::output(
+                        'nextToken',
+                        'failed',
+                        PathComparator::StringEquals
+                    )
+                ),
+                new Acceptor(
+                    Acceptor::SUCCESS,
+                    Matcher::output(
+                        'nextToken',
+                        'done',
+                        PathComparator::StringEquals
+                    )
+                )
+            ],
+            minDelay: 1,
+            maxDelay: 1
+        );
+
+        try {
+            $waiter->wait(new PaginationResult('request'), 0.25);
+            $this->fail('Expected waiter failure.');
+        } catch (WaiterFailureException $failure) {
+            $this->assertStringContainsString(
+                'terminal failure state',
+                $failure->getMessage()
+            );
+            $this->assertSame(2, $failure->attempts);
+            $this->assertGreaterThanOrEqual(0.25, $failure->elapsedTime);
+        }
+    }
+
+    public function testFinalBudgetPollThatRetriesTimesOut(): void
+    {
+        Async::configure(new RecordingEventLoop(sleeps: true));
+        $waiter = $this->waiter(
+            [
+                new PaginationResult('pending'),
+                new PaginationResult('pending')
+            ],
+            [
+                new Acceptor(
+                    Acceptor::SUCCESS,
+                    Matcher::output(
+                        'nextToken',
+                        'done',
+                        PathComparator::StringEquals
+                    )
+                )
+            ],
+            minDelay: 1,
+            maxDelay: 1
+        );
+
+        try {
+            $waiter->wait(new PaginationResult('request'), 0.25);
+            $this->fail('Expected waiter timeout.');
+        } catch (WaiterFailureException $failure) {
+            $this->assertStringContainsString(
+                'timed out after 2 attempts',
+                $failure->getMessage()
+            );
+            $this->assertSame(2, $failure->attempts);
+            $this->assertGreaterThanOrEqual(0.25, $failure->elapsedTime);
+            $this->assertNull($failure->getPrevious());
+        }
+    }
+
+    public function testFinalBudgetPollWithRetriedErrorTimesOut(): void
+    {
+        $error = new WaiterModeledError('pending');
+        Async::configure(new RecordingEventLoop(sleeps: true));
+        $waiter = $this->waiter(
+            [
+                new PaginationResult('pending'),
+                $error
+            ],
+            [
+                new Acceptor(
+                    Acceptor::RETRY,
+                    Matcher::errorType('WaiterModeledError')
+                ),
+                new Acceptor(
+                    Acceptor::SUCCESS,
+                    Matcher::output(
+                        'nextToken',
+                        'done',
+                        PathComparator::StringEquals
+                    )
+                )
+            ],
+            minDelay: 1,
+            maxDelay: 1
+        );
+
+        try {
+            $waiter->wait(new PaginationResult('request'), 0.25);
+            $this->fail('Expected waiter timeout.');
+        } catch (WaiterFailureException $failure) {
+            $this->assertStringContainsString(
+                'timed out after 2 attempts',
+                $failure->getMessage()
+            );
+            $this->assertSame(2, $failure->attempts);
+            $this->assertGreaterThanOrEqual(0.25, $failure->elapsedTime);
+            $this->assertSame($error, $failure->getPrevious());
+        }
+    }
+
+    public function testFinalBudgetPollWithUnmatchedErrorFails(): void
+    {
+        $error = new WaiterModeledError('denied');
+        Async::configure(new RecordingEventLoop(sleeps: true));
+        $waiter = $this->waiter(
+            [
+                new PaginationResult('pending'),
+                $error
+            ],
+            [
+                new Acceptor(
+                    Acceptor::SUCCESS,
+                    Matcher::output(
+                        'nextToken',
+                        'done',
+                        PathComparator::StringEquals
+                    )
+                )
+            ],
+            minDelay: 1,
+            maxDelay: 1
+        );
+
+        try {
+            $waiter->wait(new PaginationResult('request'), 0.25);
+            $this->fail('Expected waiter failure.');
+        } catch (WaiterFailureException $failure) {
+            $this->assertStringContainsString(
+                'unmatched polling error',
+                $failure->getMessage()
+            );
+            $this->assertSame(2, $failure->attempts);
+            $this->assertGreaterThanOrEqual(0.25, $failure->elapsedTime);
+            $this->assertSame($error, $failure->getPrevious());
+        }
+    }
+
+    public function testFinalBudgetPollCanAcceptErrorAsSuccess(): void
+    {
+        $error = new WaiterModeledError('not found');
+        Async::configure(new RecordingEventLoop(sleeps: true));
+        $waiter = $this->waiter(
+            [
+                new PaginationResult('pending'),
+                $error
+            ],
+            [
+                new Acceptor(
+                    Acceptor::SUCCESS,
+                    Matcher::errorType('WaiterModeledError')
+                )
+            ],
+            minDelay: 1,
+            maxDelay: 1
+        );
+
+        $start = \hrtime(true);
+        $result = $waiter->wait(new PaginationResult('request'), 0.25);
+        $elapsedTime = (\hrtime(true) - $start) / 1_000_000_000;
+
+        $this->assertNull($result->output);
+        $this->assertSame($error, $result->error);
+        $this->assertGreaterThanOrEqual(0.25, $elapsedTime);
+    }
+
+    public function testFinalBudgetPollFailureKeepsMessage(): void
+    {
+        Async::configure(new RecordingEventLoop(sleeps: true));
+        $waiter = $this->waiter(
+            [
+                new PaginationResult('pending'),
+                new PaginationResult('failed', ['disk full'])
+            ],
+            [
+                new Acceptor(
+                    Acceptor::FAILURE,
+                    Matcher::output(
+                        'nextToken',
+                        'failed',
+                        PathComparator::StringEquals
+                    ),
+                    'items'
+                )
+            ],
+            minDelay: 1,
+            maxDelay: 1
+        );
+
+        try {
+            $waiter->wait(new PaginationResult('request'), 0.25);
+            $this->fail('Expected waiter failure.');
+        } catch (WaiterFailureException $failure) {
+            $this->assertStringContainsString(
+                'terminal failure state. disk full',
+                $failure->getMessage()
+            );
+            $this->assertSame(2, $failure->attempts);
+            $this->assertGreaterThanOrEqual(0.25, $failure->elapsedTime);
         }
     }
 
