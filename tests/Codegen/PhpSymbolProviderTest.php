@@ -163,6 +163,233 @@ final class PhpSymbolProviderTest extends TestCase
         );
     }
 
+    public function testErrorKeepsItsNameWhenTheSuffixedNameIsTaken(): void
+    {
+        // The two not-found errors of the CloudWatch model. With the
+        // suffix, `ResourceNotFound` would take the class name of
+        // `ResourceNotFoundException`, and the two shapes would share
+        // one class and one schema registry property.
+        $model = SmithyModel::fromJson(\json_encode([
+            'smithy' => '2.0',
+            'shapes' => [
+                'com.amazonaws.cloudwatch#ResourceNotFound' => [
+                    'type' => 'structure',
+                    'traits' => [
+                        'aws.protocols#awsQueryError' => [
+                            'code' => 'ResourceNotFound',
+                            'httpResponseCode' => 404
+                        ],
+                        'smithy.api#error' => 'client',
+                        'smithy.api#httpError' => 404
+                    ]
+                ],
+                'com.amazonaws.cloudwatch#ResourceNotFoundException' => [
+                    'type' => 'structure',
+                    'traits' => [
+                        'aws.protocols#awsQueryError' => [
+                            'code' => 'ResourceNotFoundException',
+                            'httpResponseCode' => 404
+                        ],
+                        'smithy.api#error' => 'client',
+                        'smithy.api#httpError' => 404
+                    ]
+                ],
+                'com.amazonaws.cloudwatch#InvalidNextToken' => [
+                    'type' => 'structure',
+                    'traits' => ['smithy.api#error' => 'client']
+                ]
+            ]
+        ], JSON_THROW_ON_ERROR));
+        $provider = new PhpSymbolProvider(
+            $model,
+            new CodegenSettings(
+                namespace: 'Aws\\CloudWatch',
+                outputDir: '/tmp/out'
+            )
+        );
+
+        self::assertSame(
+            'ResourceNotFound',
+            $provider->toShortClassName(
+                'com.amazonaws.cloudwatch#ResourceNotFound'
+            )
+        );
+        self::assertSame(
+            'Aws\\CloudWatch\\Exception\\ResourceNotFound',
+            $provider->toClassName('com.amazonaws.cloudwatch#ResourceNotFound')
+        );
+        self::assertSame(
+            'ResourceNotFoundException',
+            $provider->toShortClassName(
+                'com.amazonaws.cloudwatch#ResourceNotFoundException'
+            )
+        );
+        // An error with no such neighbor gets the suffix as before.
+        self::assertSame(
+            'InvalidNextTokenException',
+            $provider->toShortClassName(
+                'com.amazonaws.cloudwatch#InvalidNextToken'
+            )
+        );
+    }
+
+    public function testErrorSuffixClashCountsEachShapeWithAClass(): void
+    {
+        // A structure, an enum and a union each get a class and a schema
+        // registry property. The class of a shape that is not an error
+        // is in another namespace, but the registry has one property for
+        // each class name, and PHP class names ignore case.
+        $others = [
+            'structure' => ['type' => 'structure'],
+            'enum' => [
+                'type' => 'enum',
+                'members' => ['A' => [
+                    'target' => 'smithy.api#Unit',
+                    'traits' => ['smithy.api#enumValue' => 'a']
+                ]]
+            ],
+            'intEnum' => [
+                'type' => 'intEnum',
+                'members' => ['A' => [
+                    'target' => 'smithy.api#Unit',
+                    'traits' => ['smithy.api#enumValue' => 1]
+                ]]
+            ],
+            'union' => [
+                'type' => 'union',
+                'members' => ['a' => ['target' => 'smithy.api#String']]
+            ]
+        ];
+        foreach ($others as $kind => $other) {
+            $model = SmithyModel::fromJson(\json_encode([
+                'smithy' => '2.0',
+                'shapes' => [
+                    'com.example#ItemMissing' => [
+                        'type' => 'structure',
+                        'traits' => ['smithy.api#error' => 'client']
+                    ],
+                    'com.example#ITEMMISSINGEXCEPTION' => $other
+                ]
+            ], JSON_THROW_ON_ERROR));
+            $provider = new PhpSymbolProvider(
+                $model,
+                new CodegenSettings(namespace: 'Aws\\S3', outputDir: '/tmp/out')
+            );
+
+            self::assertSame(
+                'ItemMissing',
+                $provider->toShortClassName('com.example#ItemMissing'),
+                $kind
+            );
+            self::assertSame(
+                'ITEMMISSINGEXCEPTION',
+                $provider->toShortClassName(
+                    'com.example#ITEMMISSINGEXCEPTION'
+                ),
+                $kind
+            );
+        }
+    }
+
+    public function testErrorSuffixClashIgnoresAMixin(): void
+    {
+        // A mixin gets no class, so its name is free for the error.
+        $model = SmithyModel::fromJson(\json_encode([
+            'smithy' => '2.0',
+            'shapes' => [
+                'com.example#ItemMissing' => [
+                    'type' => 'structure',
+                    'traits' => ['smithy.api#error' => 'client']
+                ],
+                'com.example#ItemMissingException' => [
+                    'type' => 'structure',
+                    'traits' => ['smithy.api#mixin' => (object) []]
+                ]
+            ]
+        ], JSON_THROW_ON_ERROR));
+        $provider = new PhpSymbolProvider(
+            $model,
+            new CodegenSettings(namespace: 'Aws\\S3', outputDir: '/tmp/out')
+        );
+
+        self::assertSame(
+            'ItemMissingException',
+            $provider->toShortClassName('com.example#ItemMissing')
+        );
+    }
+
+    public function testErrorGetsTheSuffixBesideNearNames(): void
+    {
+        // Only a class with the whole suffixed name takes it. Each name
+        // here starts with it, ends with it, or is a part of it.
+        $shapes = [
+            'com.example#ItemMissing' => [
+                'type' => 'structure',
+                'traits' => ['smithy.api#error' => 'client']
+            ]
+        ];
+        $near = [
+            'ItemMissingExceptions',
+            'AnItemMissingException',
+            'MissingException',
+            'ItemMissingExcept',
+            'Missing'
+        ];
+        foreach ($near as $name) {
+            $shapes['com.example#' . $name] = ['type' => 'structure'];
+        }
+        $model = SmithyModel::fromJson(\json_encode([
+            'smithy' => '2.0',
+            'shapes' => $shapes
+        ], JSON_THROW_ON_ERROR));
+        $provider = new PhpSymbolProvider(
+            $model,
+            new CodegenSettings(namespace: 'Aws\\S3', outputDir: '/tmp/out')
+        );
+
+        self::assertSame(
+            'ItemMissingException',
+            $provider->toShortClassName('com.example#ItemMissing')
+        );
+        foreach ($near as $name) {
+            self::assertSame(
+                $name,
+                $provider->toShortClassName('com.example#' . $name)
+            );
+        }
+    }
+
+    public function testErrorSuffixClashUsesTheNamesOfTheMap(): void
+    {
+        // Two shapes named `ItemException` share a short name, so the
+        // second one gets the class name `BItemException`. That is the
+        // suffixed name of the error `BItem`.
+        $model = SmithyModel::fromJson(\json_encode([
+            'smithy' => '2.0',
+            'shapes' => [
+                'com.example.a#ItemException' => ['type' => 'structure'],
+                'com.example.b#ItemException' => ['type' => 'structure'],
+                'com.example.c#BItem' => [
+                    'type' => 'structure',
+                    'traits' => ['smithy.api#error' => 'client']
+                ]
+            ]
+        ], JSON_THROW_ON_ERROR));
+        $provider = new PhpSymbolProvider(
+            $model,
+            new CodegenSettings(namespace: 'Aws\\S3', outputDir: '/tmp/out')
+        );
+
+        self::assertSame(
+            'BItemException',
+            $provider->toShortClassName('com.example.b#ItemException')
+        );
+        self::assertSame(
+            'BItem',
+            $provider->toShortClassName('com.example.c#BItem')
+        );
+    }
+
     public function testNonErrorStructureDoesNotGetExceptionSuffix(): void
     {
         // Regression guard: only the `error`-trait carriers pick up the

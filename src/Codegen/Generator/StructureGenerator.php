@@ -83,9 +83,10 @@ final class StructureGenerator
             throw new \InvalidArgumentException("Shape not found: {$shapeId}");
         }
 
-        // Error-shape names already carry the `Exception` suffix at
-        // this layer. PhpSymbolProviderInterface::toShortClassName()
-        // owns that rule so every generator produces the same name.
+        // Error-shape names carry the `Exception` suffix at this layer,
+        // unless the suffixed name is the class name of another shape.
+        // PhpSymbolProviderInterface::toShortClassName() owns that rule so
+        // every generator produces the same name.
         $className = $this->symbolProvider->toShortClassName($shapeId);
         $category = $this->model->categorizeShape($shapeId);
         $namespace = $this->settings->resolveNamespace($category);

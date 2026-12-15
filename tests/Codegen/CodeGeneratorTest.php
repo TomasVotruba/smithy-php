@@ -2246,6 +2246,360 @@ JSON);
         $generator->generate();
     }
 
+    public function testGeneratesAnErrorBesideAShapeWithItsSuffixedName(): void
+    {
+        // The two not-found errors of the CloudWatch model. With the
+        // suffix on both, the two shapes had the class name
+        // `ResourceNotFoundException`, and generation stopped at the
+        // schema accessor check.
+        $ns = 'com.amazonaws.cloudwatch#';
+        $model = SmithyModel::fromJson(\json_encode([
+            'smithy' => '2.0',
+            'shapes' => [
+                $ns . 'GraniteServiceVersion20100801' => [
+                    'type' => 'service',
+                    'version' => '2010-08-01',
+                    'operations' => [
+                        ['target' => $ns . 'DeleteAlarms'],
+                        ['target' => $ns . 'GetMetricStream']
+                    ]
+                ],
+                $ns . 'DeleteAlarms' => [
+                    'type' => 'operation',
+                    'errors' => [['target' => $ns . 'ResourceNotFound']]
+                ],
+                $ns . 'GetMetricStream' => [
+                    'type' => 'operation',
+                    'errors' => [
+                        ['target' => $ns . 'ResourceNotFoundException']
+                    ]
+                ],
+                $ns . 'ResourceNotFound' => [
+                    'type' => 'structure',
+                    'members' => [
+                        'message' => ['target' => $ns . 'ErrorMessage']
+                    ],
+                    'traits' => [
+                        'aws.protocols#awsQueryError' => [
+                            'code' => 'ResourceNotFound',
+                            'httpResponseCode' => 404
+                        ],
+                        'smithy.api#error' => 'client',
+                        'smithy.api#httpError' => 404
+                    ]
+                ],
+                $ns . 'ResourceNotFoundException' => [
+                    'type' => 'structure',
+                    'members' => [
+                        'ResourceType' => ['target' => $ns . 'ResourceType'],
+                        'ResourceId' => ['target' => $ns . 'ResourceId'],
+                        'Message' => ['target' => $ns . 'FaultDescription']
+                    ],
+                    'traits' => [
+                        'aws.protocols#awsQueryError' => [
+                            'code' => 'ResourceNotFoundException',
+                            'httpResponseCode' => 404
+                        ],
+                        'smithy.api#error' => 'client',
+                        'smithy.api#httpError' => 404
+                    ]
+                ],
+                $ns . 'ErrorMessage' => ['type' => 'string'],
+                $ns . 'ResourceType' => ['type' => 'string'],
+                $ns . 'ResourceId' => ['type' => 'string'],
+                $ns . 'FaultDescription' => ['type' => 'string']
+            ]
+        ], JSON_THROW_ON_ERROR));
+
+        $files = $this->contentsByFileName(
+            (new CodeGenerator($this->settings, $model))->generate()
+        );
+
+        $this->assertArrayHasKey('ResourceNotFound.php', $files);
+        $this->assertArrayHasKey('ResourceNotFoundException.php', $files);
+        $this->assertStringContainsString(
+            'final class ResourceNotFound extends ',
+            $files['ResourceNotFound.php']
+        );
+        $this->assertStringContainsString(
+            'final class ResourceNotFoundException extends ',
+            $files['ResourceNotFoundException.php']
+        );
+        $this->assertStringContainsString(
+            'public static Schema $ResourceNotFound;',
+            $files['Schemas.php']
+        );
+        $this->assertStringContainsString(
+            'public static Schema $ResourceNotFoundException;',
+            $files['Schemas.php']
+        );
+        foreach ($files as $source) {
+            $this->assertValidPhp($source);
+        }
+    }
+
+    public function testOperationResolvesAnErrorThatKeepsItsName(): void
+    {
+        // The error code `ResourceNotFound` of the CloudWatch model names
+        // the error that keeps its own name, and the other error code names
+        // the error with the suffix.
+        $model = SmithyModel::fromJson(<<<'JSON'
+{
+    "smithy": "2.0",
+    "shapes": {
+        "com.amazonaws.cloudwatch#GraniteServiceVersion20100801": {
+            "type": "service",
+            "version": "2010-08-01",
+            "operations": [
+                {"target": "com.amazonaws.cloudwatch#DeleteAlarms"},
+                {"target": "com.amazonaws.cloudwatch#GetMetricStream"}
+            ]
+        },
+        "com.amazonaws.cloudwatch#DeleteAlarms": {
+            "type": "operation",
+            "errors": [{"target": "com.amazonaws.cloudwatch#ResourceNotFound"}]
+        },
+        "com.amazonaws.cloudwatch#GetMetricStream": {
+            "type": "operation",
+            "errors": [
+                {"target": "com.amazonaws.cloudwatch#ResourceNotFoundException"}
+            ]
+        },
+        "com.amazonaws.cloudwatch#ResourceNotFound": {
+            "type": "structure",
+            "members": {"message": {"target": "smithy.api#String"}},
+            "traits": {"smithy.api#error": "client"}
+        },
+        "com.amazonaws.cloudwatch#ResourceNotFoundException": {
+            "type": "structure",
+            "members": {"Message": {"target": "smithy.api#String"}},
+            "traits": {"smithy.api#error": "client"}
+        }
+    }
+}
+JSON);
+        $suffix = \bin2hex(\random_bytes(4));
+        $namespace = 'Smithy\\Tests\\Generated\\ErrorLookup' . $suffix;
+        $outputDir = \sys_get_temp_dir() . '/smithy-error-lookup-' . $suffix;
+        $files = $this->generateCategorized($model, $namespace, $outputDir);
+        $delete = $this->findFile($files, 'DeleteAlarmsOperation.php');
+        self::assertNotNull($delete);
+        $this->assertStringContainsString(
+            "use {$namespace}\\Exception\\ResourceNotFound;\n",
+            $delete->content
+        );
+        $this->assertStringContainsString(
+            "'ResourceNotFound' => ResourceNotFound::schema(),",
+            $delete->content
+        );
+
+        try {
+            $this->loadGeneratedClasses($files, $outputDir);
+            $errorClass = $namespace . '\\Exception\\ResourceNotFound';
+            $otherClass = $namespace . '\\Exception\\ResourceNotFoundException';
+            $deleteClass = $namespace . '\\Operation\\DeleteAlarmsOperation';
+            $getClass = $namespace . '\\Operation\\GetMetricStreamOperation';
+            self::assertTrue(\class_exists($errorClass));
+            self::assertTrue(\class_exists($otherClass));
+
+            $operation = $deleteClass::instance();
+            $schema = $operation->resolveErrorSchema('ResourceNotFound');
+            self::assertSame($errorClass::schema(), $schema);
+            self::assertSame(
+                'com.amazonaws.cloudwatch#ResourceNotFound',
+                $schema?->id
+            );
+            self::assertSame(
+                'com.amazonaws.cloudwatch#ResourceNotFound',
+                $deleteClass::ERRORS['ResourceNotFound']
+            );
+            self::assertNull(
+                $operation->resolveErrorSchema('ResourceNotFoundException')
+            );
+            self::assertSame(
+                $otherClass::schema(),
+                $getClass::instance()->resolveErrorSchema(
+                    'ResourceNotFoundException'
+                )
+            );
+            // The class of the error code is the error class.
+            self::assertTrue(\is_a(
+                $errorClass,
+                \Smithy\Core\Exception\ApiException::class,
+                true
+            ));
+        } finally {
+            $this->removeDir($outputDir);
+        }
+    }
+
+    public function testErrorThatKeepsItsNameKeepsInheritedNamesClear(): void
+    {
+        // The error `Busy` keeps its name beside the structure
+        // `BusyException`, and its member `RetryAfter` has the name of a
+        // property of the parent exception class.
+        $model = SmithyModel::fromJson(<<<'JSON'
+{
+    "smithy": "2.0",
+    "shapes": {
+        "example#Service": {
+            "type": "service",
+            "version": "2026-12-12",
+            "operations": [{"target": "example#GetThing"}]
+        },
+        "example#GetThing": {
+            "type": "operation",
+            "output": {"target": "example#BusyException"},
+            "errors": [{"target": "example#Busy"}]
+        },
+        "example#BusyException": {
+            "type": "structure",
+            "members": {"Detail": {"target": "smithy.api#String"}}
+        },
+        "example#Busy": {
+            "type": "structure",
+            "traits": {"smithy.api#error": "server"},
+            "members": {
+                "RetryAfter": {"target": "smithy.api#Timestamp"},
+                "Detail": {"target": "smithy.api#String"}
+            }
+        }
+    }
+}
+JSON);
+        $suffix = \bin2hex(\random_bytes(4));
+        $namespace = 'Smithy\\Tests\\Generated\\KeptName' . $suffix;
+        $outputDir = \sys_get_temp_dir() . '/smithy-kept-name-' . $suffix;
+        $settings = new CodegenSettings(
+            namespace: $namespace,
+            outputDir: $outputDir,
+            organization: 'flat',
+            generateClient: false,
+            generateClientConfig: false
+        );
+        $files = (new CodeGenerator($settings, $model))->generate();
+        $errorFile = $this->findFile($files, 'Busy.php');
+        self::assertNotNull($errorFile);
+        $this->assertStringContainsString(
+            'final class Busy extends ',
+            $errorFile->content
+        );
+        $this->assertStringContainsString(
+            'private readonly ?float $modeledRetryAfter;',
+            $errorFile->content
+        );
+        $this->assertNotNull($this->findFile($files, 'BusyException.php'));
+
+        try {
+            $this->loadGeneratedClasses($files, $outputDir);
+            $errorClass = $namespace . '\\Busy';
+            $error = new $errorClass(
+                retryAfter: 1796083200.0,
+                detail: 'more'
+            );
+
+            self::assertInstanceOf(
+                \Smithy\Core\Exception\ApiException::class,
+                $error
+            );
+            self::assertInstanceOf(
+                \Smithy\Core\Serde\SerializableStructInterface::class,
+                $error
+            );
+            // The inherited property keeps the runtime state, and the
+            // schema member reads the modeled value.
+            self::assertNull($error->getRetryAfter());
+            $member = $errorClass::schema()->getMember('RetryAfter');
+            self::assertNotNull($member);
+            self::assertSame(1796083200.0, $error->getMemberValue($member));
+            self::assertSame('more', \get_object_vars($error)['detail']);
+        } finally {
+            $this->removeDir($outputDir);
+        }
+    }
+
+    public function testErrorNameCountsAShapeOutsideTheClosure(): void
+    {
+        // The names come from the whole model before an operation set
+        // trims the closure, so an error has one class name in a full and
+        // in a trimmed client. `ItemMissingException` is outside the
+        // trimmed closure, and `GoneException` is outside each closure.
+        $model = SmithyModel::fromJson(<<<'JSON'
+{
+    "smithy": "2.0",
+    "shapes": {
+        "example#Service": {
+            "type": "service",
+            "version": "2026-12-12",
+            "operations": [
+                {"target": "example#GetThing"},
+                {"target": "example#PutThing"}
+            ]
+        },
+        "example#GetThing": {
+            "type": "operation",
+            "errors": [
+                {"target": "example#ItemMissing"},
+                {"target": "example#Gone"}
+            ]
+        },
+        "example#PutThing": {
+            "type": "operation",
+            "input": {"target": "example#ItemMissingException"}
+        },
+        "example#ItemMissingException": {
+            "type": "structure",
+            "members": {"Name": {"target": "smithy.api#String"}}
+        },
+        "example#GoneException": {
+            "type": "structure",
+            "members": {"Name": {"target": "smithy.api#String"}}
+        },
+        "example#ItemMissing": {
+            "type": "structure",
+            "traits": {"smithy.api#error": "client"}
+        },
+        "example#Gone": {
+            "type": "structure",
+            "traits": {"smithy.api#error": "client"}
+        }
+    }
+}
+JSON);
+        foreach ([['GetThing'], null] as $operationSet) {
+            $label = $operationSet === null ? 'full' : 'trimmed';
+            $settings = new CodegenSettings(
+                namespace: 'Aws\\Example',
+                outputDir: \sys_get_temp_dir() . '/smithy-closure-unused',
+                organization: 'flat',
+                generateClient: false,
+                generateClientConfig: false,
+                operationSet: $operationSet
+            );
+            $files = $this->contentsByFileName(
+                (new CodeGenerator($settings, $model))->generate()
+            );
+
+            foreach (['ItemMissing', 'Gone'] as $name) {
+                $this->assertArrayHasKey("{$name}.php", $files, $label);
+                $this->assertStringContainsString(
+                    "final class {$name} extends ",
+                    $files["{$name}.php"],
+                    $label
+                );
+            }
+            $this->assertArrayNotHasKey('GoneException.php', $files, $label);
+            $this->assertSame(
+                $operationSet === null,
+                isset($files['ItemMissingException.php']),
+                $label
+            );
+            foreach ($files as $source) {
+                $this->assertValidPhp($source);
+            }
+        }
+    }
+
     public function testGeneratesConfiguredServiceExceptionWithoutService(): void
     {
         $model = SmithyModel::fromJson(<<<'JSON'
