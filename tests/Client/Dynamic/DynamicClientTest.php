@@ -27,8 +27,15 @@ use Smithy\Client\Interceptor\{
     InterceptorChain
 };
 use Smithy\Client\Pagination\Paginator;
-use Smithy\Client\Retry\NoRetryStrategy;
+use Smithy\Auth\NoAuthScheme;
+use Smithy\Client\Auth\StaticAuthSchemeResolver;
+use Smithy\Client\Retry\{
+    NoRetryStrategy,
+    RetryStrategyInterface,
+    StandardRetryStrategy
+};
 use Smithy\Client\Plugin\{
+    HttpChecksumPlugin,
     PluginCollection,
     RequestCompressionPlugin
 };
@@ -44,12 +51,14 @@ use Smithy\Core\Model\SmithyModel;
 use Smithy\Core\Serde\SerializableStructInterface;
 use Smithy\Core\Shape\Document\{
     AbstractDocument,
+    BlobDocument,
     BlobValue,
     StructDocument
 };
 use Smithy\Core\Shape\Exception\DocumentException;
 use Smithy\Core\Shape\Exception\InvalidShapeValueException;
 use Smithy\Http\Message\{Response, ResponseInterface};
+use Smithy\Protocol\Aws\RestXmlClientProtocol;
 use Smithy\Protocol\RpcV2\RpcV2CborClientProtocol;
 use Smithy\Tests\Client\Dynamic\Utils\{
     AlwaysTrueFunctionFixture,
@@ -57,6 +66,7 @@ use Smithy\Tests\Client\Dynamic\Utils\{
     DynamicRetryStrategyFixture,
     InputRecordingInterceptorFixture,
     NonClientConfigFixture,
+    ReadCountingStreamFixture,
     TestDynamicClient
 };
 use Smithy\Tests\Client\Pagination\Generated\Pagination\Output\ListStringsOutput;
@@ -1198,7 +1208,7 @@ final class DynamicClientTest extends TestCase
     }
 
     #[DataProvider('unsupportedStreamingOperations')]
-    public function testRejectsPreviewExcludedStreamingBeforeTransmission(
+    public function testRejectsEventStreamsBeforeTransmission(
         string $operationName,
         string $expectedMessage
     ): void
@@ -1207,7 +1217,7 @@ final class DynamicClientTest extends TestCase
 
         try {
             $client->call($operationName);
-            self::fail('Expected dynamic streaming to be rejected.');
+            self::fail('Expected dynamic event streams to be rejected.');
         } catch (\LogicException $error) {
             self::assertSame($expectedMessage, $error->getMessage());
         }
@@ -1216,32 +1226,280 @@ final class DynamicClientTest extends TestCase
     }
 
     /**
-     * Provide streaming blob and event-stream operations.
+     * Provide event-stream operations.
      *
      * @return iterable<string, array{string, string}>
      */
     public static function unsupportedStreamingOperations(): iterable
     {
-        yield 'streaming blob input' => [
-            'UploadStream',
-            'Dynamic operation example#UploadStream is outside the preview '
-                . "scope because it has input streaming member 'data'. "
-                . 'Dynamic streaming blobs and event streams are not '
-                . 'supported.'
-        ];
         yield 'event stream output' => [
             'Subscribe',
             'Dynamic operation example#Subscribe is outside the preview '
-                . "scope because it has output streaming member 'events'. "
-                . 'Dynamic streaming blobs and event streams are not '
-                . 'supported.'
+                . "scope because it has output event stream member 'events'. "
+                . 'Dynamic event streams are not supported.'
         ];
         yield 'bidirectional event stream' => [
             'Converse',
             'Dynamic operation example#Converse is outside the preview scope '
-                . "because it has input streaming member 'events' and output "
-                . "streaming member 'events'. Dynamic streaming blobs and "
-                . 'event streams are not supported.'
+                . "because it has input event stream member 'events' and "
+                . "output event stream member 'events'. Dynamic event streams "
+                . 'are not supported.'
+        ];
+    }
+
+    public function testSendsStreamingBlobInputWithoutReadingIt(): void
+    {
+        $stream = new ReadCountingStreamFixture('hello world');
+        $readsAtSend = null;
+        $http = (new MockHttpClient())->fallbackHandler(
+            static function (RequestInterface $request) use (
+                $stream,
+                &$readsAtSend
+            ): ResponseInterface {
+                $readsAtSend = $stream->readCalls;
+
+                return new Response(headers: ['ETag' => '"abc"']);
+            }
+        );
+        $client = $this->streamingClient($http);
+
+        $output = $client->call('PutObject', [
+            'Key' => 'k',
+            'Body' => $stream
+        ]);
+
+        self::assertSame(0, $readsAtSend);
+        self::assertSame(1, $http->sendCallCount);
+        self::assertSame(
+            'PUT',
+            $http->sentRequests[0]->getMethod()
+        );
+        self::assertSame(
+            'hello world',
+            (string) $http->sentRequests[0]->getBody()
+        );
+        self::assertSame(
+            '"abc"',
+            $output->getMember('ETag')?->asString()
+        );
+    }
+
+    public function testSendsStringForStreamingBlobInput(): void
+    {
+        $http = (new MockHttpClient())->fallbackResponse('');
+        $client = $this->streamingClient($http);
+
+        $client->call('PutObject', ['Key' => 'k', 'Body' => 'abc']);
+
+        self::assertSame(
+            'abc',
+            (string) $http->sentRequests[0]->getBody()
+        );
+    }
+
+    public function testReturnsStreamingBlobOutputAsStream(): void
+    {
+        $http = (new MockHttpClient())->fallbackResponse(
+            'object bytes',
+            200,
+            ['Content-Type' => 'text/plain']
+        );
+        $client = $this->streamingClient($http);
+
+        $output = $client->call('GetObject', ['Key' => 'k']);
+        $body = $output->getMember('Body');
+
+        self::assertInstanceOf(BlobDocument::class, $body);
+        self::assertSame('object bytes', (string) $body->asStream());
+        self::assertSame('object bytes', $body->asBlob());
+        self::assertSame('text/plain', $output->getMember('ContentType')?->asString());
+    }
+
+    public function testReturnsStreamForEmptyStreamingBlobOutput(): void
+    {
+        $http = (new MockHttpClient())->fallbackResponse(
+            '',
+            200,
+            ['Content-Length' => '0']
+        );
+        $client = $this->streamingClient($http);
+
+        $body = $client->call('GetObject', ['Key' => 'k'])->getMember('Body');
+
+        self::assertInstanceOf(BlobDocument::class, $body);
+        self::assertSame('', (string) $body->asStream());
+        self::assertSame('', $body->asBlob());
+    }
+
+    public function testStreamingBlobInputRetriesWhenSeekable(): void
+    {
+        $http = (new MockHttpClient())
+            ->queueResponse('', 503)
+            ->queueResponse('', 200);
+        $client = $this->streamingClient($http, new StandardRetryStrategy());
+
+        $client->call('PutObject', [
+            'Key' => 'k',
+            'Body' => new ReadCountingStreamFixture('data')
+        ]);
+
+        self::assertSame(2, $http->sendCallCount);
+        self::assertSame('data', (string) $http->sentRequests[1]->getBody());
+    }
+
+    public function testStreamingBlobInputIsNotRetriedWhenNotSeekable(): void
+    {
+        $http = (new MockHttpClient())
+            ->queueResponse('', 503)
+            ->queueResponse('', 200);
+        $client = $this->streamingClient($http, new StandardRetryStrategy());
+
+        try {
+            $client->call('PutObject', [
+                'Key' => 'k',
+                'Body' => new ReadCountingStreamFixture('data', false)
+            ]);
+        } catch (\Throwable) {
+        }
+
+        self::assertSame(1, $http->sendCallCount);
+    }
+
+    public function testStreamingBlobInputWithChecksumRequiredSendsChecksum(): void
+    {
+        $http = (new MockHttpClient())->fallbackResponse('');
+        $client = $this->streamingClient($http);
+
+        $client->call('PutChecksummed', [
+            'Key' => 'k',
+            'Body' => new ReadCountingStreamFixture('data')
+        ]);
+
+        self::assertSame(
+            \base64_encode(\md5('data', true)),
+            $http->sentRequests[0]->getHeaderLine('Content-MD5')
+        );
+        self::assertSame('data', (string) $http->sentRequests[0]->getBody());
+    }
+
+    private function streamingClient(
+        MockHttpClient $http,
+        ?RetryStrategyInterface $retry = null
+    ): DynamicClient
+    {
+        return DynamicClient::create(
+            model: SmithyModel::fromArray(self::streamingModel()),
+            protocols: [
+                RestXmlClientProtocol::ID => RestXmlClientProtocol::class
+            ],
+            protocolPreference: [RestXmlClientProtocol::ID],
+            httpClient: $http,
+            endpoint: 'https://example.com',
+            supportedAuthSchemes: [NoAuthScheme::instance()],
+            authSchemeResolver: StaticAuthSchemeResolver::noAuth(),
+            retryStrategy: $retry ?? NoRetryStrategy::instance(),
+            plugins: new PluginCollection(new HttpChecksumPlugin())
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function streamingModel(): array
+    {
+        $key = [
+            'target' => 'smithy.api#String',
+            'traits' => [
+                'smithy.api#required' => [],
+                'smithy.api#httpLabel' => []
+            ]
+        ];
+        $body = [
+            'target' => 'example#StreamingBlob',
+            'traits' => ['smithy.api#httpPayload' => []]
+        ];
+
+        return [
+            'smithy' => '2.0',
+            'shapes' => [
+                'example#Store' => [
+                    'type' => 'service',
+                    'version' => '2026-08-20',
+                    'operations' => [
+                        ['target' => 'example#PutObject'],
+                        ['target' => 'example#PutChecksummed'],
+                        ['target' => 'example#GetObject']
+                    ],
+                    'traits' => ['aws.protocols#restXml' => []]
+                ],
+                'example#PutObject' => [
+                    'type' => 'operation',
+                    'input' => ['target' => 'example#PutObjectInput'],
+                    'output' => ['target' => 'example#PutObjectOutput'],
+                    'traits' => [
+                        'smithy.api#http' => [
+                            'method' => 'PUT',
+                            'uri' => '/{Key}'
+                        ]
+                    ]
+                ],
+                'example#PutChecksummed' => [
+                    'type' => 'operation',
+                    'input' => ['target' => 'example#PutObjectInput'],
+                    'output' => ['target' => 'example#PutObjectOutput'],
+                    'traits' => [
+                        'smithy.api#http' => [
+                            'method' => 'PUT',
+                            'uri' => '/{Key}/checksummed'
+                        ],
+                        'smithy.api#httpChecksumRequired' => []
+                    ]
+                ],
+                'example#GetObject' => [
+                    'type' => 'operation',
+                    'input' => ['target' => 'example#GetObjectInput'],
+                    'output' => ['target' => 'example#GetObjectOutput'],
+                    'traits' => [
+                        'smithy.api#http' => [
+                            'method' => 'GET',
+                            'uri' => '/{Key}'
+                        ]
+                    ]
+                ],
+                'example#PutObjectInput' => [
+                    'type' => 'structure',
+                    'members' => ['Key' => $key, 'Body' => $body]
+                ],
+                'example#PutObjectOutput' => [
+                    'type' => 'structure',
+                    'members' => [
+                        'ETag' => [
+                            'target' => 'smithy.api#String',
+                            'traits' => ['smithy.api#httpHeader' => 'ETag']
+                        ]
+                    ]
+                ],
+                'example#GetObjectInput' => [
+                    'type' => 'structure',
+                    'members' => ['Key' => $key]
+                ],
+                'example#GetObjectOutput' => [
+                    'type' => 'structure',
+                    'members' => [
+                        'Body' => $body,
+                        'ContentType' => [
+                            'target' => 'smithy.api#String',
+                            'traits' => [
+                                'smithy.api#httpHeader' => 'Content-Type'
+                            ]
+                        ]
+                    ]
+                ],
+                'example#StreamingBlob' => [
+                    'type' => 'blob',
+                    'traits' => ['smithy.api#streaming' => []]
+                ]
+            ]
         ];
     }
 

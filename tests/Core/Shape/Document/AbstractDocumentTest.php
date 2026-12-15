@@ -132,6 +132,30 @@ final class AbstractDocumentTest extends TestCase
         );
     }
 
+    public function testFromBlobKeepsAStreamAsIs(): void
+    {
+        $stream = $this->createStub(\Psr\Http\Message\StreamInterface::class);
+
+        $this->assertSame($stream, AbstractDocument::fromBlob($stream)->asStream());
+    }
+
+    public function testFromSchemaValueKeepsABlobStreamAsIs(): void
+    {
+        $stream = $this->createStub(\Psr\Http\Message\StreamInterface::class);
+        $schema = new Schema(id: 'smithy.api#Blob', type: ShapeType::Blob);
+
+        $doc = AbstractDocument::fromSchemaValue($schema, $stream);
+
+        $this->assertInstanceOf(BlobDocument::class, $doc);
+        $this->assertSame($stream, $doc->asStream());
+    }
+
+    public function testAsStreamThrowsByDefault(): void
+    {
+        $this->expectException(IncompatibleDocumentTypeException::class);
+        AbstractDocument::fromString('x')->asStream();
+    }
+
     public function testFromBlobAcceptsBlobValue(): void
     {
         $doc = AbstractDocument::fromBlob(new BlobValue("\x00\x01\x02"));

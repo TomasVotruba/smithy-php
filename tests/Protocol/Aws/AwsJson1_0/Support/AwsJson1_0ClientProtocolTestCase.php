@@ -60,7 +60,7 @@ abstract class AwsJson1_0ClientProtocolTestCase extends TestCase
         $operation = $this->resolveOperation($client, $operationId);
         if ($this->shouldSkipOperation($operation)) {
             $this->markTestSkipped(
-                'Dynamic-client streaming is outside the preview scope.'
+                'Dynamic-client event streams are outside the preview scope.'
             );
         }
         $request = self::captureRequest(
@@ -108,7 +108,7 @@ abstract class AwsJson1_0ClientProtocolTestCase extends TestCase
         $operation = $this->resolveOperation($client, $operationId);
         if ($this->shouldSkipOperation($operation)) {
             $this->markTestSkipped(
-                'Dynamic-client streaming is outside the preview scope.'
+                'Dynamic-client event streams are outside the preview scope.'
             );
         }
         $output = self::executeResponse(
@@ -183,7 +183,7 @@ abstract class AwsJson1_0ClientProtocolTestCase extends TestCase
         $operation = $this->resolveOperation($client, $operationId);
         if ($this->shouldSkipOperation($operation)) {
             $this->markTestSkipped(
-                'Dynamic-client streaming is outside the preview scope.'
+                'Dynamic-client event streams are outside the preview scope.'
             );
         }
         $response = self::response(

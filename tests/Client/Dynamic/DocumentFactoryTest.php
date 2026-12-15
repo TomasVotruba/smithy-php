@@ -11,6 +11,7 @@ namespace Smithy\Tests\Client\Dynamic;
 
 use PHPUnit\Framework\Attributes\{CoversClass, DataProvider};
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\StreamInterface;
 use Smithy\Client\Dynamic\DocumentFactory;
 use Smithy\Core\Model\SmithyModel;
 use Smithy\Core\Serde\{
@@ -25,6 +26,7 @@ use Smithy\Core\Shape\Document\{
     TimestampValue,
     UnionDocument
 };
+use Smithy\Http\Message\Stream;
 use Smithy\Tests\Client\Dynamic\Utils\{
     EnumFixture,
     SerializableStructFixture,
@@ -577,6 +579,78 @@ final class DocumentFactoryTest extends TestCase
             ['id' => 'x', 'tags' => ['x', null]],
             'Null value is not allowed at $.tags[1]'
         ];
+    }
+
+    public function testWrapsStringAndBlobValueForStreamingMembersInStreams(): void
+    {
+        $factory = new DocumentFactory();
+        $schema = $this->streamingConverter()->getSchema('example#Upload');
+
+        foreach (['abc', new BlobValue('abc')] as $input) {
+            $value = $this->memberValue(
+                $factory->createStruct($schema, ['body' => $input]),
+                'body'
+            );
+
+            self::assertInstanceOf(StreamInterface::class, $value);
+            self::assertSame('abc', (string) $value);
+        }
+    }
+
+    public function testPassesStreamsThroughForStreamingMembers(): void
+    {
+        $stream = Stream::create('abc');
+        $schema = $this->streamingConverter()->getSchema('example#Upload');
+
+        $document = (new DocumentFactory())->createStruct(
+            $schema,
+            ['body' => $stream]
+        );
+
+        self::assertSame($stream, $this->memberValue($document, 'body'));
+    }
+
+    public function testKeepsNonStreamingBlobsAsStrings(): void
+    {
+        $schema = $this->streamingConverter()->getSchema('example#Upload');
+
+        $document = (new DocumentFactory())->createStruct(
+            $schema,
+            ['plain' => new BlobValue('abc')]
+        );
+
+        self::assertSame('abc', $this->memberValue($document, 'plain'));
+    }
+
+    public function testRejectsStreamsForNonStreamingBlobs(): void
+    {
+        $schema = $this->streamingConverter()->getSchema('example#Upload');
+
+        $this->expectException(InvalidShapeValueException::class);
+        (new DocumentFactory())->createStruct(
+            $schema,
+            ['plain' => Stream::create('abc')]
+        );
+    }
+
+    private function streamingConverter(): SchemaConverter
+    {
+        return new SchemaConverter(SmithyModel::fromArray([
+            'smithy' => '2.0',
+            'shapes' => [
+                'example#Upload' => [
+                    'type' => 'structure',
+                    'members' => [
+                        'body' => ['target' => 'example#StreamingBlob'],
+                        'plain' => ['target' => 'smithy.api#Blob']
+                    ]
+                ],
+                'example#StreamingBlob' => [
+                    'type' => 'blob',
+                    'traits' => ['smithy.api#streaming' => []]
+                ]
+            ]
+        ]));
     }
 
     private function memberValue(

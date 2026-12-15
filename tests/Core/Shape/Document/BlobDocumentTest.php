@@ -11,6 +11,7 @@ namespace Smithy\Tests\Core\Shape\Document;
 
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\Http\Message\StreamInterface;
 use Smithy\Core\Serde\Schema;
 use Smithy\Core\Serde\ShapeSerializerInterface;
 use Smithy\Core\Shape\ShapeType;
@@ -71,5 +72,83 @@ final class BlobDocumentTest extends TestCase
         (new BlobDocument("\x00"))->serialize($serializer, 0);
         $this->assertNotNull($captured);
         $this->assertSame(ShapeType::Blob->value, $captured->type);
+    }
+
+    public function testAsBlobReadsAHeldSeekableStreamFromTheStart(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('isSeekable')->willReturn(true);
+        $stream->expects($this->once())->method('rewind');
+        $stream->method('getContents')->willReturn('abc');
+
+        $this->assertSame('abc', (new BlobDocument($stream))->asBlob());
+    }
+
+    public function testAsBlobReadsAHeldNonSeekableStreamWithoutRewinding(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('isSeekable')->willReturn(false);
+        $stream->expects($this->never())->method('rewind');
+        $stream->method('getContents')->willReturn('abc');
+
+        $this->assertSame('abc', (new BlobDocument($stream))->asBlob());
+    }
+
+    public function testAsBlobRejectsAPartlyReadNonSeekableStream(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('isSeekable')->willReturn(false);
+        $stream->method('tell')->willReturn(2);
+        $stream->expects($this->never())->method('getContents');
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('already partly read');
+        (new BlobDocument($stream))->asBlob();
+    }
+
+    public function testAsBlobReadsANonSeekableStreamAtPositionZeroInFull(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('isSeekable')->willReturn(false);
+        $stream->method('tell')->willReturn(0);
+        $stream->method('getContents')->willReturn('abc');
+
+        $this->assertSame('abc', (new BlobDocument($stream))->asBlob());
+    }
+
+    public function testAsBlobReadsANonSeekableStreamWhoseTellThrows(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('isSeekable')->willReturn(false);
+        $stream->method('tell')->willThrowException(new \RuntimeException('no position'));
+        $stream->method('getContents')->willReturn('abc');
+
+        $this->assertSame('abc', (new BlobDocument($stream))->asBlob());
+    }
+
+    public function testAsStreamReturnsTheHeldStreamUnread(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->expects($this->never())->method('getContents');
+        $stream->expects($this->never())->method('read');
+
+        $this->assertSame($stream, (new BlobDocument($stream))->asStream());
+    }
+
+    public function testAsStreamThrowsForStringBytes(): void
+    {
+        $this->expectException(IncompatibleDocumentTypeException::class);
+        (new BlobDocument('abc'))->asStream();
+    }
+
+    public function testSerializePassesAHeldStreamToSerializeBlob(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $serializer = $this->createMock(ShapeSerializerInterface::class);
+        $serializer->expects($this->once())
+            ->method('serializeBlob')
+            ->with($this->anything(), $this->identicalTo($stream), 3);
+
+        (new BlobDocument($stream))->serialize($serializer, 3);
     }
 }
