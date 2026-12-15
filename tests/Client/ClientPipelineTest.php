@@ -766,7 +766,13 @@ final class ClientPipelineTest extends TestCase
                         new EndpointAuthScheme('smithy.test#unsupported')
                     ]
                 )
-            )
+            ),
+            supportedAuthSchemes: [
+                new TestAuthSchemeFixture('smithy.test#modeled')
+            ],
+            authSchemeResolver: new StaticAuthSchemeResolver([
+                'smithy.test#modeled'
+            ])
         ));
 
         try {
@@ -2636,7 +2642,13 @@ final class ClientPipelineTest extends TestCase
                 )
             ),
             interceptors: new InterceptorChain(...$interceptors),
-            supportedAuthSchemes: [$scheme]
+            supportedAuthSchemes: [
+                new TestAuthSchemeFixture('smithy.test#modeled'),
+                $scheme
+            ],
+            authSchemeResolver: new StaticAuthSchemeResolver([
+                'smithy.test#modeled'
+            ])
         ));
 
         $pipeline->execute(FakeOperation::instance(), new FakeInput());

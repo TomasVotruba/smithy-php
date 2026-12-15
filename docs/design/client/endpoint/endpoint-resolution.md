@@ -499,8 +499,10 @@ Endpoint auth schemes reconcile the modeled selection during every attempt.
 When present, the endpoint list is authoritative: the auth resolver reorders
 those schemes by customer preference and selects the first registered runtime
 implementation. It does not add modeled schemes that the endpoint omitted.
-Endpoint properties override signer properties only. If the selected scheme
-changes, the pipeline resolves an identity for the replacement scheme.
+A resolved `smithy.api#noAuth` selection is the one exception: it stays
+unchanged whatever the endpoint lists. Endpoint properties override signer
+properties only. If the selected scheme changes, the pipeline resolves an
+identity for the replacement scheme.
 
 See [Authentication](../../auth/auth-runtime-design.md) for the complete auth selection rules
 and [Client Runtime](../client-runtime-design.md) for the complete pipeline lifecycle.
