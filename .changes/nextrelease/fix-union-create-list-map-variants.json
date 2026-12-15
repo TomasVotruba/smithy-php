@@ -1,0 +1,7 @@
+{
+    "type": "bugfix",
+    "packages": [
+        "codegen"
+    ],
+    "description": "Build list and map variants in union create()."
+}

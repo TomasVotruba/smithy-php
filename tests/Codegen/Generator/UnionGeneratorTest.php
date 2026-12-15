@@ -11,6 +11,8 @@ namespace Smithy\Tests\Codegen\Generator;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Smithy\Codec\Json\JsonSerializer;
+use Smithy\Codegen\CodeGenerator;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Generator\GeneratedFile;
 use Smithy\Codegen\Generator\SchemasGenerator;
@@ -19,6 +21,9 @@ use Smithy\Codegen\Generator\UnionGenerator;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProvider;
 use Smithy\Core\Serde\Schema;
+use Smithy\Core\Serde\SerializableStructInterface;
+use Smithy\Core\Shape\UnionInterface;
+use Smithy\Core\Shape\Utils\ArrayShapeSerializer;
 
 final class UnionGeneratorTest extends TestCase
 {
@@ -1226,6 +1231,759 @@ JSON);
             }
             @\rmdir($outputDir);
         }
+    }
+
+    public function testCreateBuildsTheShapesOfListAndMapVariants(): void
+    {
+        $this->withCollectionUnion(function (string $namespace): void {
+            $choice = $namespace . '\\Choice';
+            $item = $namespace . '\\Item';
+            $inner = $namespace . '\\Inner';
+            $this->assertTrue(\class_exists($item));
+            $object = new $item(name: 'object');
+            $innerObject = $inner::text('object');
+            $cases = [
+                'items' => [5 => ['name' => 'a'], 9 => $object],
+                'itemMap' => ['k1' => ['name' => 'a'], 'k2' => $object],
+                'inners' => [['text' => 'a'], $innerObject],
+                'innerMap' => ['k1' => ['text' => 'a'], 'k2' => $innerObject],
+                'nested' => [[4 => ['name' => 'a']], [$object]],
+                'listMap' => ['k1' => [['name' => 'a'], $object]],
+                'sparse' => [['name' => 'a'], null, $object],
+                'names' => ['n'],
+                'kinds' => [['name' => 'k']],
+                'mapList' => [['k1' => ['name' => 'a'], 'k2' => $object]],
+                'sparseNested' => [[['name' => 'a']], null],
+                'kindsNested' => [[['name' => 'k']]]
+            ];
+            $index = \array_flip(\array_keys($cases));
+            foreach ($cases as $tag => $raw) {
+                $expected = self::unionFromArray($choice, [$tag => $raw]);
+                foreach ([
+                    'create' => $choice::create($tag, $raw),
+                    'createByIndex' => $choice::createByIndex(
+                        $index[$tag],
+                        $raw
+                    )
+                ] as $how => $value) {
+                    $this->assertEquals(
+                        $expected,
+                        $value,
+                        "{$how} {$tag}"
+                    );
+                }
+            }
+
+            $value = $choice::create('items', $cases['items'])->value();
+            $this->assertSame([0, 1], \array_keys($value));
+            $this->assertEquals(new $item(name: 'a'), $value[0]);
+            $this->assertSame($object, $value[1]);
+            $value = $choice::createByIndex(3, $cases['innerMap'])->value();
+            $this->assertSame('a', $value['k1']->value());
+            $this->assertSame($innerObject, $value['k2']);
+            $value = $choice::create('nested', $cases['nested'])->value();
+            $this->assertInstanceOf($item, $value[0][0]);
+            $this->assertSame($object, $value[1][0]);
+            $value = $choice::create('sparse', $cases['sparse'])->value();
+            $this->assertInstanceOf($item, $value[0]);
+            $this->assertNull($value[1]);
+            $this->assertSame($object, $value[2]);
+            $value = $choice::create('kinds', $cases['kinds'])->value();
+            // The element class has the short name of a runtime class
+            // that the union file imports.
+            $this->assertSame(
+                $namespace . '\\ShapeType',
+                \get_debug_type($value[0])
+            );
+            // A map below a list keeps its keys.
+            $value = $choice::create('mapList', $cases['mapList'])->value();
+            $this->assertSame(['k1', 'k2'], \array_keys($value[0]));
+            $this->assertInstanceOf($item, $value[0]['k1']);
+            $this->assertSame($object, $value[0]['k2']);
+            // A null list of a sparse list of lists stays null.
+            $value = $choice::create(
+                'sparseNested',
+                $cases['sparseNested']
+            )->value();
+            $this->assertInstanceOf($item, $value[0][0]);
+            $this->assertNull($value[1]);
+            // The element below one more list has its own import too.
+            $value = $choice::create(
+                'kindsNested',
+                $cases['kindsNested']
+            )->value();
+            $this->assertSame(
+                $namespace . '\\UnionInterface',
+                \get_debug_type($value[0][0])
+            );
+            // A value that is not an array goes to the variant constructor.
+            try {
+                $choice::create('items', 'not a list');
+                $this->fail('create() accepted a string for a list.');
+            } catch (\TypeError $e) {
+                $this->assertStringContainsString(
+                    'ChoiceItems::__construct',
+                    $e->getMessage()
+                );
+            }
+        });
+    }
+
+    public function testCreatedListAndMapVariantsSerialize(): void
+    {
+        $this->withCollectionUnion(function (string $namespace): void {
+            $choice = $namespace . '\\Choice';
+            $holder = $namespace . '\\Holder';
+            foreach ([
+                [
+                    $choice::create('items', [['name' => 'a']]),
+                    '{"choice":{"items":[{"name":"a"}]}}'
+                ],
+                [
+                    $choice::createByIndex(1, ['k' => ['name' => 'b']]),
+                    '{"choice":{"itemMap":{"k":{"name":"b"}}}}'
+                ],
+                [
+                    $choice::create('inners', [['text' => 'c']]),
+                    '{"choice":{"inners":[{"text":"c"}]}}'
+                ],
+                [
+                    $choice::createByIndex(5, ['k' => [['name' => 'd']]]),
+                    '{"choice":{"listMap":{"k":[{"name":"d"}]}}}'
+                ]
+            ] as [$value, $json]) {
+                $serializer = new JsonSerializer();
+                $shape = new $holder(choice: $value);
+                $this->assertInstanceOf(
+                    SerializableStructInterface::class,
+                    $shape
+                );
+                $shape->serialize($serializer, 0);
+                $this->assertSame($json, $serializer->flush());
+            }
+        });
+    }
+
+    public function testCreateKeepsAListOfScalarsAsItIs(): void
+    {
+        $this->withCollectionUnion(
+            function (string $namespace, string $content): void {
+                $choice = $namespace . '\\Choice';
+                $names = [3 => 'n1', 7 => 'n2'];
+
+                $this->assertSame(
+                    $names,
+                    $choice::create('names', $names)->value()
+                );
+                $this->assertSame(
+                    $names,
+                    $choice::createByIndex(7, $names)->value()
+                );
+                $this->assertStringContainsString(
+                    "'names' => new ChoiceNames(\$value),",
+                    $content
+                );
+                $this->assertStringContainsString(
+                    '7 => new ChoiceNames($value),',
+                    $content
+                );
+            }
+        );
+    }
+
+    public function testServiceSchemasClassYieldsItsNameToAnElementClass(): void
+    {
+        // An element structure named Schemas has the short name of the
+        // service class that schema() calls. The test reads the source of
+        // the union base class only: a structure file named Schemas does not
+        // load.
+        foreach ([
+            'list of an input' => ['ElementList', true],
+            'map of a shape' => ['ElementMap', false]
+        ] as $label => [$target, $isInput]) {
+            $namespace = 'Smithy\\Tests\\Generated\\ServiceSchemas'
+                . \bin2hex(\random_bytes(4));
+            $files = $this->generateCategorized(
+                $namespace,
+                self::schemasModel('Choice', 'Schemas', $target, $isInput),
+                \sys_get_temp_dir() . '/smithy-service-schemas-unused'
+            );
+            $content = $files['Shape/Choice.php']->content;
+
+            $this->assertStringContainsString(
+                "use {$namespace}\\Schemas as ServiceSchemas;\n",
+                $content,
+                $label
+            );
+            $this->assertStringContainsString(
+                'return ServiceSchemas::choice();',
+                $content,
+                $label
+            );
+            $this->assertStringContainsString(
+                'ArrayShapeSerializer::fromArray(Schemas::class, $v1)',
+                $content,
+                $label
+            );
+            if ($isInput) {
+                $this->assertStringContainsString(
+                    "use {$namespace}\\Input\\Schemas;\n",
+                    $content,
+                    $label
+                );
+            } else {
+                $this->assertStringNotContainsString(
+                    '\\Shape\\Schemas;',
+                    $content,
+                    $label
+                );
+            }
+        }
+    }
+
+    public function testUnionNamedSchemasLoadsNextToTheServiceSchemasClass(): void
+    {
+        $namespace = 'Smithy\\Tests\\Generated\\UnionSchemas'
+            . \bin2hex(\random_bytes(4));
+        $outputDir = \sys_get_temp_dir()
+            . '/smithy-union-schemas-'
+            . \bin2hex(\random_bytes(4));
+        $files = $this->generateCategorized(
+            $namespace,
+            self::schemasModel('Schemas', 'Item', 'ElementList', false),
+            $outputDir
+        );
+        $content = $files['Shape/Schemas.php']->content;
+        // Check the names before the file loads: a clash is a fatal error.
+        $this->assertStringContainsString(
+            "use {$namespace}\\Schemas as ServiceSchemas;\n",
+            $content
+        );
+        $this->assertStringContainsString(
+            'return ServiceSchemas::schemas();',
+            $content
+        );
+        $this->withLoadedFiles(
+            $namespace,
+            $outputDir,
+            $files,
+            function () use ($namespace): void {
+                $union = $namespace . '\\Shape\\Schemas';
+                $value = $union::create('items', [['name' => 'a']]);
+
+                $this->assertSame(
+                    $namespace . '\\Shape\\Item',
+                    \get_debug_type($value->value()[0])
+                );
+                $this->assertSame('example#Schemas', $union::schema()->id);
+            }
+        );
+    }
+
+    public function testUnionNamedSensitiveStringableTraitLoadsNextToTheTrait(): void
+    {
+        // The union has the short name of the runtime trait. The test loads
+        // only the union classes: no structure file that holds the union.
+        $namespace = 'Smithy\\Tests\\Generated\\UnionTrait'
+            . \bin2hex(\random_bytes(4));
+        $outputDir = \sys_get_temp_dir()
+            . '/smithy-union-trait-'
+            . \bin2hex(\random_bytes(4));
+        $union = 'SensitiveStringableTrait';
+        $model = self::schemasModel($union, 'Item', 'ElementList', false);
+        $model['shapes']['example#' . $union]['members']['secret'] = [
+            'target' => 'smithy.api#String',
+            'traits' => ['smithy.api#sensitive' => []]
+        ];
+        $files = $this->generateCategorized($namespace, $model, $outputDir);
+        $content = $files['Shape/SensitiveStringableTrait.php']->content;
+        // Check the names before the file loads: a clash is a fatal error.
+        $this->assertStringContainsString(
+            'use Smithy\\Core\\Shape\\SensitiveStringableTrait'
+                . " as SmithySensitiveStringableTrait;\n",
+            $content
+        );
+        $this->assertStringContainsString(
+            "    use SmithySensitiveStringableTrait;\n",
+            $content
+        );
+        $this->withLoadedFiles(
+            $namespace,
+            $outputDir,
+            $files,
+            function () use ($namespace): void {
+                $union = $namespace . '\\Shape\\SensitiveStringableTrait';
+                $value = $union::create('secret', 'hidden-value');
+
+                $this->assertSame(
+                    $namespace . '\\Shape\\SensitiveStringableTraitSecret',
+                    \get_debug_type($value)
+                );
+                $this->assertStringNotContainsString(
+                    'hidden-value',
+                    \print_r($value, true)
+                );
+                $this->assertStringNotContainsString(
+                    'hidden-value',
+                    self::stringify($value)
+                );
+            }
+        );
+    }
+
+    public function testSensitiveTraitYieldsItsNameToAnElementClass(): void
+    {
+        // A union with sensitive data uses the runtime trait
+        // SensitiveStringableTrait, and an element structure has that short
+        // name too.
+        foreach ([
+            'an input' => [true, 'Input'],
+            'a shape of the same namespace' => [false, 'Shape']
+        ] as $label => [$isInput, $elementNamespace]) {
+            $namespace = 'Smithy\\Tests\\Generated\\SensitiveTrait'
+                . \bin2hex(\random_bytes(4));
+            $outputDir = \sys_get_temp_dir()
+                . '/smithy-sensitive-trait-'
+                . \bin2hex(\random_bytes(4));
+            $model = self::schemasModel(
+                'Choice',
+                'SensitiveStringableTrait',
+                'ElementList',
+                $isInput
+            );
+            $model['shapes']['example#Choice']['members']['secret'] = [
+                'target' => 'smithy.api#String',
+                'traits' => ['smithy.api#sensitive' => []]
+            ];
+            $files = $this->generateCategorized($namespace, $model, $outputDir);
+            $content = $files['Shape/Choice.php']->content;
+            // Check the names before the files load: a clash is a fatal
+            // error.
+            $this->assertStringContainsString(
+                'use Smithy\\Core\\Shape\\SensitiveStringableTrait'
+                    . " as SmithySensitiveStringableTrait;\n",
+                $content,
+                $label
+            );
+            $this->assertStringContainsString(
+                "    use SmithySensitiveStringableTrait;\n",
+                $content,
+                $label
+            );
+            $this->assertStringContainsString(
+                'ArrayShapeSerializer::fromArray('
+                    . 'SensitiveStringableTrait::class, $v1)',
+                $content,
+                $label
+            );
+            if ($isInput) {
+                $this->assertStringContainsString(
+                    "use {$namespace}\\Input\\SensitiveStringableTrait;\n",
+                    $content,
+                    $label
+                );
+            }
+
+            $this->withLoadedFiles(
+                $namespace,
+                $outputDir,
+                $files,
+                function () use (
+                    $namespace,
+                    $elementNamespace,
+                    $label
+                ): void {
+                    $union = $namespace . '\\Shape\\Choice';
+                    $value = $union::create('items', [['name' => 'a']]);
+                    $this->assertSame(
+                        $namespace . '\\' . $elementNamespace
+                            . '\\SensitiveStringableTrait',
+                        \get_debug_type($value->value()[0]),
+                        $label
+                    );
+                    // The runtime trait still redacts the sensitive variant.
+                    $secret = $union::create('secret', 'hidden-value');
+                    $this->assertStringNotContainsString(
+                        'hidden-value',
+                        \print_r($secret, true),
+                        $label
+                    );
+                }
+            );
+        }
+    }
+
+    public function testSensitiveTraitYieldsItsNameToAVariantClass(): void
+    {
+        // The variant stringableTrait of the union Sensitive has the class
+        // SensitiveStringableTrait, the short name of the runtime trait.
+        $namespace = 'Smithy\\Tests\\Generated\\VariantTrait'
+            . \bin2hex(\random_bytes(4));
+        $outputDir = \sys_get_temp_dir()
+            . '/smithy-variant-trait-'
+            . \bin2hex(\random_bytes(4));
+        $model = self::schemasModel('Sensitive', 'Item', 'ElementList', false);
+        $model['shapes']['example#Sensitive']['members']['stringableTrait'] = [
+            'target' => 'smithy.api#String',
+            'traits' => ['smithy.api#sensitive' => []]
+        ];
+        $files = $this->generateCategorized($namespace, $model, $outputDir);
+        $content = $files['Shape/Sensitive.php']->content;
+
+        $this->assertStringContainsString(
+            'use Smithy\\Core\\Shape\\SensitiveStringableTrait'
+                . " as SmithySensitiveStringableTrait;\n",
+            $content
+        );
+        $this->withLoadedFiles(
+            $namespace,
+            $outputDir,
+            $files,
+            function () use ($namespace): void {
+                $union = $namespace . '\\Shape\\Sensitive';
+                $value = $union::create('stringableTrait', 'hidden-value');
+
+                $this->assertSame(
+                    $namespace . '\\Shape\\SensitiveStringableTrait',
+                    \get_debug_type($value)
+                );
+                $this->assertStringNotContainsString(
+                    'hidden-value',
+                    \print_r($value, true)
+                );
+            }
+        );
+    }
+
+    public function testServiceSchemasClassYieldsItsNameToAVariantClass(): void
+    {
+        // The variant emas of the union Sch has the class SchEmas, and PHP
+        // class names ignore case.
+        $namespace = 'Smithy\\Tests\\Generated\\VariantSchemas'
+            . \bin2hex(\random_bytes(4));
+        $outputDir = \sys_get_temp_dir()
+            . '/smithy-variant-schemas-'
+            . \bin2hex(\random_bytes(4));
+        $model = self::schemasModel('Sch', 'Item', 'ElementList', false);
+        $model['shapes']['example#Sch']['members']['emas'] = [
+            'target' => 'smithy.api#String'
+        ];
+        $files = $this->generateCategorized($namespace, $model, $outputDir);
+        $content = $files['Shape/Sch.php']->content;
+
+        $this->assertStringContainsString(
+            "use {$namespace}\\Schemas as ServiceSchemas;\n",
+            $content
+        );
+        $this->withLoadedFiles(
+            $namespace,
+            $outputDir,
+            $files,
+            function () use ($namespace): void {
+                $union = $namespace . '\\Shape\\Sch';
+
+                $this->assertSame(
+                    $namespace . '\\Shape\\SchEmas',
+                    \get_debug_type($union::create('emas', 'value'))
+                );
+            }
+        );
+    }
+
+    /**
+     * Write the files, load the classes of the namespace from them, run a
+     * check, and remove the files.
+     *
+     * @param array<string, GeneratedFile> $files
+     */
+    private function withLoadedFiles(
+        string $namespace,
+        string $outputDir,
+        array $files,
+        callable $check
+    ): void
+    {
+        $autoload = static function (string $class) use (
+            $namespace,
+            $outputDir
+        ): void {
+            if (\str_starts_with($class, $namespace . '\\')) {
+                $path = $outputDir . '/' . \str_replace(
+                    '\\',
+                    '/',
+                    \substr($class, \strlen($namespace) + 1)
+                ) . '.php';
+                if (\is_file($path)) {
+                    require $path;
+                }
+            }
+        };
+        try {
+            foreach ($files as $file) {
+                $file->writeToDisk($outputDir);
+            }
+            \spl_autoload_register($autoload);
+            $check();
+        } finally {
+            \spl_autoload_unregister($autoload);
+            $dirs = [];
+            foreach ($files as $file) {
+                @\unlink($file->path);
+                $dirs[\dirname($file->path)] = true;
+            }
+            foreach (\array_keys($dirs) as $dir) {
+                @\rmdir($dir);
+            }
+            @\rmdir($outputDir);
+        }
+    }
+
+    /**
+     * Generate a model in the default layout and key the files by their
+     * path below the output folder.
+     *
+     * @param array<string, mixed> $model
+     * @return array<string, GeneratedFile>
+     */
+    private function generateCategorized(
+        string $namespace,
+        array $model,
+        string $outputDir
+    ): array
+    {
+        $settings = new CodegenSettings(
+            namespace: $namespace,
+            outputDir: $outputDir,
+            generateClient: false,
+            generateClientConfig: false
+        );
+        $files = [];
+        foreach ((new CodeGenerator(
+            $settings,
+            SmithyModel::fromArray($model)
+        ))->generate() as $file) {
+            $files[\substr($file->path, \strlen($outputDir) + 1)] = $file;
+        }
+
+        return $files;
+    }
+
+    /**
+     * A union with the variant `items` that targets a list or a map of an
+     * element structure, beside the variant `text`.
+     *
+     * @return array<string, mixed>
+     */
+    private static function schemasModel(
+        string $union,
+        string $element,
+        string $target,
+        bool $elementIsInput
+    ): array
+    {
+        $operations = [['target' => 'example#PutChoice']];
+        $shapes = [
+            'example#PutChoice' => [
+                'type' => 'operation',
+                'input' => ['target' => 'example#Holder']
+            ],
+            'example#Holder' => [
+                'type' => 'structure',
+                'members' => ['choice' => ['target' => 'example#' . $union]]
+            ],
+            'example#' . $element => [
+                'type' => 'structure',
+                'members' => ['name' => ['target' => 'smithy.api#String']]
+            ],
+            'example#ElementList' => [
+                'type' => 'list',
+                'member' => ['target' => 'example#' . $element]
+            ],
+            'example#ElementMap' => [
+                'type' => 'map',
+                'key' => ['target' => 'smithy.api#String'],
+                'value' => ['target' => 'example#' . $element]
+            ],
+            'example#' . $union => [
+                'type' => 'union',
+                'members' => [
+                    'items' => ['target' => 'example#' . $target],
+                    'text' => ['target' => 'smithy.api#String']
+                ]
+            ]
+        ];
+        if ($elementIsInput) {
+            $operations[] = ['target' => 'example#PutElement'];
+            $shapes['example#PutElement'] = [
+                'type' => 'operation',
+                'input' => ['target' => 'example#' . $element]
+            ];
+        }
+        $shapes['example#Service'] = [
+            'type' => 'service',
+            'version' => '2026-12-12',
+            'operations' => $operations
+        ];
+
+        return ['smithy' => '2.0', 'shapes' => $shapes];
+    }
+
+    /**
+     * Build a generated union from its array form.
+     *
+     * @param array<string, mixed> $data
+     */
+    private static function unionFromArray(string $class, array $data): object
+    {
+        /** @var class-string<UnionInterface> $class */
+        return ArrayShapeSerializer::fromArray($class, $data);
+    }
+
+    /**
+     * Generate a union whose variants hold lists and maps of structures
+     * and unions, load it, and run a check with its namespace and the
+     * source of the union base class.
+     *
+     * @param callable(string, string): void $check
+     */
+    private function withCollectionUnion(callable $check): void
+    {
+        $model = SmithyModel::fromJson(<<<'JSON'
+{
+    "smithy": "2.0",
+    "shapes": {
+        "example#Service": {
+            "type": "service",
+            "version": "2026-12-12",
+            "operations": [{"target": "example#PutChoice"}]
+        },
+        "example#PutChoice": {
+            "type": "operation",
+            "input": {"target": "example#Holder"}
+        },
+        "example#Holder": {
+            "type": "structure",
+            "members": {"choice": {"target": "example#Choice"}}
+        },
+        "example#Item": {
+            "type": "structure",
+            "members": {"name": {"target": "smithy.api#String"}}
+        },
+        "example#Inner": {
+            "type": "union",
+            "members": {"text": {"target": "smithy.api#String"}}
+        },
+        "example#ItemList": {
+            "type": "list",
+            "member": {"target": "example#Item"}
+        },
+        "example#ItemMap": {
+            "type": "map",
+            "key": {"target": "smithy.api#String"},
+            "value": {"target": "example#Item"}
+        },
+        "example#InnerList": {
+            "type": "list",
+            "member": {"target": "example#Inner"}
+        },
+        "example#InnerMap": {
+            "type": "map",
+            "key": {"target": "smithy.api#String"},
+            "value": {"target": "example#Inner"}
+        },
+        "example#ItemListList": {
+            "type": "list",
+            "member": {"target": "example#ItemList"}
+        },
+        "example#ItemListMap": {
+            "type": "map",
+            "key": {"target": "smithy.api#String"},
+            "value": {"target": "example#ItemList"}
+        },
+        "example#SparseItemList": {
+            "type": "list",
+            "traits": {"smithy.api#sparse": {}},
+            "member": {"target": "example#Item"}
+        },
+        "example#ShapeType": {
+            "type": "structure",
+            "members": {"name": {"target": "smithy.api#String"}}
+        },
+        "example#KindList": {
+            "type": "list",
+            "member": {"target": "example#ShapeType"}
+        },
+        "example#ItemMapList": {
+            "type": "list",
+            "member": {"target": "example#ItemMap"}
+        },
+        "example#SparseItemListList": {
+            "type": "list",
+            "traits": {"smithy.api#sparse": {}},
+            "member": {"target": "example#ItemList"}
+        },
+        "example#UnionInterface": {
+            "type": "structure",
+            "members": {"name": {"target": "smithy.api#String"}}
+        },
+        "example#InterfaceList": {
+            "type": "list",
+            "member": {"target": "example#UnionInterface"}
+        },
+        "example#InterfaceListList": {
+            "type": "list",
+            "member": {"target": "example#InterfaceList"}
+        },
+        "example#NameList": {
+            "type": "list",
+            "member": {"target": "smithy.api#String"}
+        },
+        "example#Choice": {
+            "type": "union",
+            "members": {
+                "items": {"target": "example#ItemList"},
+                "itemMap": {"target": "example#ItemMap"},
+                "inners": {"target": "example#InnerList"},
+                "innerMap": {"target": "example#InnerMap"},
+                "nested": {"target": "example#ItemListList"},
+                "listMap": {"target": "example#ItemListMap"},
+                "sparse": {"target": "example#SparseItemList"},
+                "names": {"target": "example#NameList"},
+                "kinds": {"target": "example#KindList"},
+                "mapList": {"target": "example#ItemMapList"},
+                "sparseNested": {"target": "example#SparseItemListList"},
+                "kindsNested": {"target": "example#InterfaceListList"}
+            }
+        }
+    }
+}
+JSON);
+        $outputDir = \sys_get_temp_dir()
+            . '/smithy-collection-union-'
+            . \bin2hex(\random_bytes(4));
+        $namespace = 'Smithy\\Tests\\Generated\\CollectionUnion'
+            . \bin2hex(\random_bytes(4));
+        $settings = new CodegenSettings(
+            namespace: $namespace,
+            outputDir: $outputDir,
+            organization: 'flat',
+            generateClient: false,
+            generateClientConfig: false
+        );
+        $files = [];
+        $content = '';
+        foreach ((new CodeGenerator($settings, $model))->generate() as $file) {
+            $files[\substr($file->path, \strlen($outputDir) + 1)] = $file;
+            if (\basename($file->path) === 'Choice.php') {
+                $content = $file->content;
+            }
+        }
+        $this->withLoadedFiles(
+            $namespace,
+            $outputDir,
+            $files,
+            static fn () => $check($namespace, $content)
+        );
     }
 
     /**
