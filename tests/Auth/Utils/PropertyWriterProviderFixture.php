@@ -12,14 +12,11 @@ namespace Smithy\Tests\Auth\Utils;
 use Smithy\Auth\{
     ChainIdentityProviderInterface,
     ChainSetup,
-    IdentityInterface,
     OrderingConstraint
 };
 
 /**
  * Test provider that writes the `region` property during setup.
- *
- * @implements ChainIdentityProviderInterface<IdentityInterface>
  */
 final class PropertyWriterProviderFixture implements
     ChainIdentityProviderInterface
@@ -41,7 +38,7 @@ final class PropertyWriterProviderFixture implements
         return [];
     }
 
-    public function setup(ChainSetup $setup): void
+    public function setup(string $identityType, ChainSetup $setup): void
     {
         $this->log->calls[] = 'writer';
         $setup->setProperty('region', 'test-region');

@@ -32,4 +32,9 @@ final class CountingThrowingResolverFixture implements IdentityResolverInterface
     }
 
     public function invalidate(IdentityInterface $rejectedIdentity): void {}
+
+    public function isInvalidationSupported(): bool
+    {
+        return false;
+    }
 }

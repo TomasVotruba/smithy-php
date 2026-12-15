@@ -35,4 +35,9 @@ final class CountingNotFoundResolverFixture implements
     }
 
     public function invalidate(IdentityInterface $rejectedIdentity): void {}
+
+    public function isInvalidationSupported(): bool
+    {
+        return false;
+    }
 }

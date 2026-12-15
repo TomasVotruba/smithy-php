@@ -41,6 +41,13 @@ final class StaticTokenProviderTest extends TestCase
         );
     }
 
+    public function testDoesNotSupportInvalidation(): void
+    {
+        self::assertFalse(
+            (new StaticTokenProvider('token'))->isInvalidationSupported()
+        );
+    }
+
     public function testNestedTokenDebugOutputIsRedacted(): void
     {
         $provider = new StaticTokenProvider('secret-token');

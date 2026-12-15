@@ -199,15 +199,24 @@ does not name credential sources. The caller supplies:
 
 Each provider declares an `OrderingConstraint`. A provider can own a standard
 slot, run before a slot, or run after a slot. `IdentityChain` validates
-duplicate provider names, unknown slots, and duplicate standard-slot claims.
+duplicate provider names (compared case-insensitively), unknown slots, and
+duplicate standard-slot claims.
 
 Assembly runs once in the constructor:
 
 1. Sort providers by slot order and constraint.
-2. Create one `ChainSetup` with shared properties.
-3. Call each provider's `setup()` method in sorted order.
+2. Create one `ChainSetup` with shared properties, the environment lookup,
+   and every `SourceIdentityProviderInterface` provider registered by name.
+3. Call each provider's `setup($identityType, $setup)` method in sorted order.
 4. Stop when a provider registers a terminal resolver.
 5. Store resolver registrations and detected slots.
+
+Providers read the environment through `ChainSetup::getenv()`, so a caller
+can assemble a chain against an injected environment. A provider that
+composes another source, such as an assume-role provider with a named
+credential source, calls `ChainSetup::sourceResolver($name, $identityType)`.
+That lookup reaches every source provider by name, including one that
+registered no top-level resolver.
 
 Providers can register terminal or non-terminal resolvers:
 
@@ -219,24 +228,23 @@ vendor branches to Smithy core.
 
 ### Resolution flow
 
-`IdentityChain::resolveIdentity()` tries registered resolvers in order:
+`IdentityChain::resolveIdentity()` tries registered resolvers in order on
+every call:
 
-1. Return a cached identity when it is still fresh.
-2. Return an expected miss if no resolver was registered.
-3. Try each registered resolver until one returns a successful result.
-4. Record expected misses and cache the first successful identity.
-5. Record `ResolvedIdentityMetadata` for the winning provider.
-6. Return one aggregate expected miss when every resolver misses.
+1. Return an expected miss if no resolver was registered.
+2. Try each registered resolver until one returns a successful result.
+3. Record expected misses and the names of the providers tried.
+4. Record `ResolvedIdentityMetadata` for the winning provider.
+5. Return one aggregate expected miss when every resolver misses.
 
-Cache entries are scoped to the identity-property array. The refresh window is
-300 seconds. An identity without an expiration time stays cached unless a
-matching rejection marks it for refresh. An expiring identity is refreshed
-when its expiration time enters the refresh window.
+Caching belongs to the registered resolvers, for example a
+`CachingIdentityResolver` around a source that fetches credentials.
+`getLastProvidersTried()` returns the providers the latest call tried.
 
-`invalidate()` forwards the rejected identity to every registered resolver. If
-it matches the currently cached identity, by object identity unless a vendor
-supplies another matcher, the chain marks that cache entry for refresh. It
-does not evict an unrelated identity that replaced the rejected value.
+`invalidate()` forwards the rejected identity unchanged to every registered
+resolver when it is an instance of the chain's identity type.
+`isInvalidationSupported()` returns true when any registered resolver returns
+true.
 
 ## Caching Identity Resolver
 

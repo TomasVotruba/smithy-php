@@ -15,9 +15,7 @@ use Smithy\Auth\{
     IdentityResolverInterface,
     OrderingConstraint
 };
-/**
- * @implements ChainIdentityProviderInterface<TestIdentityFixture>
- */
+
 final class TestProviderFixture implements ChainIdentityProviderInterface
 {
     /**
@@ -48,10 +46,7 @@ final class TestProviderFixture implements ChainIdentityProviderInterface
         return $this->featureIds;
     }
 
-    /**
-     * @param ChainSetup<TestIdentityFixture> $setup
-     */
-    public function setup(ChainSetup $setup): void
+    public function setup(string $identityType, ChainSetup $setup): void
     {
         $this->log->calls[] = $this->name;
         if ($this->resolver === null) {

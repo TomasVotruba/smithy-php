@@ -46,4 +46,9 @@ final class FlakyResolverFixture implements IdentityResolverInterface
     }
 
     public function invalidate(IdentityInterface $rejectedIdentity): void {}
+
+    public function isInvalidationSupported(): bool
+    {
+        return false;
+    }
 }

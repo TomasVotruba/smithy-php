@@ -28,7 +28,10 @@ final class CountingResolverFixture implements IdentityResolverInterface
     public array $invalidated = [];
 
     /** @param TIdentity $identity */
-    public function __construct(private readonly IdentityInterface $identity) {}
+    public function __construct(
+        private readonly IdentityInterface $identity,
+        private readonly bool $invalidationSupported = false
+    ) {}
 
     /** @return IdentityResult<TIdentity> */
     public function resolveIdentity(array $properties = []): IdentityResult
@@ -41,5 +44,10 @@ final class CountingResolverFixture implements IdentityResolverInterface
     public function invalidate(IdentityInterface $rejectedIdentity): void
     {
         $this->invalidated[] = $rejectedIdentity;
+    }
+
+    public function isInvalidationSupported(): bool
+    {
+        return $this->invalidationSupported;
     }
 }
