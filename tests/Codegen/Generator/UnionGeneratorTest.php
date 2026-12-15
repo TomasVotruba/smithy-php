@@ -1740,7 +1740,7 @@ JSON);
 
     /**
      * Generate a model in the default layout and key the files by their
-     * path below the output folder.
+     * path below the output folder, with forward slashes on each platform.
      *
      * @param array<string, mixed> $model
      * @return array<string, GeneratedFile>
@@ -1762,7 +1762,8 @@ JSON);
             $settings,
             SmithyModel::fromArray($model)
         ))->generate() as $file) {
-            $files[\substr($file->path, \strlen($outputDir) + 1)] = $file;
+            $relative = \substr($file->path, \strlen($outputDir) + 1);
+            $files[\str_replace('\\', '/', $relative)] = $file;
         }
 
         return $files;
