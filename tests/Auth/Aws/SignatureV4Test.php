@@ -565,4 +565,47 @@ final class SignatureV4Test extends TestCase
             $disabledQuery['X-Amz-Signature']
         );
     }
+
+    public function testSignatureCoversEveryValueOfRepeatedQueryKey(): void
+    {
+        $this->assertNotSame(
+            $this->querySignature('a=1&a=2'),
+            $this->querySignature('a=0&a=2')
+        );
+    }
+
+    public function testSignatureKeepsQueryKeyCharactersAsSent(): void
+    {
+        $this->assertNotSame(
+            $this->querySignature('a.b=1'),
+            $this->querySignature('a_b=1')
+        );
+        $this->assertNotSame(
+            $this->querySignature('a[b]=1'),
+            $this->querySignature('a[c]=1')
+        );
+    }
+
+    public function testSignsQueryWithBracketedKeys(): void
+    {
+        $this->assertMatchesRegularExpression(
+            '/^[0-9a-f]{64}$/',
+            $this->querySignature('a[]=1&a[b]=2')
+        );
+    }
+
+    private function querySignature(string $query): string
+    {
+        $request = new Request(
+            'GET',
+            'https://example.amazonaws.com/?' . $query,
+            ['Host' => 'example.amazonaws.com'],
+        );
+
+        return $this->signer()->signRequest(
+            $request,
+            $this->creds(),
+            ['timestamp' => self::TIMESTAMP],
+        )->signature;
+    }
 }

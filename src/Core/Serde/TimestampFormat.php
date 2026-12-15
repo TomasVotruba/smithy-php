@@ -113,7 +113,7 @@ enum TimestampFormat: int
                         + (int) \substr($value, 17, 2);
                 }
                 // Fractional seconds with Z: "2024-01-15T10:30:00.123Z"
-                if ($len > 0 && $value[$len - 1] === 'Z') {
+                if ($len >= 17 && $value[$len - 1] === 'Z') {
                     $dotPos = \strpos($value, '.', 17);
                     $month = $dotPos === false
                         ? null

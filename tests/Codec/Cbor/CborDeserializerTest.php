@@ -780,4 +780,76 @@ final class CborDeserializerTest extends TestCase
     {
         return $value;
     }
+
+    public function testRejectsUnparsableTimestampText(): void
+    {
+        $schema = new Schema(
+            id: 'smithy.test#TimestampWrap',
+            type: ShapeType::Structure,
+            members: [
+                new Schema(
+                    id: 'smithy.test#TimestampWrap$v',
+                    type: ShapeType::Timestamp,
+                    memberName: 'v',
+                    memberIndex: 0
+                )
+            ]
+        );
+        $members = [null];
+
+        $this->expectException(DeserializationException::class);
+
+        // {"v": "nonsense"}
+        (new CborDeserializer(
+            new StringRequestStream("\xBF\x61v\x68nonsense\xFF")
+        ))->deserialize($schema, $members);
+    }
+
+    public function testRejectsNonScalarKeyInUnknownUnionValue(): void
+    {
+        $schema = new Schema(
+            id: 'smithy.test#Choice',
+            type: ShapeType::Union,
+            members: [
+                new Schema(
+                    id: 'smithy.test#Choice$a',
+                    type: ShapeType::String_,
+                    memberName: 'a',
+                    memberIndex: 0
+                )
+            ]
+        );
+        $members = [null];
+
+        $this->expectException(DeserializationException::class);
+
+        // {"zzz": {[1]: 1}}
+        (new CborDeserializer(
+            new StringRequestStream("\xA1\x63zzz\xA1\x81\x01\x01")
+        ))->deserialize($schema, $members);
+    }
+
+    public function testRejectsBigIntegerKeyInUnknownUnionValue(): void
+    {
+        $schema = new Schema(
+            id: 'smithy.test#Choice',
+            type: ShapeType::Union,
+            members: [
+                new Schema(
+                    id: 'smithy.test#Choice$a',
+                    type: ShapeType::String_,
+                    memberName: 'a',
+                    memberIndex: 0
+                )
+            ]
+        );
+        $members = [null];
+
+        $this->expectException(DeserializationException::class);
+
+        // {"zzz": {2(h'01'): 1}}
+        (new CborDeserializer(
+            new StringRequestStream("\xA1\x63zzz\xA1\xC2\x41\x01\x01")
+        ))->deserialize($schema, $members);
+    }
 }

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Smithy\Tests\Codec\Json;
 
 use PHPUnit\Framework\TestCase;
+use Smithy\Codec\Exception\DeserializationException;
 use Smithy\Core\Serde\{
     Schema,
     TimestampFormat
@@ -287,5 +288,56 @@ final class JsonDeserializerTest extends TestCase
         self::assertInstanceOf(UnionDocument::class, $members[1]);
         self::assertSame('count', $members[1]->tag());
         self::assertSame(2, $members[1]->value());
+    }
+
+    public function testRejectsUnparsableTimestampText(): void
+    {
+        $schema = new Schema(
+            id: 'smithy.test#Event',
+            type: ShapeType::Structure,
+            members: [
+                new Schema(
+                    id: 'smithy.test#Event$createdAt',
+                    type: ShapeType::Timestamp,
+                    memberName: 'createdAt',
+                    memberIndex: 0
+                )
+            ]
+        );
+        $codec = new JsonCodec(
+            new JsonCodecSettings(
+                defaultTimestampFormat: TimestampFormat::DateTime
+            )
+        );
+        $fields = [null];
+
+        $this->expectException(DeserializationException::class);
+
+        $codec->createDeserializer(
+            new StringRequestStream('{"createdAt":"nonsense"}')
+        )->deserialize($schema, $fields);
+    }
+
+    public function testRejectsArrayValueForStringMember(): void
+    {
+        $schema = new Schema(
+            id: 'smithy.test#Named',
+            type: ShapeType::Structure,
+            members: [
+                new Schema(
+                    id: 'smithy.test#Named$name',
+                    type: ShapeType::String_,
+                    memberName: 'name',
+                    memberIndex: 0
+                )
+            ]
+        );
+        $fields = [null];
+
+        $this->expectException(DeserializationException::class);
+
+        (new JsonCodec())->createDeserializer(
+            new StringRequestStream('{"name":["a"]}')
+        )->deserialize($schema, $fields);
     }
 }

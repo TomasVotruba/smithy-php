@@ -284,4 +284,12 @@ final class TimestampFormatTest extends TestCase
             'null trait -> null (caller decides default)' => [null, null]
         ];
     }
+
+    public function testParseDateTimeThrowsOnShortInvalidValueEndingInZ(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage("Invalid DateTime timestamp '--Z'.");
+
+        TimestampFormat::DateTime->parse('--Z');
+    }
 }
