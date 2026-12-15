@@ -44,9 +44,11 @@ class BlobDocument extends AbstractDocument
     }
 
     /**
-     * Return the raw blob bytes. A held stream is rewound when seekable, then read in full.
+     * Return the raw blob bytes. A held seekable stream is rewound, then read in full. A held
+     * non-seekable stream is read in full when its position is 0 or cannot be determined.
      *
      * @return string Blob payload.
+     * @throws \LogicException When the held stream is non-seekable and already partly read.
      */
     public function asBlob(): string
     {
@@ -55,6 +57,17 @@ class BlobDocument extends AbstractDocument
         }
         if ($this->bytes->isSeekable()) {
             $this->bytes->rewind();
+        } else {
+            try {
+                $position = $this->bytes->tell();
+            } catch (\RuntimeException) {
+                $position = 0;
+            }
+            if ($position > 0) {
+                throw new \LogicException(
+                    'Cannot read the full blob: the non-seekable stream was already partly read.'
+                );
+            }
         }
 
         return $this->bytes->getContents();

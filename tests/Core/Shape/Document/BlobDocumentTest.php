@@ -94,6 +94,38 @@ final class BlobDocumentTest extends TestCase
         $this->assertSame('abc', (new BlobDocument($stream))->asBlob());
     }
 
+    public function testAsBlobRejectsAPartlyReadNonSeekableStream(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('isSeekable')->willReturn(false);
+        $stream->method('tell')->willReturn(2);
+        $stream->expects($this->never())->method('getContents');
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('already partly read');
+        (new BlobDocument($stream))->asBlob();
+    }
+
+    public function testAsBlobReadsANonSeekableStreamAtPositionZeroInFull(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('isSeekable')->willReturn(false);
+        $stream->method('tell')->willReturn(0);
+        $stream->method('getContents')->willReturn('abc');
+
+        $this->assertSame('abc', (new BlobDocument($stream))->asBlob());
+    }
+
+    public function testAsBlobReadsANonSeekableStreamWhoseTellThrows(): void
+    {
+        $stream = $this->createMock(StreamInterface::class);
+        $stream->method('isSeekable')->willReturn(false);
+        $stream->method('tell')->willThrowException(new \RuntimeException('no position'));
+        $stream->method('getContents')->willReturn('abc');
+
+        $this->assertSame('abc', (new BlobDocument($stream))->asBlob());
+    }
+
     public function testAsStreamReturnsTheHeldStreamUnread(): void
     {
         $stream = $this->createMock(StreamInterface::class);
