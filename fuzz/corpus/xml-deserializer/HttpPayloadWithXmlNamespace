@@ -1,0 +1,3 @@
+<PayloadWithXmlNamespace xmlns="http://foo.com">
+    <name>Phreddy</name>
+</PayloadWithXmlNamespace>

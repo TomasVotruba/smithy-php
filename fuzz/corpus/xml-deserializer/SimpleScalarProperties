@@ -1,0 +1,11 @@
+<SimpleScalarPropertiesResponse>
+    <stringValue>string</stringValue>
+    <trueBooleanValue>true</trueBooleanValue>
+    <falseBooleanValue>false</falseBooleanValue>
+    <byteValue>1</byteValue>
+    <shortValue>2</shortValue>
+    <integerValue>3</integerValue>
+    <longValue>4</longValue>
+    <floatValue>5.5</floatValue>
+    <DoubleDribble>6.5</DoubleDribble>
+</SimpleScalarPropertiesResponse>

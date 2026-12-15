@@ -1,0 +1,3 @@
+<PayloadWithXmlNamespaceAndPrefix xmlns:baz="http://foo.com">
+    <name>Phreddy</name>
+</PayloadWithXmlNamespaceAndPrefix>

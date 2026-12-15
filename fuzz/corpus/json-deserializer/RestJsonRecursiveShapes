@@ -1,0 +1,14 @@
+${
+    "nested": {
+        "foo": "Foo1",
+        "nested": {
+            "bar": "Bar1",
+            "recursiveMember": {
+                "foo": "Foo2",
+                "nested": {
+                    "bar": "Bar2"
+                }
+            }
+        }
+    }
+}

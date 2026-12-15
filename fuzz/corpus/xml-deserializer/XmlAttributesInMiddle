@@ -1,0 +1,4 @@
+ <XmlAttributesInMiddlePayloadResponse test="attributeValue">
+    <foo>Foo</foo>
+    <baz>Baz</baz>
+</XmlAttributesInMiddlePayloadResponse>

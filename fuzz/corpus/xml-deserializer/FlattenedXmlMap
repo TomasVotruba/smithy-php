@@ -1,0 +1,10 @@
+<FlattenedXmlMapResponse>
+    <myMap>
+        <key>foo</key>
+        <value>Foo</value>
+    </myMap>
+    <myMap>
+        <key>baz</key>
+        <value>Baz</value>
+    </myMap>
+</FlattenedXmlMapResponse>

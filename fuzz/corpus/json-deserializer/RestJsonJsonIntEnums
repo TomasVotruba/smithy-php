@@ -1,0 +1,18 @@
+{
+    "integerEnum1": 1,
+    "integerEnum2": 2,
+    "integerEnum3": 3,
+    "integerEnumList": [
+        1,
+        2,
+        3
+    ],
+    "integerEnumSet": [
+        1,
+        2
+    ],
+    "integerEnumMap": {
+        "abc": 1,
+        "def": 2
+    }
+}

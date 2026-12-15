@@ -1,0 +1,11 @@
+({
+    "stringValue": "string",
+    "trueBooleanValue": true,
+    "falseBooleanValue": false,
+    "byteValue": 1,
+    "shortValue": 2,
+    "integerValue": 3,
+    "longValue": 4,
+    "floatValue": 5.5,
+    "DoubleDribble": 6.5
+}

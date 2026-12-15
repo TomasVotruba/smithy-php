@@ -1,0 +1,14 @@
+0<XmlUnionsResponse>
+    <unionValue>
+       <structValue>
+          <stringValue>string</stringValue>
+          <booleanValue>true</booleanValue>
+          <byteValue>1</byteValue>
+          <shortValue>2</shortValue>
+          <integerValue>3</integerValue>
+          <longValue>4</longValue>
+          <floatValue>5.5</floatValue>
+          <doubleValue>6.5</doubleValue>
+       </structValue>
+    </unionValue>
+</XmlUnionsResponse>

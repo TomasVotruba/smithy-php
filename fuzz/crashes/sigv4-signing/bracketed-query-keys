@@ -1,0 +1,2 @@
+GET https://example.amazonaws.com/?a[]=1&a[b]=2&a.b=3&a=1&a=2
+Host: example.amazonaws.com

@@ -1,0 +1,10 @@
+{
+    "denseStructMap": {
+        "foo": {
+            "hi": "there"
+        },
+        "baz": {
+            "hi": "bye"
+        }
+    }
+}

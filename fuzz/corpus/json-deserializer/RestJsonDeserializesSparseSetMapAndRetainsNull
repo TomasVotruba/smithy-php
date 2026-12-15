@@ -1,0 +1,7 @@
+*{
+    "sparseSetMap": {
+        "x": [],
+        "y": ["a", "b"],
+        "z": null
+    }
+}

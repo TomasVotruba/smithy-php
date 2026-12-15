@@ -1,0 +1,16 @@
+,<XmlMapsResponse>
+    <myMap>
+        <entry>
+            <key>foo</key>
+            <value>
+                <hi>there</hi>
+            </value>
+        </entry>
+        <entry>
+            <key>baz</key>
+            <value>
+                <hi>bye</hi>
+            </value>
+        </entry>
+    </myMap>
+</XmlMapsResponse>

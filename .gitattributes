@@ -1,0 +1,2 @@
+# Fuzz targets, seed corpora and dictionaries are development tools.
+/fuzz export-ignore

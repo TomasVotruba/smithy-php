@@ -1,0 +1,10 @@
+<FlattenedXmlMapWithXmlNamespaceOutput>
+    <KVP xmlns="https://the-member.example.com">
+        <K xmlns="https://the-key.example.com">a</K>
+        <V xmlns="https://the-value.example.com">A</V>
+    </KVP>
+    <KVP xmlns="https://the-member.example.com">
+        <K xmlns="https://the-key.example.com">b</K>
+        <V xmlns="https://the-value.example.com">B</V>
+    </KVP>
+</FlattenedXmlMapWithXmlNamespaceOutput>

@@ -1,0 +1,13 @@
+<NestedXmlMapsResponse>
+    <nestedMap>
+        <entry>
+            <key>foo</key>
+            <value>
+                <entry>
+                    <key>bar</key>
+                    <value>Bar</value>
+                </entry>
+            </value>
+        </entry>
+    </nestedMap>
+</NestedXmlMapsResponse>

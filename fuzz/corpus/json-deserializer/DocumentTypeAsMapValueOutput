@@ -1,0 +1,7 @@
+{
+    "docValuedMap": {
+        "foo": { "f": 1, "o": 2 },
+        "bar": [ "b", "a", "r" ],
+        "baz": "BAZ"
+    }
+}

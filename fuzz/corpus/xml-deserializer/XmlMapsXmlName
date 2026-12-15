@@ -1,0 +1,16 @@
+-<XmlMapsXmlNameResponse>
+    <myMap>
+        <entry>
+            <Attribute>foo</Attribute>
+            <Setting>
+                <hi>there</hi>
+            </Setting>
+        </entry>
+        <entry>
+            <Attribute>baz</Attribute>
+            <Setting>
+                <hi>bye</hi>
+            </Setting>
+        </entry>
+    </myMap>
+</XmlMapsXmlNameResponse>
