@@ -3,5 +3,5 @@
     "packages": [
         "http"
     ],
-    "description": "Streamed responses use a 16 KiB cURL receive buffer on libcurl 8.7.0 and later, and `HttpRequestOptions::$responseBufferSize` defaults to 256 KiB."
+    "description": "Operations with a streaming output member stream their responses with a 16 KiB cURL receive buffer set before the transfer starts, and `HttpRequestOptions::$responseBufferSize` defaults to 256 KiB."
 }
