@@ -61,7 +61,6 @@ final class CurlClient implements HttpClientInterface
     private readonly HttpRequestOptions $defaultOptions;
     private readonly ConnectionManagerInterface $connectionManager;
     private readonly ConnectConfiguration $connectConfig;
-    private readonly int $libcurlVersion;
     private \CurlMultiHandle $multiHandle;
 
     /** @var array<string, RequestContext> Contexts by destination and proxy. */
@@ -117,10 +116,6 @@ final class CurlClient implements HttpClientInterface
             ?? new CurlConnectionManager(eventLoop: $this->eventLoop);
         $this->connectConfig = $connectConfiguration
             ?? new ConnectConfiguration();
-        $curlVersion = \curl_version();
-        $this->libcurlVersion = $curlVersion === false
-            ? 0
-            : $curlVersion['version_number'];
         $this->multiHandle = \curl_multi_init();
         $multiOptions = [];
         if (\defined('CURLMOPT_PIPELINING')
@@ -921,19 +916,6 @@ final class CurlClient implements HttpClientInterface
                                 throw new \RuntimeException(
                                     'Unable to configure streamed '
                                         . 'response body.'
-                                );
-                            }
-
-                            $receiveBufferSize = $responseState
-                                ->streamedReceiveBufferSize(
-                                    $this->libcurlVersion
-                                );
-                            if ($receiveBufferSize !== null) {
-                                // A rejected size is a hint cURL ignores.
-                                \curl_setopt(
-                                    $ch,
-                                    CURLOPT_BUFFERSIZE,
-                                    $receiveBufferSize
                                 );
                             }
 

@@ -176,16 +176,6 @@ or transfer encoding, `bufferedDownloadBufferSize` controls
 `responseBufferSize`, capped at 512 KiB. The default is 256 KiB.
 `responseBufferSize` also bounds a live streamed response queue.
 
-When final headers select streaming and libcurl is 8.7.0 or later, the header
-callback sets `CURLOPT_BUFFERSIZE` to 16 KiB. cURL passes at most 16 KiB to
-each write callback, so each socket read then becomes one write and a
-backpressure pause leaves no partial read inside cURL. libcurl 8.7.0 and later
-keep one transfer buffer per multi handle and read the size on each socket
-read, so the smaller size applies from the next read. Older libcurl keeps the
-setup size for the whole transfer. On x86 this raised streamed downloads from
-9.67 to 11.14 Gbps and lowered CPU from 0.808 to 0.700 seconds per GB, with
-buffered downloads keeping 256 KiB.
-
 `CURLOPT_PIPEWAIT` is enabled for Automatic and enforced HTTP/2 policies. It
 asks libcurl to wait for an existing connection that is still negotiating to
 become available for multiplexing instead of immediately opening another

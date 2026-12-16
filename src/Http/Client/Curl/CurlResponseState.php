@@ -20,12 +20,6 @@ use Smithy\Http\Message\ResponseTrailers;
  */
 final class CurlResponseState
 {
-    /** cURL receive buffer for streamed bodies; matches cURL's write size. */
-    private const STREAMED_RECEIVE_BUFFER_SIZE = 16 * 1024;
-
-    /** First libcurl that reads the receive buffer size on each read. */
-    private const STREAMED_RECEIVE_BUFFER_MIN_LIBCURL = 0x080700;
-
     public int $status = 0;
     public string $protocolVersion = '1.1';
     public string $reason = '';
@@ -130,28 +124,6 @@ final class CurlResponseState
 
         return $contentLength === null
             || $contentLength > $this->maxBufferedResponseBytes;
-    }
-
-    /**
-     * Get the cURL receive buffer size for a streamed response.
-     *
-     * cURL passes at most 16 KiB to each write callback. A 16 KiB receive
-     * buffer makes each socket read one write, so backpressure pauses never
-     * leave cURL holding the rest of a larger read. libcurl 8.7.0 and later
-     * read the size on each socket read from one transfer buffer per multi
-     * handle, so the size can drop when final headers select streaming.
-     *
-     * @return int|null The size to set, or null to keep the current size.
-     */
-    public function streamedReceiveBufferSize(int $libcurlVersion): ?int
-    {
-        if ($libcurlVersion < self::STREAMED_RECEIVE_BUFFER_MIN_LIBCURL
-            || !$this->shouldStreamResponseBody()
-        ) {
-            return null;
-        }
-
-        return self::STREAMED_RECEIVE_BUFFER_SIZE;
     }
 
     /**

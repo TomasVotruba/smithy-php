@@ -400,8 +400,7 @@ remain lower because a library default must fit hosts with less memory and
 narrower network capacity.
 
 The 64 KiB high water mark became the request default. The response default
-is 256 KiB, paired with a 16 KiB cURL receive buffer for streamed responses;
-see the cURL transport design. Larger
+is 256 KiB. Larger
 queues did not provide a repeatable throughput gain across the matrix, and
 their memory cost scales with active streams. At concurrency 450, each extra
 64 KiB of queued data permits up to 28.1 MiB of additional data per direction.
