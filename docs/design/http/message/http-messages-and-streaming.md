@@ -330,7 +330,7 @@ event-loop deferred curl_pause(..., receive enabled)
 
 `responseBufferSize` provides the preferred cURL receive-buffer size for
 requests with an upload, capped at 512 KiB for the cURL option. It also sets
-the live queue's high water mark without that cap. The default is 64 KiB. The
+the live queue's high water mark without that cap. The default is 256 KiB. The
 minimum accepted request option is 16 KiB because libcurl may deliver a
 response callback chunk of that size. The high water mark applies per active
 streamed response.

@@ -227,7 +227,7 @@ Ownership][http-testing-validation].
 | Decode content | `true` |
 | Request trailers | `null` |
 | Cancellation | `null` |
-| Response buffer | 64 KiB |
+| Response buffer | 256 KiB |
 | Maximum automatically buffered response | 1 MiB |
 | Response read inactivity timeout | 30 seconds |
 | Maximum decoded response bytes | Unlimited |
@@ -247,7 +247,7 @@ Ownership][http-testing-validation].
 | Idle timeout | 60 seconds |
 | Connection acquisition timeout | 10 seconds |
 
-The 64 KiB response buffer bounds queued response data per active stream. The
+The 256 KiB response buffer bounds queued response data per active stream. The
 response queue uses `SplQueue`. An indexed-array alternative regressed every
 measured Smithy metric. The separate 128 KiB upload buffer and 256 KiB
 buffered-download buffer are preferred libcurl transfer buffers, not request

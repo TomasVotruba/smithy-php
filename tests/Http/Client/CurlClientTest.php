@@ -3310,10 +3310,10 @@ final class CurlClientTest extends TestCase
         new HttpRequestOptions(responseBufferSize: 16383);
     }
 
-    public function testUses64KiBResponseBufferByDefault(): void
+    public function testUses256KiBResponseBufferByDefault(): void
     {
         $this->assertSame(
-            64 * 1024,
+            256 * 1024,
             (new HttpRequestOptions())->responseBufferSize
         );
     }

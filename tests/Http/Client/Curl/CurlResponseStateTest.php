@@ -313,6 +313,48 @@ final class CurlResponseStateTest extends TestCase
         $this->assertTrue($state->shouldStreamResponseBody());
     }
 
+    public function testStreamedResponseUses16KiBReceiveBufferOnLibcurl87(): void
+    {
+        $state = new CurlResponseState(
+            null,
+            maxBufferedResponseBytes: 1024
+        );
+        $state->consumeHeader("HTTP/1.1 200 OK\r\n");
+        $state->consumeHeader("Content-Length: 1025\r\n");
+        $state->consumeHeader("\r\n");
+
+        $this->assertSame(
+            16 * 1024,
+            $state->streamedReceiveBufferSize(0x080700)
+        );
+        $this->assertSame(
+            16 * 1024,
+            $state->streamedReceiveBufferSize(0x081500)
+        );
+    }
+
+    public function testBufferedResponseKeepsReceiveBuffer(): void
+    {
+        $state = new CurlResponseState(
+            null,
+            maxBufferedResponseBytes: 1024
+        );
+        $state->consumeHeader("HTTP/1.1 200 OK\r\n");
+        $state->consumeHeader("Content-Length: 1024\r\n");
+        $state->consumeHeader("\r\n");
+
+        $this->assertNull($state->streamedReceiveBufferSize(0x081500));
+    }
+
+    public function testStreamedResponseKeepsReceiveBufferBeforeLibcurl87(): void
+    {
+        $state = new CurlResponseState(null);
+        $state->consumeHeader("HTTP/1.1 200 OK\r\n");
+        $state->consumeHeader("\r\n");
+
+        $this->assertNull($state->streamedReceiveBufferSize(0x0806ff));
+    }
+
     public function testAutomaticDeliveryBuffersBodylessResponse(): void
     {
         $state = new CurlResponseState(null);

@@ -174,7 +174,7 @@ instances. Unknown and larger responses use a caller-pulled, queue-backed
 path. Response downloads do not use `php://temp`, `CURLOPT_FILE`, or a
 disk-backed sink.
 
-`responseBufferSize` defaults to 64 KiB. It supplies streamed transfers with
+`responseBufferSize` defaults to 256 KiB. It supplies streamed transfers with
 their preferred cURL receive-buffer size and bounds each live
 `StreamingResponseStream` queue. The queue uses `SplQueue`. An indexed-array
 replacement regressed every measured Smithy metric and was reverted. When the
