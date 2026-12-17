@@ -7,15 +7,15 @@
 
 declare(strict_types=1);
 
-use Smithy\Fuzz\Harness\ClientPair;
-use Smithy\Fuzz\Harness\ProtocolModel;
+use Smithy\Tests\Fuzz\Harness\ClientPair;
+use Smithy\Tests\Fuzz\Harness\ProtocolModel;
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../../vendor/autoload.php';
 
 /*
  * Writes seed corpora from the protocol conformance models.
  *
- * Usage: php fuzz/seed.php
+ * Usage: php tests/Fuzz/seed.php
  */
 $sources = [
     'cbor-deserializer' => 'rpcv2-cbor',

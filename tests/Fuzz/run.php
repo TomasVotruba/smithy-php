@@ -11,19 +11,19 @@ declare(strict_types=1);
  * Runs fuzz targets with php-fuzzer.
  *
  * Usage:
- *   php fuzz/run.php [all|<target>...] [--max-duration=60s] [--list]
+ *   php tests/Fuzz/run.php [all|<target>...] [--max-duration=60s] [--list]
  *
  * `--max-duration` takes seconds, or a number with an `s`, `m` or `h` suffix,
  * and applies to each target. The default is 60 seconds.
  *
  * Each target runs with a working corpus under `build/fuzz/<target>/corpus`.
- * The committed seeds in `fuzz/corpus/<target>` are copied there first, so
+ * The committed seeds in `tests/Fuzz/corpus/<target>` are copied there first, so
  * the committed directory never grows. Crash inputs are written to
  * `build/fuzz/<target>/crashes`. The exit status is 1 when any target
  * crashed.
  */
 
-$root = dirname(__DIR__);
+$root = dirname(__DIR__, 2);
 
 $targets = [];
 foreach (glob(__DIR__ . '/targets/*.php') ?: [] as $file) {

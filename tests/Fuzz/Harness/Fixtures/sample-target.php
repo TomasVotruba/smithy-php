@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\Target;
 
 // A target that fails on chosen inputs, for the Target tests.
 Target::register(

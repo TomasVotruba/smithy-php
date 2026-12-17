@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Smithy\Fuzz\Harness;
+namespace Smithy\Tests\Fuzz\Harness;
 
 use PhpFuzzer\Config;
 

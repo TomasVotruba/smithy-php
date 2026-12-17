@@ -2,7 +2,7 @@
 
 Coverage-guided fuzz targets for smithy-php, run with
 [nikic/php-fuzzer](https://github.com/nikic/PHP-Fuzzer), a development
-dependency. The `fuzz/` directory is excluded from release archives
+dependency. The `tests/Fuzz/` directory is excluded from release archives
 (`export-ignore`) and lives outside `src/`, so no split package contains it.
 
 Each target feeds mutated bytes to one part of the runtime. An input fails when
@@ -17,31 +17,31 @@ the same input.
 composer fuzz                                   # every target, 60 seconds each
 composer fuzz -- sigv4-signing                  # one target
 composer fuzz -- cbor-deserializer --max-duration=10m
-php fuzz/run.php --list                         # target names
+php tests/Fuzz/run.php --list                   # target names
 ```
 
 `--max-duration` takes seconds or a number with an `s`, `m` or `h` suffix and
-applies to each target. The runner copies the seeds from `fuzz/corpus/<target>`
+applies to each target. The runner copies the seeds from `tests/Fuzz/corpus/<target>`
 into `build/fuzz/<target>/corpus`, which grows while the fuzzer runs. Crash
 inputs are written to `build/fuzz/<target>/crashes`, and the exit status is 1
 when any target crashed. Replay one input with:
 
 ```shell
-vendor/bin/php-fuzzer run-single fuzz/targets/<target>.php <input-file>
+vendor/bin/php-fuzzer run-single tests/Fuzz/targets/<target>.php <input-file>
 ```
 
 ## Layout
 
 | Path | Content |
 | --- | --- |
-| `fuzz/targets/<target>.php` | One target file per target. |
-| `fuzz/Harness/` | Shared classes, one per file. `Target` registers a target, `ProtocolModel` selects response shapes from a conformance model, `ClientPair` compares a generated and a runtime-loaded client. |
-| `fuzz/corpus/<target>/` | Committed seed inputs. |
-| `fuzz/crashes/<target>/` | Inputs that once crashed a target. |
-| `fuzz/dict/<target>.dict` | Dictionary of tokens for the fuzzer. |
-| `fuzz/seed.php` | Rebuilds the seeds from the conformance models and the AWS signature version 4 test suite cases. |
+| `tests/Fuzz/targets/<target>.php` | One target file per target. |
+| `tests/Fuzz/Harness/` | Shared classes, one per file, and their tests. `Target` registers a target, `ProtocolModel` selects response shapes from a conformance model, `ClientPair` compares a generated and a runtime-loaded client. |
+| `tests/Fuzz/corpus/<target>/` | Committed seed inputs. |
+| `tests/Fuzz/crashes/<target>/` | Inputs that once crashed a target. |
+| `tests/Fuzz/dict/<target>.dict` | Dictionary of tokens for the fuzzer. |
+| `tests/Fuzz/seed.php` | Rebuilds the seeds from the conformance models and the AWS signature version 4 test suite cases. |
 
-`tests/Fuzz` replays every committed seed and crash input through its target as
+`TargetTest` replays every committed seed and crash input through its target as
 part of `composer test`.
 
 ## Targets

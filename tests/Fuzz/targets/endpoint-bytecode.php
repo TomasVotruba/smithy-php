@@ -12,9 +12,9 @@ use Smithy\Client\Endpoint\Bytecode\Evaluator;
 use Smithy\Client\Endpoint\Bytecode\Opcodes;
 use Smithy\Client\Endpoint\Bytecode\RulesEvaluationException;
 use Smithy\Client\Endpoint\Bytecode\StdFunctions;
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\Target;
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 // Endpoint bytecode comes from the code generator, so the evaluator does not
 // bounds-check its operand stack. This target therefore builds well-formed

@@ -11,11 +11,11 @@ use Smithy\Codec\Cbor\CborCodec;
 use Smithy\Codec\Cbor\CborCodecSettings;
 use Smithy\Codec\Exception\CodecException;
 use Smithy\Core\Serde\TimestampFormat;
-use Smithy\Fuzz\Harness\ProtocolModel;
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\ProtocolModel;
+use Smithy\Tests\Fuzz\Harness\Target;
 use Smithy\Http\Message\StringRequestStream;
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 // Input: one selector byte for the response shape, then CBOR bytes.
 $model = ProtocolModel::named('rpcv2-cbor');

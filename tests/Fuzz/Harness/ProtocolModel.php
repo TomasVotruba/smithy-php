@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Smithy\Fuzz\Harness;
+namespace Smithy\Tests\Fuzz\Harness;
 
 use Smithy\Core\Model\SmithyModel;
 use Smithy\Core\Serde\Schema;
@@ -59,7 +59,7 @@ final class ProtocolModel
     {
         return new self(
             SmithyModel::fromFile(
-                __DIR__ . "/../../tools/codegen-output/models/{$name}.json"
+                __DIR__ . "/../../../tools/codegen-output/models/{$name}.json"
             )
         );
     }

@@ -15,7 +15,6 @@ use Smithy\Core\Shape\Document\{
     MapDocument,
     StringDocument
 };
-use Smithy\Fuzz\Harness\OutputNormalizer;
 use Smithy\Http\Message\StringRequestStream;
 
 /**

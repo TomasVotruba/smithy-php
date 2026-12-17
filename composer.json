@@ -64,7 +64,6 @@
             "Smithy\\Tools\\Changelog\\": "tools/changelog/",
             "Smithy\\Tools\\CodegenOutput\\": "tools/codegen-output/",
             "Smithy\\Tools\\PackageManifests\\": "tools/package-manifests/",
-            "Smithy\\Fuzz\\Harness\\": "fuzz/Harness/",
             "Smithy\\Tests\\": "tests/"
         }
     },
@@ -75,7 +74,7 @@
         "test": "phpunit",
         "fuzz": [
             "Composer\\Config::disableProcessTimeout",
-            "php fuzz/run.php"
+            "php tests/Fuzz/run.php"
         ],
         "static-analysis": "phpstan analyse --no-progress",
         "codegen": "php src/Codegen/bin/smithy-php-codegen",

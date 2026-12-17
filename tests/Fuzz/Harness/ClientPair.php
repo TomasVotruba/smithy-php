@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Smithy\Fuzz\Harness;
+namespace Smithy\Tests\Fuzz\Harness;
 
 use Smithy\Auth\NoAuthScheme;
 use Smithy\Client\Auth\StaticAuthSchemeResolver;
@@ -60,7 +60,7 @@ final class ClientPair
     public function __construct()
     {
         $this->model = SmithyModel::fromFile(
-            __DIR__ . '/../../tools/codegen-output/models/rest-json.json'
+            __DIR__ . '/../../../tools/codegen-output/models/rest-json.json'
         );
         $this->generatedHttp = new MockHttpClient();
         $this->dynamicHttp = new MockHttpClient();

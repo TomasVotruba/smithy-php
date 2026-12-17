@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 use Smithy\Codec\Exception\CodecException;
 use Smithy\Codec\Json\JsonCodec;
-use Smithy\Fuzz\Harness\ProtocolModel;
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\ProtocolModel;
+use Smithy\Tests\Fuzz\Harness\Target;
 use Smithy\Http\Message\StringRequestStream;
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 // Input: one selector byte for the response shape, then JSON text.
 // Differential: the deserializer accepts a payload exactly when json_decode

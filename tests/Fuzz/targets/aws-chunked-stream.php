@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 use Smithy\Auth\Aws\AwsChunkedRequestStream;
 use Smithy\Core\Checksum\ChecksumAlgorithm;
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\Target;
 use Smithy\Http\Message\StringRequestStream;
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 // Input: chunk size byte, algorithm byte, read size byte, then the body. The
 // aws-chunked encoder is checked against an independent decoder:

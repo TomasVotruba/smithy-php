@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Smithy\Tests\Fuzz\Harness;
 
 use PHPUnit\Framework\TestCase;
-use Smithy\Fuzz\Harness\ClientPair;
 
 /**
  * Cover the generated versus runtime-loaded client comparison.

@@ -11,7 +11,6 @@ namespace Smithy\Tests\Fuzz\Harness;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Smithy\Fuzz\Harness\Target;
 
 /**
  * Cover target registration and replay, and replay every committed target
@@ -66,7 +65,7 @@ final class TargetTest extends TestCase
      */
     public static function targetProvider(): iterable
     {
-        foreach (glob(__DIR__ . '/../../../fuzz/targets/*.php') ?: [] as $file) {
+        foreach (glob(__DIR__ . '/../targets/*.php') ?: [] as $file) {
             yield basename($file, '.php') => [$file];
         }
     }
@@ -76,8 +75,8 @@ final class TargetTest extends TestCase
     {
         $name = basename($file, '.php');
         $inputs = array_merge(
-            glob(__DIR__ . "/../../../fuzz/corpus/{$name}/*") ?: [],
-            glob(__DIR__ . "/../../../fuzz/crashes/{$name}/*") ?: []
+            glob(__DIR__ . "/../corpus/{$name}/*") ?: [],
+            glob(__DIR__ . "/../crashes/{$name}/*") ?: []
         );
         self::assertNotSame([], $inputs, "No inputs committed for {$name}.");
 

@@ -9,10 +9,10 @@ declare(strict_types=1);
 
 use Smithy\Codec\Exception\CodecException;
 use Smithy\Core\Exception\ApiException;
-use Smithy\Fuzz\Harness\ClientPair;
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\ClientPair;
+use Smithy\Tests\Fuzz\Harness\Target;
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 // Input: operation byte, status byte, response body. The generated and the
 // runtime-loaded restJson1 clients must reach the same output or error.

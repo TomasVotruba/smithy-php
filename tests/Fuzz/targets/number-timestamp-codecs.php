@@ -12,9 +12,9 @@ use Smithy\Core\Serde\TimestampFormat;
 use Smithy\Core\Shape\BigDecimal;
 use Smithy\Core\Shape\BigInteger;
 use Smithy\Core\Shape\Exception\InvalidShapeValueException;
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\Target;
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 const MAX_EPOCH = 253402300799;
 

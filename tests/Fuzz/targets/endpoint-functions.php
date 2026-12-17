@@ -9,9 +9,9 @@ declare(strict_types=1);
 
 use Smithy\Client\Endpoint\Bytecode\Evaluator;
 use Smithy\Client\Endpoint\Bytecode\StdFunctions;
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\Target;
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 // Input: one selector byte, two parameter bytes, then the text argument.
 //   0 substring       compared with substr() on the ASCII range

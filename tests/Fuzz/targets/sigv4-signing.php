@@ -9,11 +9,11 @@ declare(strict_types=1);
 
 use Smithy\Auth\Aws\AwsCredentials;
 use Smithy\Auth\Aws\SignatureV4;
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\Target;
 use Smithy\Http\Message\HttpTransportRequest;
 use Smithy\Http\Message\Request;
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 // Input: "METHOD URL" line, header lines ("Name: value"), an empty line, then
 // the body. Starting points are the AWS signature version 4 test suite cases.

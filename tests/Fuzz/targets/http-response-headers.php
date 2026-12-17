@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-use Smithy\Fuzz\Harness\Target;
+use Smithy\Tests\Fuzz\Harness\Target;
 use Smithy\Http\Client\Curl\CurlResponseState;
 use Smithy\Http\Message\HttpMessageValidator;
 
-require __DIR__ . '/../../vendor/autoload.php';
+require __DIR__ . '/../../../vendor/autoload.php';
 
 // Input: header lines separated by "\n", as curl's header callback delivers
 // them (each line ends with CRLF). The parser is fed every line. After the
