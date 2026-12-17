@@ -11,10 +11,9 @@ namespace Smithy\Tests\Auth;
 
 use PHPUnit\Framework\TestCase;
 use Smithy\Auth\{
+    AnonymousIdentity,
     IdentityChain,
-    IdentityInterface,
     IdentityNotFoundException,
-    IdentityResolverInterface,
     OrderingConstraint
 };
 use Smithy\Tests\Auth\Utils\{
@@ -22,11 +21,13 @@ use Smithy\Tests\Auth\Utils\{
     CountingNotFoundResolverFixture,
     CountingResolverFixture,
     CountingThrowingResolverFixture,
+    EnvReaderProviderFixture,
     NotFoundResolverFixture,
     PropertyReaderProviderFixture,
     PropertyWriterProviderFixture,
     SeenValueFixture,
-    SequenceResolverFixture,
+    SourceConsumerProviderFixture,
+    SourceProviderFixture,
     StaticResolverFixture,
     TestIdentityFixture,
     TestProviderFixture
@@ -38,6 +39,7 @@ final class IdentityChainTest extends TestCase
     {
         $log = new CallLogFixture();
         $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'after-a',
@@ -78,6 +80,7 @@ final class IdentityChainTest extends TestCase
         $log = new CallLogFixture();
 
         new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'first',
@@ -105,6 +108,7 @@ final class IdentityChainTest extends TestCase
         $log = new CallLogFixture();
 
         new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new PropertyWriterProviderFixture($log),
                 new PropertyReaderProviderFixture($log, $seen)
@@ -121,6 +125,7 @@ final class IdentityChainTest extends TestCase
         $firstLog = new CallLogFixture();
         $secondLog = new CallLogFixture();
         $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'first',
@@ -148,72 +153,10 @@ final class IdentityChainTest extends TestCase
         $this->assertSame(['x', 'y'], $metadata->featureIds);
     }
 
-    public function testResolveIdentityCachesWinningResolver(): void
-    {
-        $firstResolver = new CountingNotFoundResolverFixture('nope');
-        $secondResolver = new CountingResolverFixture(
-            new TestIdentityFixture()
-        );
-        $chain = new IdentityChain(
-            providers: [
-                new TestProviderFixture(
-                    'first',
-                    OrderingConstraint::standard('slot-a'),
-                    new CallLogFixture(),
-                    resolver: $firstResolver
-                ),
-                new TestProviderFixture(
-                    'second',
-                    OrderingConstraint::standard('slot-b'),
-                    new CallLogFixture(),
-                    resolver: $secondResolver
-                )
-            ],
-            slotOrder: ['slot-a', 'slot-b']
-        );
-
-        $first = $chain->resolveIdentity()->unwrap();
-        $second = $chain->resolveIdentity()->unwrap();
-
-        $this->assertSame($first, $second);
-        $this->assertSame(1, $firstResolver->calls);
-        $this->assertSame(1, $secondResolver->calls);
-        $this->assertSame(
-            'second',
-            $chain->getLastResolvedMetadata()?->providerName
-        );
-    }
-
-    public function testResolveIdentityCachesByProperties(): void
-    {
-        $first = new TestIdentityFixture();
-        $second = new TestIdentityFixture();
-        $resolver = new SequenceResolverFixture([$first, $second]);
-        $chain = new IdentityChain(
-            providers: [
-                new TestProviderFixture(
-                    'cache',
-                    OrderingConstraint::standard('slot-a'),
-                    new CallLogFixture(),
-                    resolver: $resolver
-                )
-            ],
-            slotOrder: ['slot-a']
-        );
-
-        $resolved = [];
-        foreach (['one', 'one', 'two', 'two'] as $scope) {
-            $resolved[] = $chain->resolveIdentity(['scope' => $scope])
-                ->unwrap();
-        }
-
-        $this->assertSame([$first, $first, $second, $second], $resolved);
-        $this->assertSame(2, $resolver->calls);
-    }
-
     public function testResolveIdentityAggregatesFailures(): void
     {
         $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'one',
@@ -239,6 +182,8 @@ final class IdentityChainTest extends TestCase
                 . 'Tried: one: missing env; two: expired token',
             $result->error
         );
+        $this->assertSame(['one', 'two'], $chain->getLastProvidersTried());
+        $this->assertSame(['one', 'two'], $chain->getAssembledProviders());
 
         $this->expectException(IdentityNotFoundException::class);
         $result->unwrap();
@@ -248,6 +193,7 @@ final class IdentityChainTest extends TestCase
     {
         $first = new CountingNotFoundResolverFixture('missing ambient source');
         $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'ambient',
@@ -294,6 +240,7 @@ final class IdentityChainTest extends TestCase
         $throwing = new CountingThrowingResolverFixture('malformed config');
         $later = new CountingResolverFixture(new TestIdentityFixture());
         $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'throwing',
@@ -320,6 +267,7 @@ final class IdentityChainTest extends TestCase
 
         $this->assertSame(1, $throwing->calls);
         $this->assertSame(0, $later->calls);
+        $this->assertSame(['throwing'], $chain->getLastProvidersTried());
     }
 
     public function testMatchingInvalidationRefreshesAndPropagates(): void
@@ -327,6 +275,7 @@ final class IdentityChainTest extends TestCase
         $identity = new TestIdentityFixture();
         $resolver = new CountingResolverFixture($identity);
         $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'cache',
@@ -353,14 +302,14 @@ final class IdentityChainTest extends TestCase
         $this->assertSame([$identity], $resolver->invalidated);
     }
 
-    public function testInvalidateForcesChainToResolveAgain(): void
+    public function testInvalidateSkipsIdentityOfAnotherType(): void
     {
-        $identity = new TestIdentityFixture();
-        $resolver = new CountingResolverFixture($identity);
+        $resolver = new CountingResolverFixture(new TestIdentityFixture());
         $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
-                    'cache',
+                    'typed',
                     OrderingConstraint::standard('slot-a'),
                     new CallLogFixture(),
                     resolver: $resolver
@@ -369,68 +318,123 @@ final class IdentityChainTest extends TestCase
             slotOrder: ['slot-a']
         );
 
-        $chain->resolveIdentity();
-        $chain->invalidate($identity);
-        $chain->resolveIdentity();
+        $chain->invalidate(AnonymousIdentity::instance());
 
-        $this->assertSame(2, $resolver->calls);
+        $this->assertSame([], $resolver->invalidated);
     }
 
-    public function testStaleInvalidationDoesNotClearNewerIdentity(): void
+    public function testResolverOfAnotherIdentityTypeIsRejected(): void
     {
-        $current = new TestIdentityFixture();
-        $stale = new TestIdentityFixture();
-        $resolver = new CountingResolverFixture($current);
         $chain = new IdentityChain(
+            identityType: AnonymousIdentity::class,
             providers: [
                 new TestProviderFixture(
-                    'cache',
+                    'wrong-type',
                     OrderingConstraint::standard('slot-a'),
                     new CallLogFixture(),
-                    resolver: $resolver
+                    resolver: self::staticResolver()
                 )
             ],
             slotOrder: ['slot-a']
         );
 
-        $chain->resolveIdentity();
-        $chain->invalidate($stale);
-        $chain->resolveIdentity();
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('Provider wrong-type resolved');
 
-        $this->assertSame(1, $resolver->calls);
-        $this->assertSame(
-            'cache',
-            $chain->getLastResolvedMetadata()?->providerName
-        );
-        $this->assertSame([$stale], $resolver->invalidated);
+        $chain->resolveIdentity();
     }
 
-    public function testCustomMatcherInvalidatesEquivalentIdentity(): void
+    public function testInvalidationIsSupportedWhenAnyResolverSupportsIt(): void
     {
-        $current = new TestIdentityFixture();
-        $equivalent = new TestIdentityFixture();
-        $resolver = new CountingResolverFixture($current);
         $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
-                    'cache',
+                    'fixed',
                     OrderingConstraint::standard('slot-a'),
                     new CallLogFixture(),
-                    resolver: $resolver
+                    resolver: self::staticResolver()
+                ),
+                new TestProviderFixture(
+                    'refreshing',
+                    OrderingConstraint::standard('slot-b'),
+                    new CallLogFixture(),
+                    resolver: new CountingResolverFixture(
+                        new TestIdentityFixture(),
+                        invalidationSupported: true
+                    )
                 )
             ],
+            slotOrder: ['slot-a', 'slot-b']
+        );
+
+        $this->assertTrue($chain->isInvalidationSupported());
+    }
+
+    public function testInvalidationIsUnsupportedWhenNoResolverSupportsIt(): void
+    {
+        $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
+            providers: [
+                new TestProviderFixture(
+                    'fixed',
+                    OrderingConstraint::standard('slot-a'),
+                    new CallLogFixture(),
+                    resolver: self::staticResolver()
+                )
+            ],
+            slotOrder: ['slot-a']
+        );
+
+        $this->assertFalse($chain->isInvalidationSupported());
+    }
+
+    public function testProvidersReceiveIdentityTypeAndEnvironment(): void
+    {
+        $seen = new SeenValueFixture();
+        $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
+            providers: [new EnvReaderProviderFixture($seen)],
             slotOrder: ['slot-a'],
-            identityMatcher: static fn(
-                IdentityInterface $cached,
-                IdentityInterface $rejected
-            ): bool => true
+            getenv: static fn(string $name): ?string
+                => $name === 'TEST_VALUE' ? 'injected' : null
         );
 
-        $chain->resolveIdentity();
-        $chain->invalidate($equivalent);
-        $chain->resolveIdentity();
+        $this->assertSame(TestIdentityFixture::class, $chain->identityType());
+        $this->assertSame(
+            TestIdentityFixture::class . ':injected',
+            $seen->value
+        );
+    }
 
-        $this->assertSame(2, $resolver->calls);
+    public function testSourceProviderIsAvailableByNameWithoutTopLevelResolver(): void
+    {
+        $seen = new SeenValueFixture();
+        $source = new SourceProviderFixture(self::staticResolver());
+        $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
+            providers: [
+                $source,
+                new SourceConsumerProviderFixture('NAMED-SOURCE', $seen)
+            ],
+            slotOrder: ['slot-a', 'slot-b']
+        );
+
+        $this->assertSame('found', $seen->value);
+        $this->assertSame([TestIdentityFixture::class], $source->requestedTypes);
+        $this->assertSame(['consumer'], $chain->getAssembledProviders());
+    }
+
+    public function testSourceResolverIsNullForUnknownName(): void
+    {
+        $seen = new SeenValueFixture();
+        new IdentityChain(
+            identityType: TestIdentityFixture::class,
+            providers: [new SourceConsumerProviderFixture('missing', $seen)],
+            slotOrder: ['slot-a', 'slot-b']
+        );
+
+        $this->assertSame('missing', $seen->value);
     }
 
     public function testDuplicateProviderNamesAreRejected(): void
@@ -441,6 +445,7 @@ final class IdentityChainTest extends TestCase
         );
 
         new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'dup',
@@ -457,6 +462,53 @@ final class IdentityChainTest extends TestCase
         );
     }
 
+    public function testDuplicateProviderNamesDifferingInCaseAreRejected(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'Duplicate provider name registered: environment.'
+        );
+
+        new IdentityChain(
+            identityType: TestIdentityFixture::class,
+            providers: [
+                new TestProviderFixture(
+                    'Environment',
+                    OrderingConstraint::standard('slot-a'),
+                    new CallLogFixture()
+                ),
+                new TestProviderFixture(
+                    'environment',
+                    OrderingConstraint::standard('slot-b'),
+                    new CallLogFixture()
+                )
+            ],
+            slotOrder: ['slot-a', 'slot-b']
+        );
+    }
+
+    public function testResolveIdentityCallsResolversOnEveryRequest(): void
+    {
+        $resolver = new CountingResolverFixture(new TestIdentityFixture());
+        $chain = new IdentityChain(
+            identityType: TestIdentityFixture::class,
+            providers: [
+                new TestProviderFixture(
+                    'counted',
+                    OrderingConstraint::standard('slot-a'),
+                    new CallLogFixture(),
+                    resolver: $resolver
+                )
+            ],
+            slotOrder: ['slot-a']
+        );
+
+        $chain->resolveIdentity();
+        $chain->resolveIdentity();
+
+        $this->assertSame(2, $resolver->calls);
+    }
+
     public function testDuplicateStandardSlotClaimsAreRejected(): void
     {
         $this->expectException(\InvalidArgumentException::class);
@@ -465,6 +517,7 @@ final class IdentityChainTest extends TestCase
         );
 
         new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'one',
@@ -489,6 +542,7 @@ final class IdentityChainTest extends TestCase
         );
 
         new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [],
             slotOrder: ['slot-a', 'slot-a']
         );
@@ -502,6 +556,7 @@ final class IdentityChainTest extends TestCase
         );
 
         new IdentityChain(
+            identityType: TestIdentityFixture::class,
             providers: [
                 new TestProviderFixture(
                     'mystery',

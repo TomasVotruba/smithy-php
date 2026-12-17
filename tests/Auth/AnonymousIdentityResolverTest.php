@@ -29,4 +29,11 @@ final class AnonymousIdentityResolverTest extends TestCase
             $resolver->resolveIdentity()->unwrap()
         );
     }
+
+    public function testDoesNotSupportInvalidation(): void
+    {
+        self::assertFalse(
+            AnonymousIdentityResolver::instance()->isInvalidationSupported()
+        );
+    }
 }

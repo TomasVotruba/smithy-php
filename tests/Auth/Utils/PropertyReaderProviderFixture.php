@@ -12,14 +12,11 @@ namespace Smithy\Tests\Auth\Utils;
 use Smithy\Auth\{
     ChainIdentityProviderInterface,
     ChainSetup,
-    IdentityInterface,
     OrderingConstraint
 };
 
 /**
  * Test provider that records the `region` property during setup.
- *
- * @implements ChainIdentityProviderInterface<IdentityInterface>
  */
 final class PropertyReaderProviderFixture implements
     ChainIdentityProviderInterface
@@ -44,7 +41,7 @@ final class PropertyReaderProviderFixture implements
         return [];
     }
 
-    public function setup(ChainSetup $setup): void
+    public function setup(string $identityType, ChainSetup $setup): void
     {
         $this->log->calls[] = 'reader';
         $this->seen->value = $setup->getProperty('region');

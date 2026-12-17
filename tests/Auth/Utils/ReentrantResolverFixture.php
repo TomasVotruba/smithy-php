@@ -49,4 +49,9 @@ final class ReentrantResolverFixture implements IdentityResolverInterface
     }
 
     public function invalidate(IdentityInterface $rejectedIdentity): void {}
+
+    public function isInvalidationSupported(): bool
+    {
+        return false;
+    }
 }

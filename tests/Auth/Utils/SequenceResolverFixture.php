@@ -46,4 +46,9 @@ final class SequenceResolverFixture implements IdentityResolverInterface
     {
         $this->invalidated[] = $rejectedIdentity;
     }
+
+    public function isInvalidationSupported(): bool
+    {
+        return true;
+    }
 }

@@ -17,6 +17,7 @@ use Smithy\Auth\{
 };
 use Smithy\Tests\Auth\Utils\{
     CallLogFixture,
+    SourceProviderFixture,
     StaticResolverFixture,
     TestIdentityFixture,
     TestProviderFixture
@@ -27,7 +28,6 @@ final class ChainSetupTest extends TestCase
 {
     public function testStoresNullProperties(): void
     {
-        /** @var ChainSetup<TestIdentityFixture> $setup */
         $setup = new ChainSetup(['region' => null]);
 
         self::assertTrue($setup->hasProperty('region'));
@@ -47,7 +47,6 @@ final class ChainSetupTest extends TestCase
 
     public function testRegistersProviderMetadataAndDetectedSlots(): void
     {
-        /** @var ChainSetup<TestIdentityFixture> $setup */
         $setup = new ChainSetup();
         $provider = new TestProviderFixture(
             'provider',
@@ -78,9 +77,36 @@ final class ChainSetupTest extends TestCase
         self::assertSame(['slot-a'], $setup->detectedSlots());
     }
 
+    public function testGetenvReadsInjectedLookupAndTreatsEmptyAsUnset(): void
+    {
+        $env = ['SET' => 'value', 'EMPTY' => ''];
+        $setup = new ChainSetup(
+            getenv: static fn(string $name): ?string => $env[$name] ?? null
+        );
+
+        self::assertSame('value', $setup->getenv('SET'));
+        self::assertNull($setup->getenv('EMPTY'));
+        self::assertNull($setup->getenv('MISSING'));
+    }
+
+    public function testSourceResolverMatchesNamesCaseInsensitively(): void
+    {
+        $resolver = new StaticResolverFixture(new TestIdentityFixture());
+        $source = new SourceProviderFixture($resolver);
+        $setup = new ChainSetup(sourceProviders: [$source]);
+
+        self::assertSame(
+            $resolver,
+            $setup->sourceResolver('NAMED-Source', TestIdentityFixture::class)
+        );
+        self::assertSame([TestIdentityFixture::class], $source->requestedTypes);
+        self::assertNull(
+            $setup->sourceResolver('other', TestIdentityFixture::class)
+        );
+    }
+
     public function testTerminalResolverPreventsFurtherRegistration(): void
     {
-        /** @var ChainSetup<TestIdentityFixture> $setup */
         $setup = new ChainSetup();
         $setup->setCurrentProvider(new TestProviderFixture(
             'provider',

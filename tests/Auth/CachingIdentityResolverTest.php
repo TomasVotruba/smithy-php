@@ -40,6 +40,22 @@ final class CachingIdentityResolverTest extends TestCase
         $this->assertSame(1, $inner->calls);
     }
 
+    public function testInvalidationSupportComesFromInnerResolver(): void
+    {
+        $identity = self::identityExpiring(null);
+
+        $this->assertFalse(
+            (new CachingIdentityResolver(
+                new CountingResolverFixture($identity)
+            ))->isInvalidationSupported()
+        );
+        $this->assertTrue(
+            (new CachingIdentityResolver(
+                new CountingResolverFixture($identity, true)
+            ))->isInvalidationSupported()
+        );
+    }
+
     public function testSubsequentCallsReturnCachedIdentity(): void
     {
         $identity = self::identityExpiring(null);
