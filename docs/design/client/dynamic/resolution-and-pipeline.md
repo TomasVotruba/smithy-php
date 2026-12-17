@@ -245,7 +245,8 @@ dynamic and generated calls.
 `DynamicOperation` resolves effective auth schemes from the service and
 operation model. `ClientPipeline` delegates selection to the configured auth
 scheme resolver, which applies endpoint auth results and customer preference
-before returning the first supported scheme.
+before returning the first supported scheme. Endpoint auth results do not
+replace a resolved `smithy.api#noAuth` selection.
 
 `ClientConfig` installs no-auth automatically. Applications that use HTTP
 bearer authentication register `HttpBearerAuthScheme` with an identity

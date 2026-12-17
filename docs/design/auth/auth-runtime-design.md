@@ -132,7 +132,10 @@ After endpoint resolution,
 endpoint's ordered auth options:
 
 - no endpoint options preserve the modeled selection
-- a non-empty endpoint list is authoritative
+- a resolved `smithy.api#noAuth` selection is final: it is returned
+  unchanged whatever the endpoint lists, and no endpoint scheme signs the
+  request
+- otherwise a non-empty endpoint list is authoritative
 - preferences reorder only the endpoint-provided candidates
 - an endpoint option for the same scheme retains the modeled identity
   properties and overlays endpoint signer properties
@@ -145,7 +148,8 @@ added back.
 
 If no modeled option is supported, the resolver throws a modeled-auth
 mismatch. If an endpoint list is present but unsupported, it throws an
-endpoint-specific auth error.
+endpoint-specific auth error, unless the resolved scheme is
+`smithy.api#noAuth`.
 
 ### Preference names
 
@@ -313,7 +317,9 @@ Endpoint rulesets may return `EndpointAuthScheme` values on the resolved
 `Endpoint`. Each value carries a scheme ID and signer-property overrides.
 When the endpoint returns any auth schemes, the resolver considers only that
 authoritative list. Modeled schemes are used only when the endpoint returns
-none.
+none. The one exception is a resolved `smithy.api#noAuth` selection: it is
+final, so it is returned unchanged whatever the endpoint lists, and no
+endpoint scheme signs the request.
 
 Endpoint auth properties are signer hints. Smithy core treats them as opaque
 data. The scheme implementation decides which keys it accepts.

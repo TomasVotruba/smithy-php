@@ -15,15 +15,21 @@ use PHPUnit\Framework\Attributes\{
 };
 use PHPUnit\Framework\TestCase;
 use Smithy\Auth\{
+    AuthSchemeInterface,
     AuthSchemeOption,
+    IdentityResolverInterface,
     NoAuthScheme,
-    ResolvedAuthScheme
+    ResolvedAuthScheme,
+    SignerInterface
 };
 use Smithy\Client\Auth\{
     AuthSchemeResolver,
     StaticAuthSchemeResolver
 };
-use Smithy\Client\ClientConfig;
+use Smithy\Client\{
+    ClientConfig,
+    ClientPipeline
+};
 use Smithy\Client\Endpoint\StaticEndpointResolver;
 use Smithy\Core\Endpoint\{
     Endpoint,
@@ -31,6 +37,8 @@ use Smithy\Core\Endpoint\{
 };
 use Smithy\Core\Shape\OperationInterface;
 use Smithy\Tests\Client\Fake\{
+    FakeInput,
+    FakeOperation,
     FakeProtocol,
     TestAuthSchemeFixture
 };
@@ -501,6 +509,164 @@ final class AuthSchemeResolverTest extends TestCase
             ],
             $endpointResolved->signerProperties
         );
+    }
+
+    /**
+     * @return iterable<string, array{list<EndpointAuthScheme>}>
+     */
+    public static function endpointAuthSchemesForNoAuth(): iterable
+    {
+        yield 'a supported signing scheme' => [[
+            new EndpointAuthScheme(self::SIGV4, ['scope' => 'endpoint'])
+        ]];
+        yield 'an unsupported scheme' => [[
+            new EndpointAuthScheme('smithy.test#unsupported')
+        ]];
+        yield 'an unsupported and a supported scheme' => [[
+            new EndpointAuthScheme('smithy.test#unsupported'),
+            new EndpointAuthScheme(self::SIGV4)
+        ]];
+    }
+
+    /**
+     * @param list<EndpointAuthScheme> $endpointAuthSchemes
+     */
+    #[DataProvider('endpointAuthSchemesForNoAuth')]
+    public function testEndpointAuthKeepsResolvedNoAuthScheme(
+        array $endpointAuthSchemes
+    ): void
+    {
+        $sigV4 = $this->createMock(AuthSchemeInterface::class);
+        $sigV4->method('getSchemeId')->willReturn(self::SIGV4);
+        $sigV4->expects($this->never())->method('getIdentityResolver');
+        $config = new ClientConfig(
+            protocol: new FakeProtocol(),
+            transport: new \Smithy\Http\Client\HttpClientTransport(
+                new MockHttpClient()
+            ),
+            endpointResolver: new StaticEndpointResolver(
+                new Endpoint('https://example.test')
+            ),
+            supportedAuthSchemes: [$sigV4]
+        );
+        $operation = $this->operation([self::NO_AUTH]);
+        $resolved = $config->authSchemeResolver->resolveAuthScheme(
+            $operation,
+            $config
+        );
+
+        $endpointResolved = $config
+            ->authSchemeResolver
+            ->resolveEndpointAuthScheme(
+                $resolved,
+                $operation,
+                $config,
+                $endpointAuthSchemes,
+                ['sigv4']
+            );
+
+        $this->assertSame(NoAuthScheme::instance(), $resolved->scheme);
+        $this->assertSame($resolved, $endpointResolved);
+    }
+
+    public function testEndpointAuthKeepsACustomSchemeWithTheNoAuthId(): void
+    {
+        $noAuth = new TestAuthSchemeFixture(self::NO_AUTH);
+        $sigV4 = $this->createMock(AuthSchemeInterface::class);
+        $sigV4->method('getSchemeId')->willReturn(self::SIGV4);
+        $sigV4->expects($this->never())->method('getIdentityResolver');
+        $config = new ClientConfig(
+            protocol: new FakeProtocol(),
+            transport: new \Smithy\Http\Client\HttpClientTransport(
+                new MockHttpClient()
+            ),
+            endpointResolver: new StaticEndpointResolver(
+                new Endpoint('https://example.test')
+            ),
+            supportedAuthSchemes: [$noAuth, $sigV4]
+        );
+        $operation = $this->operation([self::NO_AUTH]);
+        $resolved = $config->authSchemeResolver->resolveAuthScheme(
+            $operation,
+            $config
+        );
+
+        $endpointResolved = $config
+            ->authSchemeResolver
+            ->resolveEndpointAuthScheme(
+                $resolved,
+                $operation,
+                $config,
+                [new EndpointAuthScheme(self::SIGV4)]
+            );
+
+        $this->assertSame($noAuth, $resolved->scheme);
+        $this->assertNotInstanceOf(NoAuthScheme::class, $resolved->scheme);
+        $this->assertSame($resolved, $endpointResolved);
+    }
+
+    public function testEndpointWithNoSupportedSchemeFailsForSignedAuth(): void
+    {
+        $config = $this->config([self::SIGV4]);
+        $operation = $this->operation([self::SIGV4]);
+        $resolved = $config->authSchemeResolver->resolveAuthScheme(
+            $operation,
+            $config
+        );
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage(
+            'Endpoint resolution requested unsupported auth schemes '
+            . '[smithy.test#unsupported] for operation TestOperation.'
+        );
+
+        $config->authSchemeResolver->resolveEndpointAuthScheme(
+            $resolved,
+            $operation,
+            $config,
+            [new EndpointAuthScheme('smithy.test#unsupported')]
+        );
+    }
+
+    public function testNoAuthOperationIsSentUnsignedDespiteEndpointAuth(): void
+    {
+        $identityResolver = $this->createMock(
+            IdentityResolverInterface::class
+        );
+        $identityResolver->expects($this->never())->method('resolveIdentity');
+        $signer = $this->createMock(SignerInterface::class);
+        $signer->expects($this->never())->method('sign');
+        $http = (new MockHttpClient())->willReturn('body');
+        $pipeline = new ClientPipeline(new ClientConfig(
+            protocol: new FakeProtocol(),
+            transport: new \Smithy\Http\Client\HttpClientTransport(
+                $http
+            ),
+            endpointResolver: new StaticEndpointResolver(
+                new Endpoint(
+                    'https://example.test',
+                    authSchemes: [new EndpointAuthScheme(self::SIGV4)]
+                )
+            ),
+            supportedAuthSchemes: [
+                new TestAuthSchemeFixture(
+                    self::SIGV4,
+                    $identityResolver,
+                    $signer
+                )
+            ]
+        ));
+
+        $pipeline->execute(FakeOperation::instance(), new FakeInput());
+
+        $this->assertSame(
+            [NoAuthScheme::ID],
+            FakeOperation::instance()->getEffectiveAuthSchemes()
+        );
+        $this->assertSame(1, $http->sendCallCount);
+        $request = $http->getLastRequest();
+        $this->assertNotNull($request);
+        $this->assertFalse($request->hasHeader('Authorization'));
     }
 
     /**

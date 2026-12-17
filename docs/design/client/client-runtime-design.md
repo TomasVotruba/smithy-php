@@ -282,7 +282,8 @@ Auth resolution occurs in two steps:
    scheme, merging scheme defaults and option overrides separately for
    identity and signer properties.
 2. After endpoint resolution, treat endpoint auth options as authoritative
-   when present and merge their signer-property overrides.
+   when present and merge their signer-property overrides. A resolved
+   `smithy.api#noAuth` selection is the one exception: it stays unchanged.
 
 Identity resolution returns `IdentityResult`. Expected source misses are
 values. Unexpected resolver failures are exceptions. The pipeline unwraps the
