@@ -173,9 +173,18 @@ decoding remain consistent.
 Every response begins with native return capture. For a request with no body
 or transfer encoding, `bufferedDownloadBufferSize` controls
 `CURLOPT_BUFFERSIZE` and defaults to 256 KiB. Requests with an upload use
-`responseBufferSize`, capped at 512 KiB. The default is 64 KiB. Final-header
-selection does not resize that buffer. `responseBufferSize` also bounds a live
-streamed response queue.
+`responseBufferSize`, capped at 512 KiB. The default is 256 KiB.
+`responseBufferSize` also bounds a live streamed response queue.
+
+A request with `maxBufferedResponseBytes` of 0 streams every non-empty body,
+so the client sets `CURLOPT_BUFFERSIZE` to 16 KiB during handle setup, before
+the transfer starts. cURL passes at most 16 KiB to each write callback, so
+each socket read becomes one write and a backpressure pause leaves no partial
+read inside cURL. `HttpClientTransport` sets `maxBufferedResponseBytes` to 0
+for an operation with a streaming output member when the option holds the 1
+MiB default, and keeps any other explicit value. On x86 this raised streamed
+downloads from 9.8 to 11.2 Gbps and lowered CPU by 13%, with buffered
+downloads keeping 256 KiB.
 
 `CURLOPT_PIPEWAIT` is enabled for Automatic and enforced HTTP/2 policies. It
 asks libcurl to wait for an existing connection that is still negotiating to

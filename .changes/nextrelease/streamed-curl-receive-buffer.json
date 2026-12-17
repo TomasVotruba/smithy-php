@@ -1,0 +1,7 @@
+{
+    "type": "enhancement",
+    "packages": [
+        "http"
+    ],
+    "description": "Operations with a streaming output member stream their responses with a 16 KiB cURL receive buffer set before the transfer starts, and `HttpRequestOptions::$responseBufferSize` defaults to 256 KiB."
+}
