@@ -453,13 +453,16 @@ final class SignatureV4Test extends TestCase
      * Builds the signature the AWS SigV4 steps give for an empty-body GET
      * with the given canonical path.
      */
-    private function expectedSignature(string $canonicalPath): string
+    private function expectedSignature(
+        string $canonicalPath,
+        string $canonicalQuery = ''
+    ): string
     {
         $contentHash = hash('sha256', '');
         $canonicalRequest = implode("\n", [
             'GET',
             $canonicalPath,
-            '',
+            $canonicalQuery,
             "host:s3.amazonaws.com\n"
                 . "x-amz-content-sha256:{$contentHash}\n"
                 . "x-amz-date:20150830T123600Z\n",
@@ -487,6 +490,23 @@ final class SignatureV4Test extends TestCase
         ), true);
 
         return hash_hmac('sha256', $stringToSign, $key);
+    }
+
+    public function testSortsRepeatedQueryValuesAsStrings(): void
+    {
+        $req = new Request('GET', 'https://s3.amazonaws.com/?a=9&a=10', [
+            'Host' => 's3.amazonaws.com',
+        ]);
+        $result = $this->signer()->signRequest(
+            $req,
+            $this->creds(),
+            ['timestamp' => self::TIMESTAMP],
+        );
+
+        $this->assertSame(
+            $this->expectedSignature('/', 'a=10&a=9'),
+            $result->signature
+        );
     }
 
     #[DataProvider('canonicalPathProvider')]

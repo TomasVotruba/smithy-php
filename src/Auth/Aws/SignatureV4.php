@@ -380,7 +380,7 @@ final class SignatureV4
             }
             $canonicalKey = rawurlencode((string) $key);
             if (is_array($value)) {
-                sort($value);
+                sort($value, SORT_STRING);
                 foreach ($value as $v) {
                     $canonical[] = $canonicalKey . '=' . rawurlencode((string) $v);
                 }
