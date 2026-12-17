@@ -374,9 +374,8 @@ final class JsonDeserializer implements ShapeDeserializerInterface
                     : null
                 ) ?? $this->settings->defaultTimestampFormat;
                 return $fmt === TimestampFormat::EpochSeconds
-                    ? ((\is_int($value) || \is_float($value))
-                        ? (float) $value
-                        : (float) (\is_string($value) ? $value : self::text($value)))
+                    && (\is_int($value) || \is_float($value))
+                    ? (float) $value
                     : $fmt->parse(
                         \is_string($value) ? $value : self::text($value)
                     );
