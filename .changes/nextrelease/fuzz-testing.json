@@ -1,5 +1,5 @@
 {
-    "type": "misc",
+    "type": "bugfix",
     "packages": [
         "auth",
         "client",
