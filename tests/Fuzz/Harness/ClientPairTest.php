@@ -36,6 +36,20 @@ final class ClientPairTest extends TestCase
         self::assertGreaterThan(0, $count);
     }
 
+    public function testCodecFailureOnBothClientsIsAnOutcome(): void
+    {
+        $pair = new ClientPair();
+        $index = array_search('JsonMaps', $pair->operations(), true);
+        if (!is_int($index)) {
+            self::fail('JsonMaps is not an operation.');
+        }
+
+        // A truncated JSON document makes both clients throw a codec error.
+        $pair->compare(chr($index) . chr(0) . '{"denseStructMap":');
+
+        $this->expectNotToPerformAssertions();
+    }
+
     public function testShortInputIsIgnored(): void
     {
         (new ClientPair())->compare('x');

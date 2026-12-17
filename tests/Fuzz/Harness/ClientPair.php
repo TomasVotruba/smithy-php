@@ -16,6 +16,7 @@ use Smithy\Client\Dynamic\DynamicClient;
 use Smithy\Client\Dynamic\DynamicOperation;
 use Smithy\Client\Endpoint\StaticEndpointResolver;
 use Smithy\Client\Retry\NoRetryStrategy;
+use Smithy\Codec\Exception\CodecException;
 use Smithy\Core\Endpoint\Endpoint;
 use Smithy\Core\Exception\ApiException;
 use Smithy\Core\Model\SmithyModel;
@@ -237,6 +238,8 @@ final class ClientPair
 
         try {
             $output = $client->executeOperation($operation, $input);
+        } catch (CodecException $e) {
+            return ['codec_error' => $e::class];
         } catch (ApiException $e) {
             return [
                 'error' => $e instanceof AwsErrorInterface

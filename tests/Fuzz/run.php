@@ -151,9 +151,18 @@ function runTarget(
     }
 
     $deadline = microtime(true) + $seconds;
-    while (proc_get_status($process)['running']) {
+    $timedOut = false;
+    $exitCode = 0;
+    while (true) {
+        $status = proc_get_status($process);
+        if (!$status['running']) {
+            $exitCode = $status['exitcode'];
+            break;
+        }
+
         if (microtime(true) >= $deadline) {
             proc_terminate($process);
+            $timedOut = true;
             break;
         }
 
@@ -177,6 +186,14 @@ function runTarget(
     $text = implode("\n", $lines);
     if ($crashes === [] && str_contains($text, 'CORPUS CRASH')) {
         echo "CRASH: a corpus input fails; see {$log}\n";
+
+        return 1;
+    }
+
+    // The fuzzer runs until the deadline kills it. Any earlier exit without a
+    // crash file means it died, for example while loading the target.
+    if ($crashes === [] && !$timedOut && $exitCode !== 0) {
+        echo "FAILED: php-fuzzer exited with status {$exitCode}; see {$log}\n";
 
         return 1;
     }
