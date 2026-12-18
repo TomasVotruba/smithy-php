@@ -2518,12 +2518,13 @@ JSON);
         }
     }
 
-    public function testErrorNameCountsAShapeOutsideTheClosure(): void
+    public function testErrorNameCountsOnlyTheShapesOfTheClient(): void
     {
-        // The names come from the whole model before an operation set
-        // trims the closure, so an error has one class name in a full and
-        // in a trimmed client. `ItemMissingException` is outside the
-        // trimmed closure, and `GoneException` is outside each closure.
+        // Only a shape that the client generates takes the suffixed name.
+        // `ItemMissingException` is outside the trimmed closure, and
+        // `GoneException` is outside each closure. There the error gets
+        // the suffix. The full client generates `ItemMissingException`,
+        // so there the error `ItemMissing` keeps its own name.
         $model = SmithyModel::fromJson(<<<'JSON'
 {
     "smithy": "2.0",
@@ -2580,7 +2581,10 @@ JSON);
                 (new CodeGenerator($settings, $model))->generate()
             );
 
-            foreach (['ItemMissing', 'Gone'] as $name) {
+            $errorNames = $operationSet === null
+                ? ['ItemMissing', 'GoneException']
+                : ['ItemMissingException', 'GoneException'];
+            foreach ($errorNames as $name) {
                 $this->assertArrayHasKey("{$name}.php", $files, $label);
                 $this->assertStringContainsString(
                     "final class {$name} extends ",
@@ -2588,12 +2592,19 @@ JSON);
                     $label
                 );
             }
-            $this->assertArrayNotHasKey('GoneException.php', $files, $label);
+            $this->assertArrayNotHasKey('Gone.php', $files, $label);
             $this->assertSame(
                 $operationSet === null,
-                isset($files['ItemMissingException.php']),
+                isset($files['ItemMissing.php']),
                 $label
             );
+            if ($operationSet === null) {
+                $this->assertStringContainsString(
+                    'final class ItemMissingException',
+                    $files['ItemMissingException.php'],
+                    $label
+                );
+            }
             foreach ($files as $source) {
                 $this->assertValidPhp($source);
             }

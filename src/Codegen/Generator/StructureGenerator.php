@@ -84,7 +84,8 @@ final class StructureGenerator
         }
 
         // Error-shape names carry the `Exception` suffix at this layer,
-        // unless the suffixed name is the class name of another shape.
+        // unless the suffixed name is the class name of another generated
+        // shape.
         // PhpSymbolProviderInterface::toShortClassName() owns that rule so
         // every generator produces the same name.
         $className = $this->symbolProvider->toShortClassName($shapeId);

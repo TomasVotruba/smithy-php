@@ -210,15 +210,17 @@ final class PhpSymbolProvider implements PhpSymbolProviderInterface
      * property in the schema registry, and PHP class names ignore case.
      * So an error keeps its name without the suffix when the name with
      * the suffix is the class name of another structure, enum or union
-     * of the model (an error `Foo` beside a shape `FooException`),
-     * whether or not that shape is generated. A mixin gets no class and
-     * does not count.
+     * that this client generates (an error `Foo` beside a shape
+     * `FooException`). A shape that the client does not generate has no
+     * class and no registry property, so it does not count, and the error
+     * gets the suffix. A mixin gets no class and does not count.
      *
      * @param array<string, string> $resolved
      * @return array<string, string>
      */
     private function applyErrorSuffix(array $resolved): array
     {
+        $generated = $this->resolveGeneratedShapeIds();
         $suffixed = [];
         $taken = [];
         $shapes = $this->model->getStructureShapes()
@@ -235,7 +237,9 @@ final class PhpSymbolProvider implements PhpSymbolProviderInterface
                 && !\str_ends_with($name, 'Exception')
             ) {
                 $suffixed[$shapeId] = $name . 'Exception';
-            } elseif (!isset($shape['traits']['smithy.api#mixin'])) {
+            } elseif (!isset($shape['traits']['smithy.api#mixin'])
+                && ($generated === null || isset($generated[$shapeId]))
+            ) {
                 $taken[\strtolower($name)] = true;
             }
         }
@@ -247,6 +251,29 @@ final class PhpSymbolProvider implements PhpSymbolProviderInterface
         }
 
         return $resolved;
+    }
+
+    /**
+     * Shape IDs that the client generates: the closure that
+     * {@see CodeGenerator::generate()} emits for the configured operation
+     * set.
+     *
+     * Returns null when the model or the operation set cannot be projected.
+     * Generation rejects such a model with the projection's own message, so
+     * the provider must not throw first. Every shape then counts.
+     *
+     * @return array<string, true>|null
+     */
+    private function resolveGeneratedShapeIds(): ?array
+    {
+        try {
+            return ServiceProjection::fromModel(
+                $this->model,
+                $this->settings->operationSet
+            )->shapeIds;
+        } catch (\InvalidArgumentException) {
+            return null;
+        }
     }
 
     /**
@@ -394,8 +421,8 @@ final class PhpSymbolProvider implements PhpSymbolProviderInterface
      *
      * Configured service exceptions that already carry the suffix are
      * preserved. An error keeps its name without the suffix when the
-     * name with the suffix is the class name of another shape (see
-     * {@see applyErrorSuffix()}).
+     * name with the suffix is the class name of another shape that the
+     * client generates (see {@see applyErrorSuffix()}).
      *
      * @param string $shapeId
      * @return string

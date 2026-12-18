@@ -390,6 +390,64 @@ final class PhpSymbolProviderTest extends TestCase
         );
     }
 
+    public function testErrorSuffixClashCountsOnlyGeneratedShapes(): void
+    {
+        // `FooException` is in the model, but the operation set leaves it
+        // out of the client. The error `Foo` gets the class name
+        // `FooException`, so a caller of the trimmed client that catches
+        // `FooException` still catches the error.
+        $model = SmithyModel::fromJson(\json_encode([
+            'smithy' => '2.0',
+            'shapes' => [
+                'com.example#Service' => [
+                    'type' => 'service',
+                    'version' => '2026-12-12',
+                    'operations' => [
+                        ['target' => 'com.example#GetThing'],
+                        ['target' => 'com.example#PutThing']
+                    ]
+                ],
+                'com.example#GetThing' => [
+                    'type' => 'operation',
+                    'errors' => [['target' => 'com.example#Foo']]
+                ],
+                'com.example#PutThing' => [
+                    'type' => 'operation',
+                    'input' => ['target' => 'com.example#FooException']
+                ],
+                'com.example#FooException' => ['type' => 'structure'],
+                'com.example#Foo' => [
+                    'type' => 'structure',
+                    'traits' => ['smithy.api#error' => 'client']
+                ]
+            ]
+        ], JSON_THROW_ON_ERROR));
+        $trimmed = new PhpSymbolProvider(
+            $model,
+            new CodegenSettings(
+                namespace: 'Aws\\S3',
+                outputDir: '/tmp/out',
+                operationSet: ['GetThing']
+            )
+        );
+        $full = new PhpSymbolProvider(
+            $model,
+            new CodegenSettings(namespace: 'Aws\\S3', outputDir: '/tmp/out')
+        );
+
+        self::assertSame(
+            'FooException',
+            $trimmed->toShortClassName('com.example#Foo')
+        );
+        // The full client generates both shapes, so the error keeps its
+        // own name there.
+        self::assertSame('Foo', $full->toShortClassName('com.example#Foo'));
+        self::assertSame(
+            'FooException',
+            $full->toShortClassName('com.example#FooException')
+        );
+    }
+
     public function testNonErrorStructureDoesNotGetExceptionSuffix(): void
     {
         // Regression guard: only the `error`-trait carriers pick up the

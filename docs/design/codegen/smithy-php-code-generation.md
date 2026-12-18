@@ -183,8 +183,8 @@ integrations can decorate it before generators are constructed.
 
 - The local part of a shape ID is the initial class name.
 - Error structures receive the `Exception` suffix. An error keeps its own name
-  when another structure, enum or union that is not a mixin has the name with
-  the suffix, in any letter case.
+  when another structure, enum or union that the client generates has the name
+  with the suffix, in any letter case.
 - PHP-reserved class names are prefixed with the configured service short name.
 - When multiple shape IDs collapse to the same short name, the alphabetically
   first shape keeps the short name and later shapes receive a deterministic
