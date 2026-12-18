@@ -1,0 +1,7 @@
+{
+    "type": "bugfix",
+    "packages": [
+        "codegen"
+    ],
+    "description": "Build list and map variants in union create(). Alias the Schemas and SensitiveStringableTrait imports of a generated union file as ServiceSchemas and SmithySensitiveStringableTrait when a class in the file has that name."
+}
