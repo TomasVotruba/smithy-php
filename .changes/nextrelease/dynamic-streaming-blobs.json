@@ -1,8 +1,0 @@
-{
-    "type": "feature",
-    "packages": [
-        "client",
-        "core"
-    ],
-    "description": "The dynamic client supports `@streaming` blob members for input and output. `AbstractDocument::asStream()` returns the stream held by a `BlobDocument`."
-}

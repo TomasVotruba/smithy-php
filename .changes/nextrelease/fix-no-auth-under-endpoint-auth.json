@@ -1,7 +1,0 @@
-{
-    "type": "bugfix",
-    "packages": [
-        "client"
-    ],
-    "description": "Keep a no-auth operation unsigned under endpoint auth."
-}

@@ -1,0 +1,52 @@
+[
+    {
+        "type": "breaking",
+        "packages": [
+            "core"
+        ],
+        "description": "`BlobDocument::$bytes` is now typed `string|StreamInterface`."
+    },
+    {
+        "type": "feature",
+        "packages": [
+            "client",
+            "core"
+        ],
+        "description": "The dynamic client supports `@streaming` blob members for input and output. `AbstractDocument::asStream()` returns the stream held by a `BlobDocument`."
+    },
+    {
+        "type": "bugfix",
+        "packages": [
+            "auth"
+        ],
+        "description": "Mask the secret key and session token of AWS credentials in var_dump, print_r and serialize output."
+    },
+    {
+        "type": "bugfix",
+        "packages": [
+            "client"
+        ],
+        "description": "Keep a no-auth operation unsigned under endpoint auth."
+    },
+    {
+        "type": "breaking",
+        "packages": [
+            "auth"
+        ],
+        "description": "`IdentityResolverInterface` adds `isInvalidationSupported()`. `ChainIdentityProviderInterface::setup()` takes the identity type as its first argument. `IdentityChain` takes the identity type as its first constructor argument, runs its resolvers on every call, and has no `identityMatcher` argument. `IdentityChainInterface` adds `identityType()` and `isInvalidationSupported()`. `ChainIdentityProviderInterface` and `ChainSetup` take no identity template type, so one provider can serve several identity types; `IdentityChain` raises `UnexpectedValueException` when a resolver returns another identity type."
+    },
+    {
+        "type": "feature",
+        "packages": [
+            "auth"
+        ],
+        "description": "Add `SourceIdentityProviderInterface` and `ChainSetup::sourceResolver()` so a chain provider can use another provider as a named credential source. `ChainSetup::getenv()` reads an environment lookup injected through `IdentityChain`. `IdentityChain` compares provider names case-insensitively, passes invalidation only for its identity type, and reports `getLastProvidersTried()` and `getAssembledProviders()`."
+    },
+    {
+        "type": "enhancement",
+        "packages": [
+            "http"
+        ],
+        "description": "Operations with a streaming output member stream their responses with a 16 KiB cURL receive buffer set before the transfer starts, and `HttpRequestOptions::$responseBufferSize` defaults to 256 KiB."
+    }
+]
