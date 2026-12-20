@@ -235,6 +235,114 @@ final class CborDeserializerTest extends TestCase
         self::assertSame(1, $members[1]);
     }
 
+    #[DataProvider('scalarMemberProvider')]
+    public function testDeserializesScalarMemberEncodings(
+        ShapeType $type,
+        string $valueHex,
+        mixed $expected
+    ): void
+    {
+        $members = [null];
+        (new CborDeserializer(
+            new StringRequestStream(
+                HexFixture::decode('bf6176' . $valueHex . 'ff')
+            )
+        ))->deserialize(
+            new Schema(
+                id: 'smithy.test#ScalarWrap',
+                type: ShapeType::Structure,
+                members: [
+                    new Schema(
+                        id: 'smithy.test#ScalarWrap$v',
+                        type: $type,
+                        memberName: 'v',
+                        memberIndex: 0
+                    )
+                ]
+            ),
+            $members
+        );
+
+        $actual = $members[0];
+        if ($actual instanceof BigInteger || $actual instanceof BigDecimal) {
+            $actual = $actual->value;
+        }
+        self::assertSame($expected, $actual);
+    }
+
+    /**
+     * @return iterable<string, array{ShapeType, string, mixed}>
+     */
+    public static function scalarMemberProvider(): iterable
+    {
+        yield 'one-byte integer' => [ShapeType::Integer, '1865', 101];
+        yield 'two-byte short' => [ShapeType::Short, '1903e9', 1001];
+        yield 'four-byte integer' => [ShapeType::Integer, '1a00010000', 65536];
+        yield 'eight-byte long' => [
+            ShapeType::Long,
+            '1b00000002540be401',
+            10000000001
+        ];
+        yield 'negative integer' => [ShapeType::Integer, '3863', -100];
+        yield 'true' => [ShapeType::Boolean, 'f5', true];
+        yield 'false' => [ShapeType::Boolean, 'f4', false];
+        yield 'short string' => [ShapeType::String_, '63616263', 'abc'];
+        yield 'one-byte length string' => [
+            ShapeType::String_,
+            '7818' . \str_repeat('61', 24),
+            \str_repeat('a', 24)
+        ];
+        yield 'integer epoch seconds' => [
+            ShapeType::Timestamp,
+            'c11a00000064',
+            100.0
+        ];
+        yield 'float epoch seconds' => [
+            ShapeType::Timestamp,
+            'c1fb4059000000000000',
+            100.0
+        ];
+        yield 'float32' => [ShapeType::Float_, 'fa3fc00000', 1.5];
+        yield 'float64' => [ShapeType::Double, 'fb3ff8000000000000', 1.5];
+        yield 'nine-byte negative bignum' => [
+            ShapeType::BigInteger,
+            'c349010000000000000000',
+            '-18446744073709551617'
+        ];
+        yield 'decimal fraction' => [
+            ShapeType::BigDecimal,
+            'c482201b00000002540be401',
+            '10000000001e-1'
+        ];
+    }
+
+    public function testRejectsLongAbovePhpIntMax(): void
+    {
+        $members = [null];
+        $deserializer = new CborDeserializer(
+            new StringRequestStream(
+                HexFixture::decode('bf61761b8000000000000000ff')
+            )
+        );
+
+        $this->expectException(DeserializationException::class);
+        $deserializer->deserialize(
+            new Schema(
+                id: 'smithy.test#LongWrap',
+                type: ShapeType::Structure,
+                members: [
+                    new Schema(
+                        id: 'smithy.test#LongWrap$v',
+                        type: ShapeType::Long,
+                        memberName: 'v',
+                        memberIndex: 0
+                    )
+                ]
+            ),
+            $members
+        );
+    }
+
     public function testDeserializesTimestampUsingCodecSettingsDefault(): void
     {
         $members = [null];
@@ -484,6 +592,29 @@ final class CborDeserializerTest extends TestCase
                 )
             ]
         );
+    }
+
+    public function testTypeConstantsMatchShapeType(): void
+    {
+        $class = new \ReflectionClass(CborDeserializer::class);
+        $checked = 0;
+        foreach ($class->getConstants() as $name => $value) {
+            if (!\str_starts_with($name, 'TYPE_')) {
+                continue;
+            }
+            $case = \strtoupper(\str_replace('_', '', \substr($name, 5)));
+            $matches = \array_filter(
+                ShapeType::cases(),
+                static fn(ShapeType $type): bool =>
+                    \strtoupper(\str_replace('_', '', $type->name)) === $case
+            );
+            $this->assertCount(1, $matches, $name);
+            foreach ($matches as $type) {
+                $this->assertSame($type->value, $value, $name);
+            }
+            $checked++;
+        }
+        $this->assertSame(19, $checked);
     }
 
     private static function mixedValue(mixed $value): mixed
