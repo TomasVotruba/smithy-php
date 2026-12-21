@@ -119,4 +119,12 @@ final class CborRecursiveUnionFixture implements UnionInterface
     {
         return $this->activeValue;
     }
+
+    /**
+     * Create a variant by tag.
+     */
+    public static function create(string $tag, mixed $value): self
+    {
+        return new self($tag, $value);
+    }
 }

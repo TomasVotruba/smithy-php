@@ -466,6 +466,10 @@ final class CborDeserializer implements ShapeDeserializerInterface
             $head = \ord($payload[$valueIdx]);
             // A null value (0xF6, 0xF7) is read by readUnion().
             if ($entry !== null && $head !== 0xF6 && $head !== 0xF7) {
+                // Guard nested payload depth.
+                if (++$this->depth > self::MAX_DEPTH) {
+                    $this->malformed();
+                }
                 if (($entry[2] === self::TYPE_STRING
                         || $entry[2] === self::TYPE_BLOB)
                     && $head >= 0x40
@@ -476,9 +480,6 @@ final class CborDeserializer implements ShapeDeserializerInterface
                     $this->idx = $valueIdx + 1 + $stringLength;
                     $value = \substr($payload, $valueIdx + 1, $stringLength);
                 } else {
-                    if (++$this->depth > self::MAX_DEPTH) {
-                        $this->malformed();
-                    }
                     $this->idx = $valueIdx;
                     $value = $this->readValue(
                         $entry[2],
@@ -486,8 +487,8 @@ final class CborDeserializer implements ShapeDeserializerInterface
                         $entry[4],
                         $entry[5]
                     );
-                    $this->depth--;
                 }
+                $this->depth--;
 
                 return $info->hasIndexedUnionFactory
                     ? $targetClass::createByIndex($entry[0], $value)

@@ -32,8 +32,10 @@ use Smithy\Core\Shape\Document\{
 use Smithy\Http\Message\StringRequestStream;
 use Smithy\Tests\Codec\Cbor\Utils\{
     CborDeserializerSampleStructFixture,
+    CborColorEnumFixture,
     CborDeserializerSampleUnionFixture,
     CborDeserializerSparseStructFixture,
+    CborRecursiveUnionFixture,
     HexFixture
 };
 use Smithy\Tests\Core\Serde\Utils\SchemaMemberFixture;
@@ -43,6 +45,8 @@ use Smithy\Tests\Core\Serde\Utils\SchemaMemberFixture;
  */
 final class CborDeserializerTest extends TestCase
 {
+    private const NESTING = 64;
+
     public function testDeserializesDefiniteAndIndefiniteStructMembers(): void
     {
         $payloads = [
@@ -591,6 +595,161 @@ final class CborDeserializerTest extends TestCase
                     memberIndex: 0
                 )
             ]
+        );
+    }
+
+    #[DataProvider('listIntegerProvider')]
+    public function testDeserializesListIntegerInlineBound(
+        string $itemHex,
+        int $expected
+    ): void
+    {
+        $members = [null];
+        (new CborDeserializer(
+            new StringRequestStream(
+                HexFixture::decode('bf6176' . '82' . $itemHex . '01' . 'ff')
+            )
+        ))->deserialize(
+            self::singleMemberSchema(
+                new Schema(
+                    id: 'smithy.test#IntList',
+                    type: ShapeType::List_,
+                    memberName: 'v',
+                    memberIndex: 0,
+                    listMember: new Schema(
+                        id: 'smithy.api#Integer',
+                        type: ShapeType::Integer
+                    )
+                )
+            ),
+            $members
+        );
+
+        self::assertSame([$expected, 1], $members[0]);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function listIntegerProvider(): iterable
+    {
+        yield 'inline 23' => ['17', 23];
+        yield 'one-byte 24' => ['1818', 24];
+        yield 'one-byte 100' => ['1864', 100];
+    }
+
+    #[DataProvider('mapStringLengthProvider')]
+    public function testDeserializesMapStringLengthBound(
+        string $headHex,
+        int $length
+    ): void
+    {
+        $members = [null];
+        (new CborDeserializer(
+            new StringRequestStream(
+                HexFixture::decode(
+                    'bf6176' . 'a2' . '616b' . $headHex
+                    . \str_repeat('61', $length) . '616a' . '6162' . 'ff'
+                )
+            )
+        ))->deserialize(
+            self::singleMemberSchema(
+                new Schema(
+                    id: 'smithy.test#StringMap',
+                    type: ShapeType::Map,
+                    memberName: 'v',
+                    memberIndex: 0,
+                    mapKey: new Schema(
+                        id: 'smithy.api#String',
+                        type: ShapeType::String_
+                    ),
+                    mapValue: new Schema(
+                        id: 'smithy.api#String',
+                        type: ShapeType::String_
+                    )
+                )
+            ),
+            $members
+        );
+
+        self::assertSame(
+            ['k' => \str_repeat('a', $length), 'j' => 'b'],
+            $members[0]
+        );
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function mapStringLengthProvider(): iterable
+    {
+        yield 'length 23' => ['77', 23];
+        yield 'length 24' => ['7818', 24];
+    }
+
+    public function testDeserializesBlobUnionItemsInList(): void
+    {
+        $members = [null];
+        (new CborDeserializer(
+            new StringRequestStream(
+                HexFixture::decode(
+                    'a1614c82' . 'a16142' . '43616263' . 'a16142' . '43646566'
+                )
+            )
+        ))->deserialize(CborRecursiveUnionFixture::schema(), $members);
+
+        $union = $members[0];
+        self::assertInstanceOf(CborRecursiveUnionFixture::class, $union);
+        $items = $union->value();
+        self::assertIsArray($items);
+        self::assertCount(2, $items);
+        self::assertSame('abc', $items[0]->value());
+        self::assertSame('def', $items[1]->value());
+    }
+
+    public function testDeserializesEnumMemberThroughInlinePath(): void
+    {
+        $members = [null];
+        (new CborDeserializer(
+            new StringRequestStream(HexFixture::decode('bf6176' . '63726564' . 'ff'))
+        ))->deserialize(
+            self::singleMemberSchema(
+                new Schema(
+                    id: 'smithy.test#Color',
+                    type: ShapeType::Enum,
+                    memberName: 'v',
+                    memberIndex: 0,
+                    targetClass: CborColorEnumFixture::class
+                )
+            ),
+            $members
+        );
+
+        self::assertSame(CborColorEnumFixture::Red, $members[0]);
+    }
+
+    public function testRejectsBlobUnionItemAtMaxDepth(): void
+    {
+        $this->expectException(DeserializationException::class);
+        $this->expectExceptionMessage('Malformed CBOR payload');
+
+        $members = [null];
+        (new CborDeserializer(
+            new StringRequestStream(HexFixture::decode(self::nestedUnionHex(self::NESTING)))
+        ))->deserialize(CborRecursiveUnionFixture::schema(), $members);
+    }
+
+    private static function nestedUnionHex(int $levels): string
+    {
+        return \str_repeat('a1614c81', $levels) . 'a16142' . '43616263';
+    }
+
+    private static function singleMemberSchema(Schema $member): Schema
+    {
+        return new Schema(
+            id: 'smithy.test#Wrap',
+            type: ShapeType::Structure,
+            members: [$member]
         );
     }
 
