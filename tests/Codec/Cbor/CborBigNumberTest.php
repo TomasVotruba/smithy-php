@@ -44,9 +44,37 @@ final class CborBigNumberTest extends TestCase
             HexFixture::decode('ffffffff'),
             '4294967295'
         ];
+        yield 'int64 maximum' => [
+            HexFixture::decode('7fffffffffffffff'),
+            '9223372036854775807'
+        ];
+        yield 'int64 maximum plus one' => [
+            HexFixture::decode('8000000000000000'),
+            '9223372036854775808'
+        ];
+        yield 'seven bytes' => [
+            HexFixture::decode('01020304050607'),
+            '283686952306183'
+        ];
         yield 'uint64 maximum' => [
             HexFixture::decode('ffffffffffffffff'),
             '18446744073709551615'
+        ];
+        yield 'uint64 maximum plus one' => [
+            HexFixture::decode('010000000000000000'),
+            '18446744073709551616'
+        ];
+        yield 'nine bytes' => [
+            HexFixture::decode('06b14e9f812f366c35'),
+            '123456789012345678901'
+        ];
+        yield 'nine bytes with a leading zero' => [
+            HexFixture::decode('000000000000000001'),
+            '1'
+        ];
+        yield 'twelve bytes maximum' => [
+            HexFixture::decode('ffffffffffffffffffffffff'),
+            '79228162514264337593543950335'
         ];
         yield 'uint128 maximum' => [
             HexFixture::decode('ffffffffffffffffffffffffffffffff'),
