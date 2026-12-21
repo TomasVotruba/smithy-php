@@ -1,0 +1,7 @@
+{
+    "type": "bugfix",
+    "packages": [
+        "codegen"
+    ],
+    "description": "Keep an error's own class name when the name with the Exception suffix is taken."
+}
