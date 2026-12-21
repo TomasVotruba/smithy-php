@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.0-RC.11 - 2026-12-21
+
+### Enhancements
+
+- **codec**: Speed up CBOR deserialization with literal-int type dispatch, in-place reads for common value heads, faster bignum, float and decimal conversion, and fast paths for unions, lists and maps.
+
+### Bug fixes
+
+- **codegen**: Keep an error's own class name when the name with the Exception suffix is taken.
+- **protocol, protocol-aws**: Send no body for an unset restXml structure payload.
+- **codegen**: Build list and map variants in union create(). Alias the Schemas and SensitiveStringableTrait imports of a generated union file as ServiceSchemas and SmithySensitiveStringableTrait when a class in the file has that name.
+- **client**: Match waiter acceptors before the deadline check.
+- **auth, client, codec, core**: Add continuous fuzz testing with php-fuzzer. Fuzzing found and fixed leaked InvalidArgumentException from timestamp parsing in the CBOR, JSON and XML deserializers, array and object values for text members in the JSON deserializer, non-scalar map keys in CBOR documents, short date-time values in TimestampFormat, query string handling in SignatureV4, trailing newlines in isValidHostLabel, and bare IPv6 hosts in parseURL.
+
 ## 0.1.0-RC.10 - 2026-12-18
 
 ### Breaking changes

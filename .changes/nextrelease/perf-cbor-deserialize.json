@@ -1,7 +1,0 @@
-{
-    "type": "enhancement",
-    "packages": [
-        "codec"
-    ],
-    "description": "Speed up CBOR deserialization with literal-int type dispatch, in-place reads for common value heads, faster bignum, float and decimal conversion, and fast paths for unions, lists and maps."
-}
