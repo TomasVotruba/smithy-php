@@ -1,0 +1,14 @@
+*{
+    "sparseBooleanMap": {
+        "x": null
+    },
+    "sparseNumberMap": {
+        "x": null
+    },
+    "sparseStringMap": {
+        "x": null
+    },
+    "sparseStructMap": {
+        "x": null
+    }
+}

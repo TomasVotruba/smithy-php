@@ -1,0 +1,5 @@
+POST https://example.amazonaws.com/
+Host: example.amazonaws.com
+Content-Type: application/x-www-form-urlencoded
+
+Param1=value1

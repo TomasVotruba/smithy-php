@@ -284,4 +284,37 @@ final class TimestampFormatTest extends TestCase
             'null trait -> null (caller decides default)' => [null, null]
         ];
     }
+
+    public function testParseDateTimeThrowsOnShortInvalidValueEndingInZ(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage("Invalid DateTime timestamp '--Z'.");
+
+        TimestampFormat::DateTime->parse('--Z');
+    }
+
+    #[DataProvider('relativeOrIncompleteDateTimes')]
+    public function testParseDateTimeRejectsRelativeAndDatelessValues(
+        string $value
+    ): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage("Invalid DateTime timestamp '{$value}'.");
+
+        TimestampFormat::DateTime->parse($value);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function relativeOrIncompleteDateTimes(): array
+    {
+        return [
+            'zone only' => ['Z'],
+            'now' => ['now'],
+            'tomorrow' => ['tomorrow'],
+            'time only' => ['10:30:00Z'],
+            'date with relative part' => ['2024-01-15T10:30:00+00:00 +1 day']
+        ];
+    }
 }

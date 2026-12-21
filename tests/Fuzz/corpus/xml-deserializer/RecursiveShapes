@@ -1,0 +1,14 @@
+<RecursiveShapesResponse>
+    <nested>
+        <foo>Foo1</foo>
+        <nested>
+            <bar>Bar1</bar>
+            <recursiveMember>
+                <foo>Foo2</foo>
+                <nested>
+                    <bar>Bar2</bar>
+                </nested>
+            </recursiveMember>
+        </nested>
+    </nested>
+</RecursiveShapesResponse>

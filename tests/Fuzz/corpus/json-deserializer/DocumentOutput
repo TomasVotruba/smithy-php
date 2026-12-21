@@ -1,0 +1,6 @@
+{
+    "stringValue": "string",
+    "documentValue": {
+        "foo": "bar"
+    }
+}

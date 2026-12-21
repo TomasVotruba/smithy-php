@@ -4,7 +4,7 @@ BENCHMARK_PHP ?= $(PHP) -d opcache.enable_cli=1 -d opcache.jit=tracing -d opcach
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install autoload test lint static-analysis check codegen codegen-output codegen-output-check license-check package-manifests-check declared-dependencies-check composer-validate changelog-add changelog-check changelog-compile clean benchmark benchmark-generate benchmark-serde benchmark-client benchmark-update-results benchmark-clean
+.PHONY: help install autoload test lint fuzz static-analysis check codegen codegen-output codegen-output-check license-check package-manifests-check declared-dependencies-check composer-validate changelog-add changelog-check changelog-compile clean benchmark benchmark-generate benchmark-serde benchmark-client benchmark-update-results benchmark-clean
 .NOTPARALLEL: check benchmark
 
 help: ## List available targets
@@ -21,6 +21,9 @@ test: ## Run the test suite
 
 lint: ## Check PHP syntax
 	$(PHP) tools/lint.php src tests tools benchmarks codegen-output src/Codegen/bin/smithy-php-codegen
+
+fuzz: ## Run fuzz targets; pass targets and --max-duration with ARGS
+	$(COMPOSER) fuzz $(if $(ARGS),-- $(ARGS))
 
 static-analysis: ## Run PHPStan
 	$(COMPOSER) static-analysis $(if $(ARGS),-- $(ARGS))

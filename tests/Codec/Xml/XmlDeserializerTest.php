@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Smithy\Tests\Codec\Xml;
 
 use PHPUnit\Framework\TestCase;
+use Smithy\Codec\Exception\DeserializationException;
 use Smithy\Core\Serde\Schema;
 use Smithy\Core\Shape\{
     BigDecimal,
@@ -336,5 +337,28 @@ final class XmlDeserializerTest extends TestCase
     private function createDeserializer(string $xml): XmlDeserializer
     {
         return new XmlDeserializer(new \SimpleXMLElement($xml));
+    }
+
+    public function testRejectsUnparsableTimestampText(): void
+    {
+        $schema = new Schema(
+            id: 'smithy.test#Event',
+            type: ShapeType::Structure,
+            members: [
+                new Schema(
+                    id: 'smithy.test#Event$createdAt',
+                    type: ShapeType::Timestamp,
+                    memberName: 'createdAt',
+                    memberIndex: 0
+                )
+            ]
+        );
+        $members = [null];
+
+        $this->expectException(DeserializationException::class);
+
+        $this->createDeserializer(
+            '<Event><createdAt>nonsense</createdAt></Event>'
+        )->deserialize($schema, $members);
     }
 }

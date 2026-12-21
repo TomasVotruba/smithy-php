@@ -1,0 +1,8 @@
+1{
+    "contents": {
+        "mapValue": {
+            "foo": "bar",
+            "spam": "eggs"
+        }
+    }
+}

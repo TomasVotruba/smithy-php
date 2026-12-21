@@ -1,0 +1,10 @@
+*{
+    "sparseStructMap": {
+        "foo": {
+            "hi": "there"
+        },
+        "baz": {
+            "hi": "bye"
+        }
+   }
+}

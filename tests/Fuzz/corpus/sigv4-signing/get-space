@@ -1,0 +1,2 @@
+GET https://example.amazonaws.com/example space/
+Host: example.amazonaws.com

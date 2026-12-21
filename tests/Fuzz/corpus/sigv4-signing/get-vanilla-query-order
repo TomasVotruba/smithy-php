@@ -1,0 +1,2 @@
+GET https://example.amazonaws.com/?Param2=value2&Param1=value1
+Host: example.amazonaws.com

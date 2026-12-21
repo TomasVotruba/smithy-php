@@ -453,13 +453,16 @@ final class SignatureV4Test extends TestCase
      * Builds the signature the AWS SigV4 steps give for an empty-body GET
      * with the given canonical path.
      */
-    private function expectedSignature(string $canonicalPath): string
+    private function expectedSignature(
+        string $canonicalPath,
+        string $canonicalQuery = ''
+    ): string
     {
         $contentHash = hash('sha256', '');
         $canonicalRequest = implode("\n", [
             'GET',
             $canonicalPath,
-            '',
+            $canonicalQuery,
             "host:s3.amazonaws.com\n"
                 . "x-amz-content-sha256:{$contentHash}\n"
                 . "x-amz-date:20150830T123600Z\n",
@@ -487,6 +490,23 @@ final class SignatureV4Test extends TestCase
         ), true);
 
         return hash_hmac('sha256', $stringToSign, $key);
+    }
+
+    public function testSortsRepeatedQueryValuesAsStrings(): void
+    {
+        $req = new Request('GET', 'https://s3.amazonaws.com/?a=9&a=10', [
+            'Host' => 's3.amazonaws.com',
+        ]);
+        $result = $this->signer()->signRequest(
+            $req,
+            $this->creds(),
+            ['timestamp' => self::TIMESTAMP],
+        );
+
+        $this->assertSame(
+            $this->expectedSignature('/', 'a=10&a=9'),
+            $result->signature
+        );
     }
 
     #[DataProvider('canonicalPathProvider')]
@@ -564,5 +584,48 @@ final class SignatureV4Test extends TestCase
             $defaultQuery['X-Amz-Signature'],
             $disabledQuery['X-Amz-Signature']
         );
+    }
+
+    public function testSignatureCoversEveryValueOfRepeatedQueryKey(): void
+    {
+        $this->assertNotSame(
+            $this->querySignature('a=1&a=2'),
+            $this->querySignature('a=0&a=2')
+        );
+    }
+
+    public function testSignatureKeepsQueryKeyCharactersAsSent(): void
+    {
+        $this->assertNotSame(
+            $this->querySignature('a.b=1'),
+            $this->querySignature('a_b=1')
+        );
+        $this->assertNotSame(
+            $this->querySignature('a[b]=1'),
+            $this->querySignature('a[c]=1')
+        );
+    }
+
+    public function testSignsQueryWithBracketedKeys(): void
+    {
+        $this->assertMatchesRegularExpression(
+            '/^[0-9a-f]{64}$/',
+            $this->querySignature('a[]=1&a[b]=2')
+        );
+    }
+
+    private function querySignature(string $query): string
+    {
+        $request = new Request(
+            'GET',
+            'https://example.amazonaws.com/?' . $query,
+            ['Host' => 'example.amazonaws.com'],
+        );
+
+        return $this->signer()->signRequest(
+            $request,
+            $this->creds(),
+            ['timestamp' => self::TIMESTAMP],
+        )->signature;
     }
 }

@@ -133,11 +133,7 @@ final class HostPrefixInterceptorTest extends TestCase
                 \str_repeat('a', 64),
                 $invalidLabel
             ],
-            'final newline' => [
-                "abc\n",
-                "Host prefix 'foo.{label}.' of operation example#GetLabel "
-                . "gives the invalid host 'foo.abc\n.example.com'."
-            ]
+            'final newline' => ["abc\n", $invalidLabel]
         ];
     }
 

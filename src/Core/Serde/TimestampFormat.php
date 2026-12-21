@@ -113,7 +113,7 @@ enum TimestampFormat: int
                         + (int) \substr($value, 17, 2);
                 }
                 // Fractional seconds with Z: "2024-01-15T10:30:00.123Z"
-                if ($len > 0 && $value[$len - 1] === 'Z') {
+                if ($len >= 17 && $value[$len - 1] === 'Z') {
                     $dotPos = \strpos($value, '.', 17);
                     $month = $dotPos === false
                         ? null
@@ -187,10 +187,22 @@ enum TimestampFormat: int
         self $format
     ): float
     {
-        // date_create_immutable('') returns the current time rather than
-        // false, so an empty value would silently parse to "now". Reject it
-        // up front and let the false path throw.
-        $parsed = $value === '' ? false : \date_create_immutable($value);
+        // date_create_immutable() reads '', 'Z', 'now' and 'tomorrow' as
+        // relative to the current time. Accept only values that carry a full
+        // date and no relative part, and let the false path throw.
+        // A weekday name in an http-date is a relative part but not an offset.
+        $parts = \date_parse($value);
+        $relative = $parts['relative'] ?? null;
+        $isRelative = $relative !== null
+            && ($relative['year'] | $relative['month'] | $relative['day']
+                | $relative['hour'] | $relative['minute'] | $relative['second']) !== 0;
+        $parsed = $parts['error_count'] === 0
+            && $parts['year'] !== false
+            && $parts['month'] !== false
+            && $parts['day'] !== false
+            && !$isRelative
+            ? \date_create_immutable($value)
+            : false;
         if ($parsed !== false) {
             return $parsed->getTimestamp() + (int) $parsed->format('u') / 1e6;
         }

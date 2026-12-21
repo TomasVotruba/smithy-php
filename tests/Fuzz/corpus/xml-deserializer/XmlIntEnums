@@ -1,0 +1,23 @@
+)<XmlIntEnumsResponse>
+    <intEnum1>1</intEnum1>
+    <intEnum2>2</intEnum2>
+    <intEnum3>3</intEnum3>
+    <intEnumList>
+        <member>1</member>
+        <member>2</member>
+    </intEnumList>
+    <intEnumSet>
+        <member>1</member>
+        <member>2</member>
+    </intEnumSet>
+    <intEnumMap>
+        <entry>
+            <key>a</key>
+            <value>1</value>
+        </entry>
+        <entry>
+            <key>b</key>
+            <value>2</value>
+        </entry>
+    </intEnumMap>
+</XmlIntEnumsResponse>

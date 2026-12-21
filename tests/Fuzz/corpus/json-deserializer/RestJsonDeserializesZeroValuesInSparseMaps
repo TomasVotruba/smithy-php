@@ -1,0 +1,8 @@
+*{
+    "sparseNumberMap": {
+        "x": 0
+    },
+    "sparseBooleanMap": {
+        "x": false
+    }
+}

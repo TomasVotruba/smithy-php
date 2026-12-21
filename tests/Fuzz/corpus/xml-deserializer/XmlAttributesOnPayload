@@ -1,0 +1,3 @@
+!<XmlAttributesPayloadResponse test="test">
+    <foo>hi</foo>
+</XmlAttributesPayloadResponse>

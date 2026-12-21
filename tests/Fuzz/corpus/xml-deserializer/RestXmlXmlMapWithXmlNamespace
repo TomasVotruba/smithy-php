@@ -1,0 +1,12 @@
++<XmlMapWithXmlNamespaceResponse>
+    <KVP xmlns="https://the-member.example.com">
+        <entry>
+            <K xmlns="https://the-key.example.com">a</K>
+            <V xmlns="https://the-value.example.com">A</V>
+        </entry>
+        <entry>
+            <K xmlns="https://the-key.example.com">b</K>
+            <V xmlns="https://the-value.example.com">B</V>
+        </entry>
+    </KVP>
+</XmlMapWithXmlNamespaceResponse>

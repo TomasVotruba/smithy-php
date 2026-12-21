@@ -1,0 +1,9 @@
+.<XmlNamespacesResponse xmlns="http://foo.com">
+    <nested xmlns="http://foo.com">
+        <foo xmlns:baz="http://baz.com">Foo</foo>
+        <values xmlns="http://qux.com">
+            <member xmlns="http://bux.com">Bar</member>
+            <member xmlns="http://bux.com">Baz</member>
+        </values>
+    </nested>
+</XmlNamespacesResponse>

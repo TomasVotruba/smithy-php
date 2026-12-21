@@ -311,6 +311,24 @@ final class StdFunctionsTest extends TestCase
         $this->assertFalse($fn->apply2('foo-', false));
     }
 
+    public function testParseUrlRejectsIpv6HostWithoutBrackets(): void
+    {
+        $fn = StdFunctions::get('parseURL');
+        $this->assertNull($fn->apply1('http://:::'));
+        $this->assertNull($fn->apply1('http://::1/path'));
+        $this->assertSame(
+            '[::1]:80',
+            $fn->apply1('http://[::1]:80/')['authority']
+        );
+    }
+
+    public function testValidHostLabelRejectsTrailingNewline(): void
+    {
+        $fn = StdFunctions::get('isValidHostLabel');
+        $this->assertFalse($fn->apply2("example\n", false));
+        $this->assertFalse($fn->apply2("foo.example\n", true));
+    }
+
     public function testValidHostLabelSubdomains(): void
     {
         $fn = StdFunctions::get('isValidHostLabel');

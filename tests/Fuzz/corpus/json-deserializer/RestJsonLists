@@ -1,0 +1,50 @@
+{
+    "stringList": [
+        "foo",
+        "bar"
+    ],
+    "stringSet": [
+        "foo",
+        "bar"
+    ],
+    "integerList": [
+        1,
+        2
+    ],
+    "booleanList": [
+        true,
+        false
+    ],
+    "timestampList": [
+        1398796238,
+        1398796238
+    ],
+    "enumList": [
+        "Foo",
+        "0"
+    ],
+    "intEnumList": [
+        1,
+        2
+    ],
+    "nestedStringList": [
+        [
+            "foo",
+            "bar"
+        ],
+        [
+            "baz",
+            "qux"
+        ]
+    ],
+    "myStructureList": [
+        {
+            "value": "1",
+            "other": "2"
+        },
+        {
+            "value": "3",
+            "other": "4"
+        }
+    ]
+}

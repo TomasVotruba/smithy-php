@@ -1,0 +1,8 @@
+1{
+    "contents": {
+        "__type": "aws.protocoltests.json10#MyUnion",
+        "structureValue": {
+            "hi": "hello"
+        }
+    }
+}

@@ -1,0 +1,17 @@
+{
+    "fooEnum1": "Foo",
+    "fooEnum2": "0",
+    "fooEnum3": "1",
+    "fooEnumList": [
+        "Foo",
+        "0"
+    ],
+    "fooEnumSet": [
+        "Foo",
+        "0"
+    ],
+    "fooEnumMap": {
+        "hi": "Foo",
+        "zero": "0"
+    }
+}

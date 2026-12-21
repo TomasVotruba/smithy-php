@@ -1,0 +1,6 @@
+# Fuzz targets, seed corpora and dictionaries are development tools.
+/tests/Fuzz export-ignore
+
+# Seed and crash inputs are raw bytes; keep line endings as committed.
+/tests/Fuzz/corpus/** -text
+/tests/Fuzz/crashes/** -text

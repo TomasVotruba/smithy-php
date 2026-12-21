@@ -1,0 +1,23 @@
+(<XmlEnumsResponse>
+    <fooEnum1>Foo</fooEnum1>
+    <fooEnum2>0</fooEnum2>
+    <fooEnum3>1</fooEnum3>
+    <fooEnumList>
+        <member>Foo</member>
+        <member>0</member>
+    </fooEnumList>
+    <fooEnumSet>
+        <member>Foo</member>
+        <member>0</member>
+    </fooEnumSet>
+    <fooEnumMap>
+        <entry>
+            <key>hi</key>
+            <value>Foo</value>
+        </entry>
+        <entry>
+            <key>zero</key>
+            <value>0</value>
+        </entry>
+    </fooEnumMap>
+</XmlEnumsResponse>
