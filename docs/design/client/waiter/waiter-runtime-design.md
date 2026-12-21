@@ -202,9 +202,9 @@ separate waiter-state object while keeping generated construction explicit.
 1. Increment the attempt count.
 2. Execute the attached operation with the original input.
 3. Convert a modeled API error into an attempt result.
-4. Check elapsed monotonic time against `maxWaitTime`.
-5. Evaluate acceptors in declaration order.
-6. Return on success or throw on terminal failure.
+4. Evaluate acceptors in declaration order.
+5. Return on success or throw on terminal failure.
+6. Check elapsed monotonic time against `maxWaitTime`.
 7. Compute a retry delay and suspend through `Async::delay()`.
 8. Start the next attempt.
 
@@ -302,9 +302,18 @@ they violate the modeled message contract.
 `hrtime(true)` before the first request and after each request. Monotonic
 time prevents wall-clock adjustments from changing the deadline.
 
-The post-request deadline check runs before acceptor evaluation. A response
-that arrives at or after the deadline cannot complete the waiter
-successfully.
+The post-request deadline check runs after acceptor evaluation and applies
+only to an attempt that resolves to retry. A response that completes at or
+after the deadline is still matched against the acceptors, and a success or
+failure is reported as that state. This applies to every attempt, including
+a first request that takes longer than `maxWaitTime`.
+
+The specification's workflow places the time check before the acceptors.
+Its backoff also sets the last delay to the full remaining time and then
+performs one last retry. That retry always completes after the deadline, so
+with the time check first it could never change the outcome. The waiter
+does not cancel a request in progress, so it evaluates the completed response
+instead of discarding it.
 
 `Backoff` implements the specification's full-jitter algorithm:
 
@@ -379,7 +388,7 @@ Exactly one property is set.
 
 | Condition | Failure |
 |---|---|
-| Deadline reached after a request | Timed out. |
+| Deadline reached after a request that resolved to retry | Timed out. |
 | Failure acceptor matched | Terminal failure state. |
 | Modeled error matched no acceptor | Unmatched polling error. |
 | Transport or programming exception | Unexpected polling error. |
