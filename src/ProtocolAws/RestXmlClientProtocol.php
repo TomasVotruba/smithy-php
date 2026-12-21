@@ -25,6 +25,8 @@ final class RestXmlClientProtocol extends AbstractHttpBindingClientProtocol
 
     protected static string $defaultContentType = 'application/xml';
 
+    protected static bool $serializeUnsetStructurePayload = false;
+
     /**
      * Create a REST XML protocol for `$service`.
      *

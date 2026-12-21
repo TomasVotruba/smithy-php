@@ -15,6 +15,7 @@ use Smithy\Core\Serde\{Schema, TimestampFormat};
 use Smithy\Core\Shape\ShapeType;
 use Smithy\Codec\Json\JsonCodec;
 use Smithy\Codec\Json\JsonCodecSettings;
+use Smithy\Codec\Xml\XmlCodec;
 use Smithy\Http\Message\StringRequestStream;
 use Smithy\Protocol\{
     HttpBindingSerializer,
@@ -468,6 +469,43 @@ final class HttpBindingSerializerTest extends TestCase
         $serializer = new HttpBindingSerializer(new JsonCodec(), $bindingInfo);
 
         self::assertSame('{}', $serializer->serializeBody());
+    }
+
+    public function testOmitsUnsetStructurePayloadWhenConfigured(): void
+    {
+        $schema = HttpBindingFixtureSchemas::structurePayloadRequest();
+        $bindingInfo = $schema->getExtension(
+            HttpStructBindingExtensionProvider::key()
+        );
+        $serializer = new HttpBindingSerializer(
+            new XmlCodec(),
+            $bindingInfo,
+            serializeUnsetStructurePayload: false
+        );
+
+        self::assertSame('', $serializer->serializeBody());
+        self::assertNull($serializer->resolveContentType());
+    }
+
+    public function testSerializesSetEmptyStructurePayloadWhenUnsetIsOmitted(): void
+    {
+        $schema = HttpBindingFixtureSchemas::structurePayloadRequest();
+        $bindingInfo = $schema->getExtension(
+            HttpStructBindingExtensionProvider::key()
+        );
+        $serializer = new HttpBindingSerializer(
+            new XmlCodec(),
+            $bindingInfo,
+            serializeUnsetStructurePayload: false
+        );
+
+        $serializer->serializeStruct(
+            $schema->getMembersByIndex()[0],
+            new HttpBindingPayloadShapeFixture(),
+            0
+        );
+
+        self::assertSame('<PayloadShape/>', $serializer->serializeBody());
     }
 
     public function testOmitsUnsetUnionPayload(): void

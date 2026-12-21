@@ -56,9 +56,9 @@ final class RestXmlClientProtocolTest extends TestCase
             'POST',
             null
         ];
-        yield 'PUT with a structure payload' => [
+        yield 'PUT with an empty structure payload' => [
             HttpPayloadWithStructureOperation::instance(),
-            new HttpPayloadWithStructureInputOutput(),
+            new HttpPayloadWithStructureInputOutput(new NestedPayload()),
             'PUT',
             'body'
         ];
