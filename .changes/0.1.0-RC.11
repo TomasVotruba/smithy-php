@@ -1,0 +1,48 @@
+[
+    {
+        "type": "bugfix",
+        "packages": [
+            "codegen"
+        ],
+        "description": "Keep an error's own class name when the name with the Exception suffix is taken."
+    },
+    {
+        "type": "bugfix",
+        "packages": [
+            "protocol",
+            "protocol-aws"
+        ],
+        "description": "Send no body for an unset restXml structure payload."
+    },
+    {
+        "type": "bugfix",
+        "packages": [
+            "codegen"
+        ],
+        "description": "Build list and map variants in union create(). Alias the Schemas and SensitiveStringableTrait imports of a generated union file as ServiceSchemas and SmithySensitiveStringableTrait when a class in the file has that name."
+    },
+    {
+        "type": "bugfix",
+        "packages": [
+            "client"
+        ],
+        "description": "Match waiter acceptors before the deadline check."
+    },
+    {
+        "type": "bugfix",
+        "packages": [
+            "auth",
+            "client",
+            "codec",
+            "core"
+        ],
+        "description": "Add continuous fuzz testing with php-fuzzer. Fuzzing found and fixed leaked InvalidArgumentException from timestamp parsing in the CBOR, JSON and XML deserializers, array and object values for text members in the JSON deserializer, non-scalar map keys in CBOR documents, short date-time values in TimestampFormat, query string handling in SignatureV4, trailing newlines in isValidHostLabel, and bare IPv6 hosts in parseURL."
+    },
+    {
+        "type": "enhancement",
+        "packages": [
+            "codec"
+        ],
+        "description": "Speed up CBOR deserialization with literal-int type dispatch, in-place reads for common value heads, faster bignum, float and decimal conversion, and fast paths for unions, lists and maps."
+    }
+]
