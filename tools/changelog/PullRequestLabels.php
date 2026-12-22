@@ -15,7 +15,7 @@ namespace Smithy\Tools\Changelog;
  *
  * @internal
  */
-final class PullRequestLabels
+final readonly class PullRequestLabels
 {
     private const PAGE_SIZE = 100;
 
@@ -23,7 +23,7 @@ final class PullRequestLabels
      * @param \Closure(string): mixed $get Returns the decoded JSON response
      *     for a GitHub API path, or throws when the request fails.
      */
-    public function __construct(private readonly \Closure $get) {}
+    public function __construct(private \Closure $get) {}
 
     /**
      * True when the pull request currently has the label. Any failed or

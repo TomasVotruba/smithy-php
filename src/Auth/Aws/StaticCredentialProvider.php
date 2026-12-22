@@ -36,10 +36,10 @@ use Smithy\Auth\IdentityResult;
  *
  * @implements IdentityResolverInterface<AwsCredentialsIdentityInterface>
  */
-final class StaticCredentialProvider implements IdentityResolverInterface
+final readonly class StaticCredentialProvider implements IdentityResolverInterface
 {
     public function __construct(
-        private readonly AwsCredentialsIdentityInterface $credentials,
+        private AwsCredentialsIdentityInterface $credentials,
     ) {}
 
     public function resolveIdentity(array $properties = []): IdentityResult

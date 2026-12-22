@@ -12,13 +12,13 @@ namespace Smithy\Benchmarks\Serde\Support;
 /**
  * Runs warmup and measured benchmark iterations and summarizes timings.
  */
-final class BenchmarkRunner
+final readonly class BenchmarkRunner
 {
     public function __construct(
-        private readonly int $warmupIterations = 500,
-        private readonly int $minIterations = 1_000,
-        private readonly int $maxIterations = 5_000,
-        private readonly float $maxSeconds = 5.0
+        private int $warmupIterations = 500,
+        private int $minIterations = 1_000,
+        private int $maxIterations = 5_000,
+        private float $maxSeconds = 5.0
     ) {
         if ($warmupIterations < 0
             || $minIterations < 1

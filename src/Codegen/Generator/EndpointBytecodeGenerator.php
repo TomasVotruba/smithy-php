@@ -34,7 +34,7 @@ use Smithy\Codegen\Model\SmithyModel;
  * with {@see StdFunctions::all()}. Callers can add protocol or vendor
  * functions through settings.
  */
-final class EndpointBytecodeGenerator
+final readonly class EndpointBytecodeGenerator
 {
     /** Fully-qualified trait id we look for on the service shape. */
     private const ENDPOINT_BDD_TRAIT = 'smithy.rules#endpointBdd';
@@ -42,15 +42,15 @@ final class EndpointBytecodeGenerator
     /** Suffix appended to the service short name to form the class name. */
     private const CLASS_SUFFIX = 'EndpointBytecode';
 
-    private readonly BytecodeSourceGenerator $sourceGenerator;
-    private readonly EndpointKeyBuilderGenerator $keyBuilderGenerator;
+    private BytecodeSourceGenerator $sourceGenerator;
+    private EndpointKeyBuilderGenerator $keyBuilderGenerator;
 
     /**
      * @internal
      */
     public function __construct(
-        private readonly SmithyModel $model,
-        private readonly CodegenSettings $settings
+        private SmithyModel $model,
+        private CodegenSettings $settings
     ) {
         $this->sourceGenerator = new BytecodeSourceGenerator();
         $this->keyBuilderGenerator = new EndpointKeyBuilderGenerator($settings);

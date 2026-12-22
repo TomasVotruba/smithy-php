@@ -20,9 +20,9 @@ use Smithy\Auth\{
  *
  * @implements IdentityResolverInterface<never>
  */
-final class NotFoundResolverFixture implements IdentityResolverInterface
+final readonly class NotFoundResolverFixture implements IdentityResolverInterface
 {
-    public function __construct(private readonly string $message) {}
+    public function __construct(private string $message) {}
 
     public function resolveIdentity(array $properties = []): IdentityResult
     {

@@ -14,17 +14,17 @@ namespace Smithy\Protocol;
  *
  * @internal Runtime metadata attached to operation schemas.
  */
-final class HttpOperationBindingExtension
+final readonly class HttpOperationBindingExtension
 {
     public function __construct(
         /**
          * HTTP method from the `@http` trait.
          */
-        public readonly string $method = 'POST',
+        public string $method = 'POST',
         /**
          * URI path from the `@http` trait with label placeholders intact.
          */
-        public readonly string $path = '/',
+        public string $path = '/',
         /**
          * Precomputed path segments for O(1) URI resolution.
          *
@@ -34,10 +34,10 @@ final class HttpOperationBindingExtension
          *
          * @var list<array{string, null, false}|array{null, int, bool}>|null
          */
-        public readonly ?array $pathSegments = null,
+        public ?array $pathSegments = null,
         /**
          * Precomputed static query string from the `@http` URI.
          */
-        public readonly ?string $pathQueryString = null
+        public ?string $pathQueryString = null
     ) {}
 }

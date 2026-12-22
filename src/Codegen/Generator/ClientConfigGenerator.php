@@ -16,7 +16,7 @@ use Smithy\Codegen\Writer\PhpCodeWriter;
 /**
  * Generate a service-specific ClientConfig type.
  */
-final class ClientConfigGenerator
+final readonly class ClientConfigGenerator
 {
     private const ABSTRACT_CLIENT_CONFIG =
         'Smithy\\Client\\AbstractClientConfig';
@@ -25,8 +25,8 @@ final class ClientConfigGenerator
      * @internal
      */
     public function __construct(
-        private readonly SmithyModel $model,
-        private readonly CodegenSettings $settings
+        private SmithyModel $model,
+        private CodegenSettings $settings
     ) {}
 
     /**

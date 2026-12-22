@@ -14,7 +14,7 @@ use Smithy\Client\Endpoint\Bytecode\RulesFunctionInterface;
 /**
  * Configure PHP code generation.
  */
-final class CodegenSettings
+final readonly class CodegenSettings
 {
     private const IDENTIFIER_PATTERN = '/^[A-Za-z_][A-Za-z0-9_]*$/D';
     private const CLASS_NAME_PATTERN =
@@ -39,7 +39,7 @@ final class CodegenSettings
         'shape'
     ];
 
-    public readonly string $clientConfigClass;
+    public string $clientConfigClass;
 
     /**
      * @param array{
@@ -87,10 +87,10 @@ final class CodegenSettings
      *     service auth schemes when the model applies no auth trait.
      */
     public function __construct(
-        public readonly string $namespace,
-        public readonly string $outputDir,
-        public readonly string $organization = 'categorized',
-        public readonly array $subNamespaces = [
+        public string $namespace,
+        public string $outputDir,
+        public string $organization = 'categorized',
+        public array $subNamespaces = [
             'input' => 'Input',
             'output' => 'Output',
             'shapes' => 'Shape',
@@ -98,36 +98,36 @@ final class CodegenSettings
             'operations' => 'Operation',
             'endpoint' => 'Endpoint'
         ],
-        public readonly array $arrayAccess = [
+        public array $arrayAccess = [
             'enabled' => false,
             'categories' => ['output']
         ],
-        public readonly array $arraySerialization = [
+        public array $arraySerialization = [
             'enabled' => false,
             'categories' => ['all']
         ],
-        public readonly ?string $baseServiceException = null,
-        public readonly ?string $serviceExceptionClass = null,
-        public readonly array $rulesFunctions = [],
-        public readonly array $extendedOpcodes = [],
-        public readonly bool $preserveExistingMemberOrder = true,
-        public readonly bool $generateEndpointKeyBuilder = false,
-        public readonly array $operationConstants = [],
-        public readonly string $clientBaseClass =
+        public ?string $baseServiceException = null,
+        public ?string $serviceExceptionClass = null,
+        public array $rulesFunctions = [],
+        public array $extendedOpcodes = [],
+        public bool $preserveExistingMemberOrder = true,
+        public bool $generateEndpointKeyBuilder = false,
+        public array $operationConstants = [],
+        public string $clientBaseClass =
             self::DEFAULT_CLIENT_BASE_CLASS,
-        public readonly bool $generateClient = true,
-        public readonly bool $generateClientConfig = true,
-        public readonly array $shapeConstants = [],
-        public readonly array $errorDiscriminators = [],
-        public readonly array $schemaTraitIndices = [],
-        public readonly array $operationSchemaTraits = [],
-        public readonly array $waiterResourceInitialisms = [],
-        public readonly bool $assumeAsciiEndpointStrings = false,
+        public bool $generateClient = true,
+        public bool $generateClientConfig = true,
+        public array $shapeConstants = [],
+        public array $errorDiscriminators = [],
+        public array $schemaTraitIndices = [],
+        public array $operationSchemaTraits = [],
+        public array $waiterResourceInitialisms = [],
+        public bool $assumeAsciiEndpointStrings = false,
         ?string $clientConfigClass = null,
-        public readonly ?array $operationSet = null,
-        public readonly string $clientBaseInterface =
+        public ?array $operationSet = null,
+        public string $clientBaseInterface =
             self::DEFAULT_CLIENT_BASE_INTERFACE,
-        public readonly array $authSchemeIds = []
+        public array $authSchemeIds = []
     ) {
         $this->clientConfigClass = $clientConfigClass
             ?? self::DEFAULT_CLIENT_CONFIG_CLASS;

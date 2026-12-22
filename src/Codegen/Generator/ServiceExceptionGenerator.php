@@ -21,7 +21,7 @@ use Smithy\Codegen\Writer\PhpCodeWriter;
  * add class members through
  * {@see CodegenIntegrationInterface::serviceExceptionMembers()}.
  */
-final class ServiceExceptionGenerator
+final readonly class ServiceExceptionGenerator
 {
     /**
      * @param iterable<CodegenIntegrationInterface> $integrations
@@ -29,8 +29,8 @@ final class ServiceExceptionGenerator
      * @internal
      */
     public function __construct(
-        private readonly CodegenSettings $settings,
-        private readonly iterable $integrations = []
+        private CodegenSettings $settings,
+        private iterable $integrations = []
     ) {}
 
     /**

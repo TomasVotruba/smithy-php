@@ -23,7 +23,7 @@ use Smithy\Core\Shape\OperationInterface;
 /**
  * Auth scheme fixture with a configurable scheme ID.
  */
-final class TestAuthSchemeFixture implements AuthSchemeInterface
+final readonly class TestAuthSchemeFixture implements AuthSchemeInterface
 {
     /**
      * @param IdentityResolverInterface<IdentityInterface>|null $identityResolver
@@ -31,11 +31,11 @@ final class TestAuthSchemeFixture implements AuthSchemeInterface
      * @param array<string, mixed> $signerProperties
      */
     public function __construct(
-        private readonly string $id,
-        private readonly ?IdentityResolverInterface $identityResolver = null,
-        private readonly ?SignerInterface $signer = null,
-        private readonly array $identityProperties = [],
-        private readonly array $signerProperties = []
+        private string $id,
+        private ?IdentityResolverInterface $identityResolver = null,
+        private ?SignerInterface $signer = null,
+        private array $identityProperties = [],
+        private array $signerProperties = []
     ) {}
 
     public function getSchemeId(): string

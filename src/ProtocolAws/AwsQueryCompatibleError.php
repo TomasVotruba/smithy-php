@@ -22,15 +22,15 @@ use Smithy\Core\Shape\ServiceInterface;
  *
  * @internal Shared by the AWS JSON and RPC v2 error deserializers.
  */
-final class AwsQueryCompatibleError
+final readonly class AwsQueryCompatibleError
 {
     public const SERVICE_TRAIT = 'aws.protocols#awsQueryCompatible';
     public const MODE_HEADER = 'x-amzn-query-mode';
     private const ERROR_HEADER = 'x-amzn-query-error';
 
     private function __construct(
-        public readonly string $code,
-        public readonly ?ErrorFault $fault
+        public string $code,
+        public ?ErrorFault $fault
     ) {}
 
     /**

@@ -18,9 +18,9 @@ use Smithy\Core\Shape\ShapeType;
 /**
  * Operation fixture whose output has an optional streaming blob member.
  */
-final class StreamingOutputOperation implements OperationInterface
+final readonly class StreamingOutputOperation implements OperationInterface
 {
-    public function __construct(private readonly bool $streamsOutput) {}
+    public function __construct(private bool $streamsOutput) {}
 
     public function getName(): string
     {

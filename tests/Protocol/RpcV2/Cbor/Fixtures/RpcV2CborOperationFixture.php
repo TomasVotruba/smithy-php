@@ -16,18 +16,18 @@ use Smithy\Core\Shape\Document\StructDocument;
 use Smithy\Core\Shape\OperationInterface;
 use Smithy\Core\Shape\ShapeType;
 
-final class RpcV2CborOperationFixture implements OperationInterface
+final readonly class RpcV2CborOperationFixture implements OperationInterface
 {
     /**
      * @param array<string, Schema> $errorSchemas
      * @param class-string<ApiException> $serviceExceptionClass
      */
     public function __construct(
-        private readonly Schema $inputSchema,
-        private readonly Schema $outputSchema,
-        private readonly array $errorSchemas = [],
-        private readonly ?string $requestTarget = null,
-        private readonly string $serviceExceptionClass = ApiException::class
+        private Schema $inputSchema,
+        private Schema $outputSchema,
+        private array $errorSchemas = [],
+        private ?string $requestTarget = null,
+        private string $serviceExceptionClass = ApiException::class
     ) {}
 
     public function getName(): string

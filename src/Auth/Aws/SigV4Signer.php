@@ -31,11 +31,11 @@ use Smithy\Http\Message\HttpTransportRequest;
  *   - Delegates to a fresh `SignatureV4` instance sized to the effective
  *     service+region.
  */
-final class SigV4Signer implements SignerInterface
+final readonly class SigV4Signer implements SignerInterface
 {
     public function __construct(
-        private readonly string $defaultSigningName,
-        private readonly string $defaultSigningRegion
+        private string $defaultSigningName,
+        private string $defaultSigningRegion
     ) {}
 
     public function sign(

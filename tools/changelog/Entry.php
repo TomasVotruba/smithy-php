@@ -15,7 +15,7 @@ namespace Smithy\Tools\Changelog;
  *
  * @internal
  */
-final class Entry
+final readonly class Entry
 {
     /**
      * The accepted types, in the order a release lists them, with the
@@ -38,9 +38,9 @@ final class Entry
      * @param list<string> $packages Short package names, or ["*"].
      */
     private function __construct(
-        public readonly string $type,
-        public readonly array $packages,
-        public readonly string $description
+        public string $type,
+        public array $packages,
+        public string $description
     ) {
     }
 

@@ -18,12 +18,12 @@ use Smithy\Auth\{
 /**
  * Test provider that records the `region` property during setup.
  */
-final class PropertyReaderProviderFixture implements
+final readonly class PropertyReaderProviderFixture implements
     ChainIdentityProviderInterface
 {
     public function __construct(
-        private readonly CallLogFixture $log,
-        private readonly SeenValueFixture $seen
+        private CallLogFixture $log,
+        private SeenValueFixture $seen
     ) {}
 
     public function name(): string

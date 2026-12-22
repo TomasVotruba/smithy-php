@@ -18,16 +18,16 @@ use Smithy\Core\Shape\SensitiveDataRedactor;
  * providers. It represents both long-lived static keys and temporary
  * credentials derived from STS, SSO, IMDS, or container sources.
  */
-final class AwsCredentials implements AwsCredentialsIdentityInterface
+final readonly class AwsCredentials implements AwsCredentialsIdentityInterface
 {
     public function __construct(
-        public readonly string $accessKeyId,
+        public string $accessKeyId,
         #[\SensitiveParameter]
-        public readonly string $secretAccessKey,
+        public string $secretAccessKey,
         #[\SensitiveParameter]
-        public readonly ?string $sessionToken = null,
-        public readonly ?float $expiration = null,
-        public readonly ?string $accountId = null
+        public ?string $sessionToken = null,
+        public ?float $expiration = null,
+        public ?string $accountId = null
     ) {}
 
     /**

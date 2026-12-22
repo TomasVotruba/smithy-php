@@ -21,9 +21,9 @@ use Smithy\Core\Shape\OperationInterface;
 /**
  * Auth scheme whose `getIdentityResolver()` returns null.
  */
-final class NullResolverSchemeFixture implements AuthSchemeInterface
+final readonly class NullResolverSchemeFixture implements AuthSchemeInterface
 {
-    public function __construct(private readonly string $id) {}
+    public function __construct(private string $id) {}
 
     public function getSchemeId(): string
     {

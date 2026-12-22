@@ -14,19 +14,19 @@ use Smithy\Codegen\Model\SmithyModel;
 /**
  * Read endpoint parameters from a service ruleset.
  */
-final class EndpointRulesetIntrospector
+final readonly class EndpointRulesetIntrospector
 {
     private const ENDPOINT_BDD_TRAIT = 'smithy.rules#endpointBdd';
     private const ENDPOINT_RULESET_TRAIT = 'smithy.rules#endpointRuleSet';
 
     /** @var array<string, true> */
-    private readonly array $excludedParameters;
+    private array $excludedParameters;
 
     /**
      * @param list<string> $excludedParameters
      */
     public function __construct(
-        private readonly SmithyModel $model,
+        private SmithyModel $model,
         array $excludedParameters = []
     ) {
         $this->excludedParameters = \array_fill_keys(

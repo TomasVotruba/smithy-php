@@ -31,13 +31,13 @@ use Smithy\Http\Client\{
 /**
  * Returns a prepared response without performing network I/O.
  */
-final class FixedResponseHttpClient implements HttpClientInterface
+final readonly class FixedResponseHttpClient implements HttpClientInterface
 {
-    private readonly HttpRequestOptions $defaultOptions;
-    private readonly ConnectionManagerInterface $connectionManager;
+    private HttpRequestOptions $defaultOptions;
+    private ConnectionManagerInterface $connectionManager;
 
     public function __construct(
-        private readonly ResponseInterface $response
+        private ResponseInterface $response
     ) {
         $this->defaultOptions = new HttpRequestOptions();
         $this->connectionManager = new NoOpConnectionManager();
@@ -69,9 +69,9 @@ final class FixedResponseHttpClient implements HttpClientInterface
 /**
  * Satisfies the transport contract for an HTTP client that never connects.
  */
-final class NoOpConnectionManager implements ConnectionManagerInterface
+final readonly class NoOpConnectionManager implements ConnectionManagerInterface
 {
-    private readonly ConnectionManagerConfiguration $configuration;
+    private ConnectionManagerConfiguration $configuration;
 
     public function __construct()
     {

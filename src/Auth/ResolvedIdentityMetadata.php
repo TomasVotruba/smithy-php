@@ -12,10 +12,10 @@ namespace Smithy\Auth;
 /**
  * Describe which provider resolved an identity.
  */
-final class ResolvedIdentityMetadata
+final readonly class ResolvedIdentityMetadata
 {
     /** @var non-empty-string Canonical provider name. */
-    public readonly string $providerName;
+    public string $providerName;
 
     /**
      * @param string $providerName Canonical provider name.
@@ -24,7 +24,7 @@ final class ResolvedIdentityMetadata
      */
     public function __construct(
         string $providerName,
-        public readonly array $featureIds = []
+        public array $featureIds = []
     )
     {
         if ($providerName === '') {

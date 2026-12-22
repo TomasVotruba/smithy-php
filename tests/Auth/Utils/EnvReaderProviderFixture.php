@@ -19,9 +19,9 @@ use Smithy\Auth\{
  * Test provider that records the identity type and the `TEST_VALUE`
  * environment variable it sees during setup.
  */
-final class EnvReaderProviderFixture implements ChainIdentityProviderInterface
+final readonly class EnvReaderProviderFixture implements ChainIdentityProviderInterface
 {
-    public function __construct(private readonly SeenValueFixture $seen) {}
+    public function __construct(private SeenValueFixture $seen) {}
 
     public function name(): string
     {

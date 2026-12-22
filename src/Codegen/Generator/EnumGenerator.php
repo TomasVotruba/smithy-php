@@ -29,7 +29,7 @@ use Smithy\Codegen\Writer\PhpCodeWriter;
  * - Smithy `enum` -> PHP class with string $value
  * - Smithy `intEnum` -> PHP class with int $value
  */
-final class EnumGenerator
+final readonly class EnumGenerator
 {
     private const RESERVED_FACTORY_METHODS = [
         '__construct',
@@ -46,9 +46,9 @@ final class EnumGenerator
      * @internal
      */
     public function __construct(
-        private readonly SmithyModel $model,
-        private readonly PhpSymbolProviderInterface $symbolProvider,
-        private readonly CodegenSettings $settings
+        private SmithyModel $model,
+        private PhpSymbolProviderInterface $symbolProvider,
+        private CodegenSettings $settings
     ) {}
 
     /**

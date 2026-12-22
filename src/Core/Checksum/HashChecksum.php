@@ -12,11 +12,11 @@ namespace Smithy\Core\Checksum;
 /**
  * A {@see Checksum} backed by PHP's incremental hash API.
  */
-final class HashChecksum implements Checksum
+final readonly class HashChecksum implements Checksum
 {
-    private readonly \HashContext $context;
+    private \HashContext $context;
 
-    private readonly int $digestLength;
+    private int $digestLength;
 
     /**
      * @param string $hashAlgorithm a {@see \hash_algos()} identifier

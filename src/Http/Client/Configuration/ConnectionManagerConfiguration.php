@@ -12,28 +12,28 @@ namespace Smithy\Http\Client\Configuration;
 /**
  * Configure HTTP connection pooling.
  */
-final class ConnectionManagerConfiguration
+final readonly class ConnectionManagerConfiguration
 {
     /**
      * @throws \InvalidArgumentException If a limit or timeout is invalid.
      */
     public function __construct(
         /** Maximum concurrent requests per host. */
-        public readonly int $maxConcurrency = 100,
+        public int $maxConcurrency = 100,
 
         /** Maximum idle handles retained per host. */
-        public readonly int $maxIdlePerHost = 100,
+        public int $maxIdlePerHost = 100,
 
         /** Maximum idle handles retained across all hosts. */
-        public readonly int $maxIdleTotal = 100,
+        public int $maxIdleTotal = 100,
 
         /** Idle timeout in seconds. */
-        public readonly float $idleTimeout = 60.0,
+        public float $idleTimeout = 60.0,
 
         /**
          * Maximum time to wait for a connection. Zero disables the timeout.
          */
-        public readonly float $connectionAcquireTimeout = 10.0
+        public float $connectionAcquireTimeout = 10.0
     )
     {
         if ($maxConcurrency < 1) {

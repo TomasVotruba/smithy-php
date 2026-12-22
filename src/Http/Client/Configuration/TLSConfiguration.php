@@ -15,7 +15,7 @@ namespace Smithy\Http\Client\Configuration;
  * TLS 1.2 is the minimum supported protocol version.
  * Maps to cURL CURLOPT_* options in the transport implementation.
  */
-final class TLSConfiguration
+final readonly class TLSConfiguration
 {
     /**
      * Empty cipher suite lists use the TLS backend defaults.
@@ -32,13 +32,13 @@ final class TLSConfiguration
      *                                   invalid.
      */
     public function __construct(
-        public readonly bool $verifyPeer = true,
-        public readonly ?string $certificate = null,
-        public readonly ?string $privateKey = null,
-        public readonly ?string $caFile = null,
-        public readonly ?string $caDir = null,
-        public readonly array $cipherSuites = [],
-        public readonly array $tls13CipherSuites = []
+        public bool $verifyPeer = true,
+        public ?string $certificate = null,
+        public ?string $privateKey = null,
+        public ?string $caFile = null,
+        public ?string $caDir = null,
+        public array $cipherSuites = [],
+        public array $tls13CipherSuites = []
     )
     {
         foreach ([

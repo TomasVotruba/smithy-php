@@ -14,11 +14,11 @@ use Smithy\Client\Endpoint\Bytecode\RulesFunctionInterface;
 /**
  * Zero-argument rules function that reports the given registry class.
  */
-final class RegistryFunctionFixture implements RulesFunctionInterface
+final readonly class RegistryFunctionFixture implements RulesFunctionInterface
 {
     public function __construct(
-        private readonly string $registry,
-        private readonly string $name
+        private string $registry,
+        private string $name
     ) {}
 
     public function getName(): string

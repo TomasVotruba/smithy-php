@@ -12,7 +12,7 @@ namespace Smithy\Http\Client;
 /**
  * Resolve request trailer fields after the request body is consumed.
  */
-final class RequestTrailers
+final readonly class RequestTrailers
 {
     private const DISALLOWED_FIELDS = [
         'authorization' => true,
@@ -34,9 +34,9 @@ final class RequestTrailers
     ];
 
     /** @var \Closure(): array<string, string|list<string>> */
-    private readonly \Closure $resolver;
+    private \Closure $resolver;
     /** @var (\Closure(): void)|null */
-    private readonly ?\Closure $retryReset;
+    private ?\Closure $retryReset;
 
     /**
      * Create a lazy request trailer provider.
@@ -47,7 +47,7 @@ final class RequestTrailers
      */
     public function __construct(
         \Closure $resolver,
-        private readonly ?int $fieldSectionLength = null,
+        private ?int $fieldSectionLength = null,
         ?\Closure $retryReset = null
     )
     {

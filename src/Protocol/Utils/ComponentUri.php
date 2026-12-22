@@ -22,7 +22,7 @@ use Psr\Http\Message\UriInterface;
  *
  * @internal
  */
-final class ComponentUri implements UriInterface
+final readonly class ComponentUri implements UriInterface
 {
     private const DEFAULT_PORTS = [
         'http' => 80,
@@ -33,13 +33,13 @@ final class ComponentUri implements UriInterface
      * Create a URI from pre-validated components.
      */
     public function __construct(
-        private readonly string $scheme = '',
-        private readonly string $host = '',
-        private readonly ?int $port = null,
-        private readonly string $path = '',
-        private readonly string $query = '',
-        private readonly string $fragment = '',
-        private readonly string $userInfo = ''
+        private string $scheme = '',
+        private string $host = '',
+        private ?int $port = null,
+        private string $path = '',
+        private string $query = '',
+        private string $fragment = '',
+        private string $userInfo = ''
     ) {
     }
 

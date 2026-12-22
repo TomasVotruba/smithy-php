@@ -18,17 +18,17 @@ use Smithy\Protocol\ClientProtocolInterface;
 /**
  * Runtime implementations available to dynamic clients.
  */
-final class DynamicClientRuntime
+final readonly class DynamicClientRuntime
 {
-    private readonly ProtocolResolver $protocolResolver;
+    private ProtocolResolver $protocolResolver;
     /** @var list<AuthSchemeInterface> */
-    private readonly array $authSchemes;
+    private array $authSchemes;
     /** @var array<string, RulesFunctionInterface> */
-    private readonly array $endpointFunctions;
+    private array $endpointFunctions;
     /** @var array<string, string> */
-    private readonly array $endpointAuthSchemeIds;
+    private array $endpointAuthSchemeIds;
     /** @var array<string, string> */
-    private readonly array $errorDiscriminatorTraits;
+    private array $errorDiscriminatorTraits;
 
     /**
      * @param array<string, class-string<ClientProtocolInterface>> $protocols
@@ -44,7 +44,7 @@ final class DynamicClientRuntime
         array $endpointFunctions = [],
         array $endpointAuthSchemeIds = [],
         array $protocolPreference = [],
-        private readonly ?SchemaTraitRegistry $traitRegistry = null,
+        private ?SchemaTraitRegistry $traitRegistry = null,
         array $errorDiscriminatorTraits = []
     )
     {

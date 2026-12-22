@@ -26,13 +26,13 @@ use Smithy\Protocol\RpcV2\RpcV2CborClientProtocol;
 /**
  * Protocol with a custom ID that serializes like RPC v2 CBOR.
  */
-final class CustomServiceProtocolFixture implements ClientProtocolInterface
+final readonly class CustomServiceProtocolFixture implements ClientProtocolInterface
 {
     public const ID = 'example.protocols#custom';
 
-    private readonly ClientProtocolInterface $delegate;
+    private ClientProtocolInterface $delegate;
 
-    public function __construct(public readonly ServiceInterface $service)
+    public function __construct(public ServiceInterface $service)
     {
         $this->delegate = new RpcV2CborClientProtocol($service);
     }

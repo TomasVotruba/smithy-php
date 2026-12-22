@@ -20,14 +20,14 @@ use Smithy\Codegen\Writer\PhpCodeWriter;
  * Produces a `final class <ServiceName>Service implements ServiceInterface`
  * with the service name, shape ID, version, and list of operations.
  */
-final class ServiceGenerator
+final readonly class ServiceGenerator
 {
     /**
      * @internal
      */
     public function __construct(
-        private readonly SmithyModel $model,
-        private readonly CodegenSettings $settings
+        private SmithyModel $model,
+        private CodegenSettings $settings
     ) {}
 
     /**

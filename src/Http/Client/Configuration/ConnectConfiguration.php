@@ -12,24 +12,24 @@ namespace Smithy\Http\Client\Configuration;
 /**
  * Configure connection establishment for HTTP clients.
  */
-final class ConnectConfiguration
+final readonly class ConnectConfiguration
 {
     /**
      * @throws \InvalidArgumentException If the connect timeout is invalid.
      */
     public function __construct(
         /** TCP connection timeout in seconds. */
-        public readonly float $connectTimeout = 10.0,
+        public float $connectTimeout = 10.0,
 
         /** HTTP protocol version policy. */
-        public readonly HTTPVersionPolicy $versionPolicy =
+        public HTTPVersionPolicy $versionPolicy =
             HTTPVersionPolicy::Automatic,
 
         /** TLS configuration. Null uses transport defaults. */
-        public readonly ?TLSConfiguration $tlsConfiguration = null,
+        public ?TLSConfiguration $tlsConfiguration = null,
 
         /** HTTP/2 configuration. Null uses transport defaults. */
-        public readonly ?HTTP2Configuration $h2Configuration = null
+        public ?HTTP2Configuration $h2Configuration = null
     )
     {
         if (!\is_finite($connectTimeout) || $connectTimeout <= 0.0) {

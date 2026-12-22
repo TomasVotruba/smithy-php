@@ -19,7 +19,7 @@ use Smithy\Core\Serde\TimestampFormat;
  *
  * @internal Attached by {@see FormUrlEncodedSchemaExtensionProvider}.
  */
-final class FormUrlEncodedSchemaExtension
+final readonly class FormUrlEncodedSchemaExtension
 {
     public const WIRE_MODE_RESOLVED = 0;
     public const WIRE_MODE_CAPITALIZED_RESOLVED = 1;
@@ -36,7 +36,7 @@ final class FormUrlEncodedSchemaExtension
          *
          * @var array<int, array<int, string>>
          */
-        public readonly array $memberWireNamesByMode = [],
+        public array $memberWireNamesByMode = [],
 
         /**
          * Sparse `memberIndex => TimestampFormat` map for timestamp
@@ -47,7 +47,7 @@ final class FormUrlEncodedSchemaExtension
          *
          * @var array<int, TimestampFormat>
          */
-        public readonly array $tsFormats = [],
+        public array $tsFormats = [],
 
         /**
          * Wire key segment for list items, resolved once per list
@@ -64,10 +64,10 @@ final class FormUrlEncodedSchemaExtension
          * lives in the containing struct's `$memberWireNamesByMode`, so
          * this field is read only when `$flattened` is false.
          */
-        public readonly ?string $listMemberName = null,
+        public ?string $listMemberName = null,
 
         /** Whether this list is flattened (`@xmlFlattened`). */
-        public readonly bool $flattened = false,
+        public bool $flattened = false,
 
         /**
          * Pre-resolved list member {@see \Smithy\Core\Shape\ShapeType}
@@ -76,7 +76,7 @@ final class FormUrlEncodedSchemaExtension
          * every list write and keeps the serializer's type-dispatch
          * switch pointed at a literal int.
          */
-        public readonly ?int $listMemberType = null,
+        public ?int $listMemberType = null,
 
         /**
          * Pre-resolved list member Schema (for list-typed schemas), or
@@ -85,7 +85,7 @@ final class FormUrlEncodedSchemaExtension
          * list serialize call doesn't have to reach back to the outer
          * schema for it.
          */
-        public readonly ?Schema $listMemberSchema = null,
+        public ?Schema $listMemberSchema = null,
 
         /**
          * Pre-resolved {@see TimestampFormat} for the list's inner
@@ -96,7 +96,7 @@ final class FormUrlEncodedSchemaExtension
          * case emit each element without a per-list
          * `TimestampFormat::fromTraitString(...)` call.
          */
-        public readonly ?TimestampFormat $listMemberTimestampFormat = null,
+        public ?TimestampFormat $listMemberTimestampFormat = null,
 
         /**
          * Precomputed full resolved list-item prefix fragment for a
@@ -107,7 +107,7 @@ final class FormUrlEncodedSchemaExtension
          * Ready to append to the current outer prefix. Null for
          * schemas that are not member-shaped lists.
          */
-        public readonly ?string $resolvedMemberListPrefix = null,
+        public ?string $resolvedMemberListPrefix = null,
 
         /**
          * Precomputed full capitalized-resolved list-item prefix
@@ -117,7 +117,7 @@ final class FormUrlEncodedSchemaExtension
          * Ready to append to the current outer prefix. Null for
          * schemas that are not member-shaped lists.
          */
-        public readonly ?string $capitalizedResolvedMemberListPrefix = null,
+        public ?string $capitalizedResolvedMemberListPrefix = null,
 
         /**
          * Wire key segment for a map's key entries, resolved once per
@@ -125,12 +125,12 @@ final class FormUrlEncodedSchemaExtension
          *   - `@xmlName` on the map's `key` member wins.
          *   - Otherwise the literal `"key"` is used.
          */
-        public readonly ?string $mapKeyName = null,
+        public ?string $mapKeyName = null,
 
         /**
          * Precomputed `{$mapKeyName}=` fragment for scalar map-key emits.
          */
-        public readonly ?string $mapKeyAssignment = null,
+        public ?string $mapKeyAssignment = null,
 
         /**
          * Wire key segment for a map's value entries, resolved once per
@@ -138,21 +138,21 @@ final class FormUrlEncodedSchemaExtension
          *   - `@xmlName` on the map's `value` member wins.
          *   - Otherwise the literal `"value"` is used.
          */
-        public readonly ?string $mapValueName = null,
+        public ?string $mapValueName = null,
 
         /**
          * Precomputed `{$mapValueName}=` fragment for scalar map-value emits.
          */
-        public readonly ?string $mapValueAssignment = null,
+        public ?string $mapValueAssignment = null,
 
         /**
          * Pre-resolved map value Schema, mirroring
          * {@see \Smithy\Codec\Xml\XmlSchemaExtension::$mapValueSchema}.
          */
-        public readonly ?Schema $mapValueSchema = null,
+        public ?Schema $mapValueSchema = null,
 
         /** Pre-resolved map value shape type. */
-        public readonly ?int $mapValueType = null,
+        public ?int $mapValueType = null,
 
         /**
          * Pre-resolved {@see TimestampFormat} for a map's value when
@@ -163,7 +163,7 @@ final class FormUrlEncodedSchemaExtension
          * arm emit the value without a per-map
          * `TimestampFormat::fromTraitString(...)` call.
          */
-        public readonly ?TimestampFormat $mapValueTimestampFormat = null,
+        public ?TimestampFormat $mapValueTimestampFormat = null,
 
         /**
          * Precomputed full awsQuery map-entry prefix fragment for a
@@ -174,7 +174,7 @@ final class FormUrlEncodedSchemaExtension
          * Ready to append to the current outer prefix. Null for
          * schemas that are not member-shaped maps.
          */
-        public readonly ?string $memberMapEntryPrefix = null,
+        public ?string $memberMapEntryPrefix = null,
 
         /**
          * `memberName => memberSchema` lookup for union variants, used
@@ -184,7 +184,7 @@ final class FormUrlEncodedSchemaExtension
          *
          * @var array<string, Schema>
          */
-        public readonly array $unionMembersByName = [],
+        public array $unionMembersByName = [],
 
         /**
          * `memberName => resolved wire name` for union variants.
@@ -196,7 +196,7 @@ final class FormUrlEncodedSchemaExtension
          *
          * @var array<string, string>
          */
-        public readonly array $resolvedUnionMemberWireNames = [],
+        public array $resolvedUnionMemberWireNames = [],
 
         /**
          * `memberName => capitalized resolved wire name` for union
@@ -204,7 +204,7 @@ final class FormUrlEncodedSchemaExtension
          *
          * @var array<string, string>
          */
-        public readonly array $capitalizedResolvedUnionMemberWireNames = [],
+        public array $capitalizedResolvedUnionMemberWireNames = [],
 
         /**
          * Sparse `memberName => TimestampFormat` map for union variants
@@ -216,7 +216,7 @@ final class FormUrlEncodedSchemaExtension
          *
          * @var array<string, TimestampFormat>
          */
-        public readonly array $unionMemberTsFormats = [],
+        public array $unionMemberTsFormats = [],
 
         /**
          * Union encode metadata indexed by schema member index.
@@ -229,6 +229,6 @@ final class FormUrlEncodedSchemaExtension
          *     2: ?TimestampFormat
          * }>
          */
-        public readonly array $unionEncodeByMemberIndex = []
+        public array $unionEncodeByMemberIndex = []
     ) {}
 }

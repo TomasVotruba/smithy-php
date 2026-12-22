@@ -12,15 +12,15 @@ namespace Smithy\Codegen\Generator;
 /**
  * Transactionally replaces a managed generated-output directory.
  */
-final class GeneratedOutputPublisher
+final readonly class GeneratedOutputPublisher
 {
     /**
      * @param (\Closure(string, string): bool)|null $moveDirectory
      * @param (\Closure(string, string): void)|null $directoryRemover
      */
     public function __construct(
-        private readonly ?\Closure $moveDirectory = null,
-        private readonly ?\Closure $directoryRemover = null
+        private ?\Closure $moveDirectory = null,
+        private ?\Closure $directoryRemover = null
     ) {}
 
     /**

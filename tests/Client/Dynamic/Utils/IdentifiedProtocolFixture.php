@@ -21,11 +21,11 @@ use Smithy\Protocol\ClientProtocolInterface;
 use Smithy\Protocol\RpcV2\RpcV2CborClientProtocol;
 use Smithy\Tests\Client\Protocol\Utils\ProtocolServiceFixture;
 
-final class IdentifiedProtocolFixture implements ClientProtocolInterface
+final readonly class IdentifiedProtocolFixture implements ClientProtocolInterface
 {
     public function __construct(
-        private readonly string $id,
-        private readonly ClientProtocolInterface $delegate =
+        private string $id,
+        private ClientProtocolInterface $delegate =
             new RpcV2CborClientProtocol(new ProtocolServiceFixture([]))
     ) {}
 
