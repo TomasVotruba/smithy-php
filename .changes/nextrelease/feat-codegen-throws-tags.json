@@ -1,0 +1,7 @@
+{
+    "type": "feature",
+    "packages": [
+        "codegen"
+    ],
+    "description": "Declare modeled errors and the service exception with @throws on generated operation methods."
+}

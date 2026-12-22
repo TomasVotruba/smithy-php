@@ -14,6 +14,10 @@ use Smithy\Client\ClientConfig;
 use Smithy\Client\Plugin\PluginCollection;
 use Smithy\Client\RequestOverrideConfig;
 use Smithy\Core\Unit;
+use Smithy\ProtocolTests\RpcV2Json\Exception\ComplexErrorException;
+use Smithy\ProtocolTests\RpcV2Json\Exception\InvalidGreetingException;
+use Smithy\ProtocolTests\RpcV2Json\Exception\RpcV2JsonException;
+use Smithy\ProtocolTests\RpcV2Json\Exception\ValidationException;
 use Smithy\ProtocolTests\RpcV2Json\Input\OperationWithDefaultsInput;
 use Smithy\ProtocolTests\RpcV2Json\Operation\BigDecimalOperationOperation;
 use Smithy\ProtocolTests\RpcV2Json\Operation\BigIntegerOperationOperation;
@@ -66,6 +70,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws RpcV2JsonException
+     */
     public function bigDecimalOperation(
         ?BigDecimalStructure $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -79,6 +86,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws RpcV2JsonException
+     */
     public function bigIntegerOperation(
         ?BigIntegerStructure $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -92,6 +102,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws RpcV2JsonException
+     */
     public function emptyInputOutput(
         ?EmptyStructure $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -105,6 +118,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws RpcV2JsonException
+     */
     public function fractionalSeconds(
         ?Unit $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -122,6 +138,10 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
      * This operation has three possible return values: 1. A successful response in the form of GreetingWithErrorsOutput 2.
      * An InvalidGreeting error. 3. A ComplexError error. Implementations must be able to successfully take a response and
      * properly deserialize successful and error responses.
+     *
+     * @throws ComplexErrorException
+     * @throws InvalidGreetingException
+     * @throws RpcV2JsonException
      */
     public function greetingWithErrors(
         ?Unit $input = null,
@@ -136,6 +156,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws RpcV2JsonException
+     */
     public function noInputOutput(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
         /** @var Unit */
@@ -146,6 +169,10 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws ValidationException
+     * @throws RpcV2JsonException
+     */
     public function operationWithDefaults(
         ?OperationWithDefaultsInput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -159,6 +186,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws RpcV2JsonException
+     */
     public function optionalInputOutput(
         ?SimpleStructure $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -172,6 +202,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws RpcV2JsonException
+     */
     public function recursiveShapes(
         ?RecursiveShapesInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -187,6 +220,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
 
     /**
      * The example tests basic map serialization.
+     *
+     * @throws ValidationException
+     * @throws RpcV2JsonException
      */
     public function rpcV2JsonDenseMaps(
         ?RpcV2JsonDenseMapsInputOutput $input = null,
@@ -204,6 +240,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
     /**
      * This test case serializes JSON lists for the following cases for both input and output: 1. Normal lists. 2. Normal
      * sets. 3. Lists of lists. 4. Lists of structures.
+     *
+     * @throws ValidationException
+     * @throws RpcV2JsonException
      */
     public function rpcV2JsonLists(
         ?RpcV2JsonListInputOutput $input = null,
@@ -218,6 +257,10 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws ValidationException
+     * @throws RpcV2JsonException
+     */
     public function rpcV2JsonSparseMaps(
         ?RpcV2JsonSparseMapsInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -231,6 +274,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws RpcV2JsonException
+     */
     public function simpleScalarProperties(
         ?SimpleScalarStructure $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -244,6 +290,9 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
         );
     }
 
+    /**
+     * @throws RpcV2JsonException
+     */
     public function sparseNullsOperation(
         ?SparseNullsOperationInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -261,6 +310,8 @@ final class RpcV2JsonClient extends AbstractClient implements RpcV2JsonClientInt
      * This operation tests that the rpcv2Json protocol always uses epoch-seconds for timestamp serialization, regardless of
      * the `timestampFormat` trait. Members targeting `DateTime` (date-time), `HttpDate` (http-date), and `EpochSeconds`
      * (epoch-seconds) must all serialize as JSON numbers.
+     *
+     * @throws RpcV2JsonException
      */
     public function timestampFormatIgnored(
         ?TimestampFormatIgnoredIO $input = null,

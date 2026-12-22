@@ -14,6 +14,12 @@ use Smithy\Client\ClientConfig;
 use Smithy\Client\Plugin\PluginCollection;
 use Smithy\Client\RequestOverrideConfig;
 use Smithy\Core\Unit;
+use Smithy\ProtocolTests\AwsJson1_1\Exception\AwsJson1_1Exception;
+use Smithy\ProtocolTests\AwsJson1_1\Exception\ComplexErrorException;
+use Smithy\ProtocolTests\AwsJson1_1\Exception\ErrorWithMembersException;
+use Smithy\ProtocolTests\AwsJson1_1\Exception\ErrorWithoutMembersException;
+use Smithy\ProtocolTests\AwsJson1_1\Exception\FooErrorException;
+use Smithy\ProtocolTests\AwsJson1_1\Exception\InvalidGreetingException;
 use Smithy\ProtocolTests\AwsJson1_1\Input\ContentTypeParametersInput;
 use Smithy\ProtocolTests\AwsJson1_1\Input\HostLabelInput;
 use Smithy\ProtocolTests\AwsJson1_1\Input\OperationWithOptionalInputOutputInput;
@@ -73,6 +79,8 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
 
     /**
      * The example tests how servers must support requests containing a `Content-Type` header with parameters.
+     *
+     * @throws AwsJson1_1Exception
      */
     public function contentTypeParameters(
         ?ContentTypeParametersInput $input = null,
@@ -87,6 +95,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function datetimeOffsets(
         ?Unit $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -100,6 +111,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function emptyOperation(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
         /** @var Unit */
@@ -110,6 +124,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function endpointOperation(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
         /** @var Unit */
@@ -120,6 +137,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function endpointWithHostLabelOperation(
         HostLabelInput $input,
         ?RequestOverrideConfig $overrides = null
@@ -133,6 +153,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function fractionalSeconds(
         ?Unit $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -150,6 +173,11 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
      * This operation has three possible return values: 1. A successful response in the form of GreetingWithErrorsOutput 2.
      * An InvalidGreeting error. 3. A ComplexError error. Implementations must be able to successfully take a response and
      * properly deserialize successful and error responses.
+     *
+     * @throws ComplexErrorException
+     * @throws FooErrorException
+     * @throws InvalidGreetingException
+     * @throws AwsJson1_1Exception
      */
     public function greetingWithErrors(
         ?Unit $input = null,
@@ -164,6 +192,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function hostWithPathOperation(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
         /** @var Unit */
@@ -176,6 +207,8 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
 
     /**
      * This example serializes enums as top level properties, in lists, sets, and maps.
+     *
+     * @throws AwsJson1_1Exception
      */
     public function jsonEnums(
         ?JsonEnumsInputOutput $input = null,
@@ -192,6 +225,8 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
 
     /**
      * This example serializes intEnums as top level properties, in lists, sets, and maps.
+     *
+     * @throws AwsJson1_1Exception
      */
     public function jsonIntEnums(
         ?JsonIntEnumsInputOutput $input = null,
@@ -208,6 +243,8 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
 
     /**
      * This operation uses unions for inputs and outputs.
+     *
+     * @throws AwsJson1_1Exception
      */
     public function jsonUnions(
         ?UnionInputOutput $input = null,
@@ -222,6 +259,11 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws ErrorWithMembersException
+     * @throws ErrorWithoutMembersException
+     * @throws AwsJson1_1Exception
+     */
     public function kitchenSinkOperation(
         ?KitchenSink $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -235,6 +277,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function nullOperation(
         ?NullOperationInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -248,6 +293,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function operationWithOptionalInputOutput(
         ?OperationWithOptionalInputOutputInput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -263,6 +311,8 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
 
     /**
      * This example serializes an inline document as part of the payload.
+     *
+     * @throws AwsJson1_1Exception
      */
     public function putAndGetInlineDocuments(
         ?PutAndGetInlineDocumentsInputOutput $input = null,
@@ -277,6 +327,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function putWithContentEncoding(
         ?PutWithContentEncodingInput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -290,6 +343,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function simpleScalarProperties(
         ?SimpleScalarPropertiesInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -303,6 +359,9 @@ final class AwsJson1_1Client extends AbstractClient implements AwsJson1_1ClientI
         );
     }
 
+    /**
+     * @throws AwsJson1_1Exception
+     */
     public function sparseNullsOperation(
         ?SparseNullsOperationInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null

@@ -14,6 +14,10 @@ use Smithy\Client\ClientConfig;
 use Smithy\Client\Plugin\PluginCollection;
 use Smithy\Client\RequestOverrideConfig;
 use Smithy\Core\Unit;
+use Smithy\ProtocolTests\RpcV2Cbor\Exception\ComplexErrorException;
+use Smithy\ProtocolTests\RpcV2Cbor\Exception\InvalidGreetingException;
+use Smithy\ProtocolTests\RpcV2Cbor\Exception\RpcV2CborException;
+use Smithy\ProtocolTests\RpcV2Cbor\Exception\ValidationException;
 use Smithy\ProtocolTests\RpcV2Cbor\Input\OperationWithDefaultsInput;
 use Smithy\ProtocolTests\RpcV2Cbor\Operation\EmptyInputOutputOperation;
 use Smithy\ProtocolTests\RpcV2Cbor\Operation\Float16Operation;
@@ -64,6 +68,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws RpcV2CborException
+     */
     public function emptyInputOutput(
         ?EmptyStructure $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -77,6 +84,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws RpcV2CborException
+     */
     public function float16(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Float16Output
     {
         /** @var Float16Output */
@@ -87,6 +97,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws RpcV2CborException
+     */
     public function fractionalSeconds(
         ?Unit $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -104,6 +117,10 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
      * This operation has three possible return values: 1. A successful response in the form of GreetingWithErrorsOutput 2.
      * An InvalidGreeting error. 3. A ComplexError error. Implementations must be able to successfully take a response and
      * properly deserialize successful and error responses.
+     *
+     * @throws ComplexErrorException
+     * @throws InvalidGreetingException
+     * @throws RpcV2CborException
      */
     public function greetingWithErrors(
         ?Unit $input = null,
@@ -118,6 +135,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws RpcV2CborException
+     */
     public function noInputOutput(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
         /** @var Unit */
@@ -128,6 +148,10 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws ValidationException
+     * @throws RpcV2CborException
+     */
     public function operationWithDefaults(
         ?OperationWithDefaultsInput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -141,6 +165,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws RpcV2CborException
+     */
     public function optionalInputOutput(
         ?SimpleStructure $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -154,6 +181,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws RpcV2CborException
+     */
     public function recursiveShapes(
         ?RecursiveShapesInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -169,6 +199,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
 
     /**
      * The example tests basic map serialization.
+     *
+     * @throws ValidationException
+     * @throws RpcV2CborException
      */
     public function rpcV2CborDenseMaps(
         ?RpcV2CborDenseMapsInputOutput $input = null,
@@ -186,6 +219,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
     /**
      * This test case serializes JSON lists for the following cases for both input and output: 1. Normal lists. 2. Normal
      * sets. 3. Lists of lists. 4. Lists of structures.
+     *
+     * @throws ValidationException
+     * @throws RpcV2CborException
      */
     public function rpcV2CborLists(
         ?RpcV2CborListInputOutput $input = null,
@@ -200,6 +236,10 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws ValidationException
+     * @throws RpcV2CborException
+     */
     public function rpcV2CborSparseMaps(
         ?RpcV2CborSparseMapsInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -215,6 +255,8 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
 
     /**
      * This operation uses unions for inputs and outputs.
+     *
+     * @throws RpcV2CborException
      */
     public function rpcV2CborUnions(
         ?RpcV2CborUnionInputOutput $input = null,
@@ -229,6 +271,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws RpcV2CborException
+     */
     public function simpleScalarProperties(
         ?SimpleScalarStructure $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -242,6 +287,9 @@ final class RpcV2CborClient extends AbstractClient implements RpcV2CborClientInt
         );
     }
 
+    /**
+     * @throws RpcV2CborException
+     */
     public function sparseNullsOperation(
         ?SparseNullsOperationInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null

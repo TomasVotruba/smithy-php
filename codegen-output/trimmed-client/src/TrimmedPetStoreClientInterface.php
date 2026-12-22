@@ -14,6 +14,9 @@ use Smithy\Client\RequestOverrideConfig;
 use Smithy\Client\Waiter\WaiterConfig;
 use Smithy\Client\Waiter\WaiterFailureException;
 use Smithy\Client\Waiter\WaiterResult;
+use Smithy\CodegenOutput\TrimmedPetStore\Exception\CommonErrorException;
+use Smithy\CodegenOutput\TrimmedPetStore\Exception\ServiceErrorException;
+use Smithy\CodegenOutput\TrimmedPetStore\Exception\TrimmedPetStoreException;
 use Smithy\CodegenOutput\TrimmedPetStore\Input\GetPetInput;
 use Smithy\CodegenOutput\TrimmedPetStore\Output\GetPetOutput;
 
@@ -22,6 +25,11 @@ use Smithy\CodegenOutput\TrimmedPetStore\Output\GetPetOutput;
  */
 interface TrimmedPetStoreClientInterface extends ClientInterface
 {
+    /**
+     * @throws CommonErrorException
+     * @throws ServiceErrorException
+     * @throws TrimmedPetStoreException
+     */
     public function getPet(?GetPetInput $input = null, ?RequestOverrideConfig $overrides = null): GetPetOutput;
 
     /**

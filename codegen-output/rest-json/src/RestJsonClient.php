@@ -14,6 +14,11 @@ use Smithy\Client\ClientConfig;
 use Smithy\Client\Plugin\PluginCollection;
 use Smithy\Client\RequestOverrideConfig;
 use Smithy\Core\Unit;
+use Smithy\ProtocolTests\RestJson\Exception\ComplexErrorException;
+use Smithy\ProtocolTests\RestJson\Exception\FooErrorException;
+use Smithy\ProtocolTests\RestJson\Exception\InvalidGreetingException;
+use Smithy\ProtocolTests\RestJson\Exception\RestJsonException;
+use Smithy\ProtocolTests\RestJson\Exception\ServiceUnavailableErrorException;
 use Smithy\ProtocolTests\RestJson\Input\AllQueryStringTypesInput;
 use Smithy\ProtocolTests\RestJson\Input\ConstantAndVariableQueryStringInput;
 use Smithy\ProtocolTests\RestJson\Input\ConstantQueryStringInput;
@@ -183,6 +188,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example uses all query string types.
+     *
+     * @throws RestJsonException
      */
     public function allQueryStringTypes(
         ?AllQueryStringTypesInput $input = null,
@@ -200,6 +207,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This example uses fixed query string params and variable query string params. The fixed query string parameters and
      * variable parameters must both be serialized (implementations may need to merge them together).
+     *
+     * @throws RestJsonException
      */
     public function constantAndVariableQueryString(
         ?ConstantAndVariableQueryStringInput $input = null,
@@ -218,6 +227,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
      * This example uses a constant query string parameters and a label. This simply tests that labels and query string
      * parameters are compatible. The fixed query string parameter named "hello" should in no way conflict with the label,
      * `{hello}`.
+     *
+     * @throws RestJsonException
      */
     public function constantQueryString(ConstantQueryStringInput $input, ?RequestOverrideConfig $overrides = null): Unit
     {
@@ -231,6 +242,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * The example tests how servers must support requests containing a `Content-Type` header with parameters.
+     *
+     * @throws RestJsonException
      */
     public function contentTypeParameters(
         ?ContentTypeParametersInput $input = null,
@@ -245,6 +258,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function datetimeOffsets(
         ?Unit $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -260,6 +276,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example serializes a document as part of the payload.
+     *
+     * @throws RestJsonException
      */
     public function documentType(
         ?DocumentTypeInputOutput $input = null,
@@ -276,6 +294,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example serializes documents as the value of maps.
+     *
+     * @throws RestJsonException
      */
     public function documentTypeAsMapValue(
         ?DocumentTypeAsMapValueInputOutput $input = null,
@@ -292,6 +312,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example serializes a document as the entire HTTP payload.
+     *
+     * @throws RestJsonException
      */
     public function documentTypeAsPayload(
         ?DocumentTypeAsPayloadInputOutput $input = null,
@@ -306,6 +328,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function duplexStream(
         ?DuplexStreamInput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -319,6 +344,10 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws ServiceUnavailableErrorException
+     * @throws RestJsonException
+     */
     public function duplexStreamWithInitialMessages(
         DuplexStreamWithInitialMessagesInput $input,
         ?RequestOverrideConfig $overrides = null
@@ -336,6 +365,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
      * The example tests how requests and responses are serialized when there's no request or response payload because the
      * operation has an empty input and empty output structure that reuses the same shape. While this should be rare, code
      * generators must support this.
+     *
+     * @throws RestJsonException
      */
     public function emptyInputAndEmptyOutput(
         ?EmptyInputAndEmptyOutputInput $input = null,
@@ -350,6 +381,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function endpointOperation(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
         /** @var Unit */
@@ -360,6 +394,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function endpointWithHostLabelOperation(
         HostLabelInput $input,
         ?RequestOverrideConfig $overrides = null
@@ -373,6 +410,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function fractionalSeconds(
         ?Unit $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -390,6 +430,11 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
      * This operation has four possible return values: 1. A successful response in the form of GreetingWithErrorsOutput 2.
      * An InvalidGreeting error. 3. A BadRequest error. 4. A FooError. Implementations must be able to successfully take a
      * response and properly (de)serialize successful and error responses based on the the presence of the
+     *
+     * @throws ComplexErrorException
+     * @throws FooErrorException
+     * @throws InvalidGreetingException
+     * @throws RestJsonException
      */
     public function greetingWithErrors(
         ?Unit $input = null,
@@ -404,6 +449,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function hostWithPathOperation(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
         /** @var Unit */
@@ -416,6 +464,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example tests httpChecksumRequired trait
+     *
+     * @throws RestJsonException
      */
     public function httpChecksumRequired(
         ?HttpChecksumRequiredInputOutput $input = null,
@@ -432,6 +482,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * Clients that perform this test extract all headers from the response.
+     *
+     * @throws RestJsonException
      */
     public function httpEmptyPrefixHeaders(
         ?HttpEmptyPrefixHeadersInput $input = null,
@@ -446,6 +498,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function httpEnumPayload(
         ?EnumPayloadInput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -462,6 +517,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This example serializes a blob shape in the payload. In this example, no JSON document is synthesized because the
      * payload is not a structure or a union type.
+     *
+     * @throws RestJsonException
      */
     public function httpPayloadTraits(
         ?HttpPayloadTraitsInputOutput $input = null,
@@ -479,6 +536,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This example serializes a structure in the payload. Note that serializing a structure changes the wrapper element
      * name to match the targeted structure.
+     *
+     * @throws RestJsonException
      */
     public function httpPayloadWithStructure(
         ?HttpPayloadWithStructureInputOutput $input = null,
@@ -495,6 +554,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example serializes a union in the payload.
+     *
+     * @throws RestJsonException
      */
     public function httpPayloadWithUnion(
         ?HttpPayloadWithUnionInputOutput $input = null,
@@ -511,6 +572,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This examples adds headers to the input of a request and response by prefix.
+     *
+     * @throws RestJsonException
      */
     public function httpPrefixHeaders(
         ?HttpPrefixHeadersInput $input = null,
@@ -527,6 +590,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * Clients that perform this test extract all headers from the response.
+     *
+     * @throws RestJsonException
      */
     public function httpPrefixHeadersInResponse(
         ?HttpPrefixHeadersInResponseInput $input = null,
@@ -543,6 +608,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example tests httpQueryParams when no other query parameters exist.
+     *
+     * @throws RestJsonException
      */
     public function httpQueryParamsOnlyOperation(
         ?HttpQueryParamsOnlyInput $input = null,
@@ -557,6 +624,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function httpRequestWithFloatLabels(
         HttpRequestWithFloatLabelsInput $input,
         ?RequestOverrideConfig $overrides = null
@@ -570,6 +640,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function httpRequestWithGreedyLabelInPath(
         HttpRequestWithGreedyLabelInPathInput $input,
         ?RequestOverrideConfig $overrides = null
@@ -585,6 +658,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * The example tests how requests are serialized when there's no input payload but there are HTTP labels.
+     *
+     * @throws RestJsonException
      */
     public function httpRequestWithLabels(
         HttpRequestWithLabelsInput $input,
@@ -601,6 +676,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * The example tests how requests serialize different timestamp formats in the URI path.
+     *
+     * @throws RestJsonException
      */
     public function httpRequestWithLabelsAndTimestampFormat(
         HttpRequestWithLabelsAndTimestampFormatInput $input,
@@ -615,6 +692,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function httpRequestWithRegexLiteral(
         HttpRequestWithRegexLiteralInput $input,
         ?RequestOverrideConfig $overrides = null
@@ -628,6 +708,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function httpResponseCode(
         ?Unit $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -641,6 +724,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function httpStringPayload(
         ?StringPayloadInput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -657,6 +743,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This example ensures that query string bound request parameters are serialized in the body of responses if the
      * structure is used in both the request and response.
+     *
+     * @throws RestJsonException
      */
     public function ignoreQueryParamsInResponse(
         ?Unit $input = null,
@@ -674,6 +762,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * The example tests how requests and responses are serialized when there is no input or output payload but there are
      * HTTP header bindings.
+     *
+     * @throws RestJsonException
      */
     public function inputAndOutputWithHeaders(
         ?InputAndOutputWithHeadersIO $input = null,
@@ -688,6 +778,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function inputStream(?InputStreamInput $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
         /** @var Unit */
@@ -698,6 +791,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function inputStreamWithInitialRequest(
         InputStreamWithInitialRequestInput $input,
         ?RequestOverrideConfig $overrides = null
@@ -713,6 +809,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * Blobs are base64 encoded
+     *
+     * @throws RestJsonException
      */
     public function jsonBlobs(
         ?JsonBlobsInputOutput $input = null,
@@ -729,6 +827,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example serializes enums as top level properties, in lists, sets, and maps.
+     *
+     * @throws RestJsonException
      */
     public function jsonEnums(
         ?JsonEnumsInputOutput $input = null,
@@ -745,6 +845,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example serializes intEnums as top level properties, in lists, sets, and maps.
+     *
+     * @throws RestJsonException
      */
     public function jsonIntEnums(
         ?JsonIntEnumsInputOutput $input = null,
@@ -762,6 +864,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This test case serializes JSON lists for the following cases for both input and output: 1. Normal JSON lists. 2.
      * Normal JSON sets. 3. JSON lists of lists. 4. Lists of structures.
+     *
+     * @throws RestJsonException
      */
     public function jsonLists(
         ?JsonListsInputOutput $input = null,
@@ -778,6 +882,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * The example tests basic map serialization.
+     *
+     * @throws RestJsonException
      */
     public function jsonMaps(
         ?JsonMapsInputOutput $input = null,
@@ -795,6 +901,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This tests how timestamps are serialized, including using the default format of date-time and various
      * @timestampFormat trait values.
+     *
+     * @throws RestJsonException
      */
     public function jsonTimestamps(
         ?JsonTimestampsInputOutput $input = null,
@@ -811,6 +919,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This operation uses unions for inputs and outputs.
+     *
+     * @throws RestJsonException
      */
     public function jsonUnions(
         ?UnionInputOutput $input = null,
@@ -827,6 +937,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example ensures that mediaType strings are base64 encoded in headers.
+     *
+     * @throws RestJsonException
      */
     public function mediaTypeHeader(
         ?MediaTypeHeaderInput $input = null,
@@ -844,6 +956,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * The example tests how requests and responses are serialized when there's no request or response payload because the
      * operation has no input or output. While this should be rare, code generators must support this.
+     *
+     * @throws RestJsonException
      */
     public function noInputAndNoOutput(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
@@ -858,6 +972,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * The example tests how requests and responses are serialized when there's no request or response payload because the
      * operation has no input and the output is empty. While this should be rare, code generators must support this.
+     *
+     * @throws RestJsonException
      */
     public function noInputAndOutput(
         ?Unit $input = null,
@@ -874,6 +990,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * Null headers are not sent over the wire, empty headers are serialized to ""
+     *
+     * @throws RestJsonException
      */
     public function nullAndEmptyHeadersClient(
         ?NullAndEmptyHeadersIO $input = null,
@@ -890,6 +1008,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * Null headers are not sent over the wire, empty headers are serialized to ""
+     *
+     * @throws RestJsonException
      */
     public function nullAndEmptyHeadersServer(
         ?NullAndEmptyHeadersIO $input = null,
@@ -906,6 +1026,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * Omits null, but serializes empty string value.
+     *
+     * @throws RestJsonException
      */
     public function omitsNullSerializesEmptyString(
         ?OmitsNullSerializesEmptyStringInput $input = null,
@@ -923,6 +1045,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * Omits serializing empty lists. Because empty strings are serilized as `Foo=`, empty lists cannot also be serialized
      * as `Foo=` and instead must be omitted.
+     *
+     * @throws RestJsonException
      */
     public function omitsSerializingEmptyLists(
         ?OmitsSerializingEmptyListsInput $input = null,
@@ -937,6 +1061,10 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws ServiceUnavailableErrorException
+     * @throws RestJsonException
+     */
     public function outputStream(?Unit $input = null, ?RequestOverrideConfig $overrides = null): OutputStreamOutput
     {
         /** @var OutputStreamOutput */
@@ -947,6 +1075,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function outputStreamWithInitialResponse(
         ?Unit $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -962,6 +1093,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This operation defines a union that uses jsonName on some members.
+     *
+     * @throws RestJsonException
      */
     public function postUnionWithJsonName(
         ?PostUnionWithJsonNameInput $input = null,
@@ -976,6 +1109,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function putWithContentEncoding(
         ?PutWithContentEncodingInput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -991,6 +1127,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * Automatically adds idempotency tokens.
+     *
+     * @throws RestJsonException
      */
     public function queryIdempotencyTokenAutoFill(
         ?QueryIdempotencyTokenAutoFillInput $input = null,
@@ -1005,6 +1143,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function queryParamsAsStringListMap(
         ?QueryParamsAsStringListMapInput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -1018,6 +1159,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function queryPrecedence(?QueryPrecedenceInput $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {
         /** @var Unit */
@@ -1030,6 +1174,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * Recursive shapes
+     *
+     * @throws RestJsonException
      */
     public function recursiveShapes(
         ?RecursiveShapesInputOutput $input = null,
@@ -1044,6 +1190,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function responseCodeHttpFallback(
         ?ResponseCodeHttpFallbackInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -1057,6 +1206,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function responseCodeRequired(
         ?Unit $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -1070,6 +1222,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function simpleScalarProperties(
         ?SimpleScalarPropertiesInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -1083,6 +1238,9 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
         );
     }
 
+    /**
+     * @throws RestJsonException
+     */
     public function sparseJsonLists(
         ?SparseJsonListsInputOutput $input = null,
         ?RequestOverrideConfig $overrides = null
@@ -1098,6 +1256,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example tests sparse map serialization.
+     *
+     * @throws RestJsonException
      */
     public function sparseJsonMaps(
         ?SparseJsonMapsInputOutput $input = null,
@@ -1115,6 +1275,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This example operation serializes a structure in the HTTP body. It should ensure Content-Type: application/json is
      * used in all requests and that an "empty" body is an empty JSON document ({}).
+     *
+     * @throws RestJsonException
      */
     public function testBodyStructure(
         ?TestBodyStructureInputOutput $input = null,
@@ -1133,6 +1295,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
      * This example GET operation has no input and serializes a request without a HTTP body. These tests are to ensure we do
      * not attach a body or related headers (Content-Length, Content-Type) to operations that semantically cannot produce an
      * HTTP body.
+     *
+     * @throws RestJsonException
      */
     public function testGetNoInputNoPayload(
         ?Unit $input = null,
@@ -1151,6 +1315,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
      * This example GET operation serializes a request without a modeled HTTP body. These tests are to ensure we do not
      * attach a body or related headers (Content-Length, Content-Type) to operations that semantically cannot produce an
      * HTTP body.
+     *
+     * @throws RestJsonException
      */
     public function testGetNoPayload(
         ?TestNoPayloadInputOutput $input = null,
@@ -1169,6 +1335,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
      * This example operation serializes a payload targeting a blob. The Blob shape is not structured content and we cannot
      * make assumptions about what data will be sent. This test ensures only a generic "Content-Type:
      * application/octet-stream" header is used, and that we are not treating an empty body as an empty JSON document.
+     *
+     * @throws RestJsonException
      */
     public function testPayloadBlob(
         ?TestPayloadBlobInputOutput $input = null,
@@ -1186,6 +1354,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This example operation serializes a payload targeting a structure. This enforces the same requirements as
      * TestBodyStructure but with the body specified by the @httpPayload trait.
+     *
+     * @throws RestJsonException
      */
     public function testPayloadStructure(
         ?TestPayloadStructureInputOutput $input = null,
@@ -1203,6 +1373,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This example POST operation has no input and serializes a request without a HTTP body. These tests are to ensure we
      * do not attach a body or related headers (Content-Type) to a POST operation with no modeled input.
+     *
+     * @throws RestJsonException
      */
     public function testPostNoInputNoPayload(
         ?Unit $input = null,
@@ -1220,6 +1392,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
     /**
      * This example POST operation serializes a request without a modeled HTTP body. These tests are to ensure we do not
      * attach a body or related headers (Content-Type) to a POST operation with no modeled payload.
+     *
+     * @throws RestJsonException
      */
     public function testPostNoPayload(
         ?TestNoPayloadInputOutput $input = null,
@@ -1236,6 +1410,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This example tests how timestamp request and response headers are serialized.
+     *
+     * @throws RestJsonException
      */
     public function timestampFormatHeaders(
         ?TimestampFormatHeadersIO $input = null,
@@ -1252,6 +1428,8 @@ final class RestJsonClient extends AbstractClient implements RestJsonClientInter
 
     /**
      * This test is similar to NoInputAndNoOutput, but uses explicit Unit types.
+     *
+     * @throws RestJsonException
      */
     public function unitInputAndOutput(?Unit $input = null, ?RequestOverrideConfig $overrides = null): Unit
     {

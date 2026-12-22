@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Smithy\Tests\Codegen\Generator;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Generator\ClientGenerator;
@@ -1230,6 +1231,138 @@ final class ClientGeneratorTest extends TestCase
             'smithy.example#Example',
             $this->projection($model)
         );
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function clientSurfaceProvider(): iterable
+    {
+        yield 'client class' => ['generate'];
+        yield 'client interface' => ['generateInterface'];
+    }
+
+    #[DataProvider('clientSurfaceProvider')]
+    public function testOperationDocBlocksDeclareModeledErrors(
+        string $method
+    ): void
+    {
+        $model = $this->errorsModel();
+        $settings = new CodegenSettings(
+            namespace: 'Smithy\\Example',
+            outputDir: '/tmp/out'
+        );
+
+        $file = (new ClientGenerator(
+            $model,
+            new PhpSymbolProvider($model, $settings),
+            $settings
+        ))->$method(
+            'smithy.example#Example',
+            $this->projection($model)
+        );
+
+        // Operation errors keep model order, then service errors follow,
+        // then the service base exception. Duplicates appear once.
+        $this->assertStringContainsString(
+            "     * @throws NotFoundException\n"
+                . "     * @throws ConflictException\n"
+                . "     * @throws ThrottledException\n"
+                . "     * @throws ExampleException\n"
+                . "     */\n"
+                . '    public function getThing(',
+            $file->content
+        );
+        // An operation without modeled errors declares the base only.
+        $this->assertStringContainsString(
+            "     * @throws ThrottledException\n"
+                . "     * @throws ExampleException\n"
+                . "     */\n"
+                . '    public function listThings(',
+            $file->content
+        );
+        $this->assertSame(
+            1,
+            \substr_count($file->content, '@throws NotFoundException')
+        );
+        $this->assertStringContainsString(
+            'use Smithy\\Example\\Exception\\NotFoundException;',
+            $file->content
+        );
+        $this->assertStringContainsString(
+            'use Smithy\\Example\\Exception\\ExampleException;',
+            $file->content
+        );
+    }
+
+    public function testThrowsTagsFollowOperationDocumentation(): void
+    {
+        $model = $this->errorsModel(
+            ['smithy.api#documentation' => 'Fetch a thing.']
+        );
+        $settings = new CodegenSettings(
+            namespace: 'Smithy\\Example',
+            outputDir: '/tmp/out'
+        );
+
+        $file = (new ClientGenerator(
+            $model,
+            new PhpSymbolProvider($model, $settings),
+            $settings
+        ))->generateInterface(
+            'smithy.example#Example',
+            $this->projection($model)
+        );
+
+        $this->assertStringContainsString(
+            "     * Fetch a thing.\n"
+                . "     *\n"
+                . "     * @throws NotFoundException\n",
+            $file->content
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $getThingTraits
+     */
+    private function errorsModel(array $getThingTraits = []): SmithyModel
+    {
+        $error = static fn(): array => [
+            'type' => 'structure',
+            'members' => [
+                'message' => ['target' => 'smithy.api#String']
+            ],
+            'traits' => ['smithy.api#error' => 'client']
+        ];
+
+        return SmithyModel::fromJson(\json_encode([
+            'smithy' => '2.0',
+            'shapes' => [
+                'smithy.example#Example' => [
+                    'type' => 'service',
+                    'version' => '2026-12-22',
+                    'operations' => [
+                        ['target' => 'smithy.example#GetThing'],
+                        ['target' => 'smithy.example#ListThings']
+                    ],
+                    'errors' => [['target' => 'smithy.example#Throttled']]
+                ],
+                'smithy.example#GetThing' => [
+                    'type' => 'operation',
+                    'errors' => [
+                        ['target' => 'smithy.example#NotFound'],
+                        ['target' => 'smithy.example#Conflict'],
+                        ['target' => 'smithy.example#NotFound'],
+                        ['target' => 'smithy.example#Throttled']
+                    ],
+                    'traits' => $getThingTraits ?: (object) []
+                ],
+                'smithy.example#ListThings' => ['type' => 'operation'],
+                'smithy.example#NotFound' => $error(),
+                'smithy.example#Conflict' => $error(),
+                'smithy.example#Throttled' => $error()
+            ]
+        ], JSON_THROW_ON_ERROR));
     }
 
     /**
