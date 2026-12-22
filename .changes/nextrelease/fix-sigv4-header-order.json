@@ -1,7 +1,0 @@
-{
-    "type": "bugfix",
-    "packages": [
-        "auth"
-    ],
-    "description": "Sort SigV4 canonical and signed header names by bytes so header order no longer changes the signature for numeric-looking names such as .1 and .10."
-}

@@ -1,8 +1,0 @@
-{
-    "type": "misc",
-    "packages": [
-        "codegen",
-        "http"
-    ],
-    "description": "Add native return and param types to closures and arrow functions."
-}

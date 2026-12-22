@@ -1,8 +1,0 @@
-{
-    "type": "breaking",
-    "packages": [
-        "client",
-        "codegen"
-    ],
-    "description": "withMaxItems() moves from Paginator to the new ItemPaginator, which generated clients return for operations that model both items and a page size. Paginator is now extensible."
-}

@@ -1,0 +1,47 @@
+[
+    {
+        "type": "misc",
+        "packages": [
+            "codegen",
+            "http"
+        ],
+        "description": "Add native return and param types to closures and arrow functions."
+    },
+    {
+        "type": "feature",
+        "packages": [
+            "codegen"
+        ],
+        "description": "Declare modeled errors and the service exception with @throws on generated operation methods."
+    },
+    {
+        "type": "feature",
+        "packages": [
+            "client",
+            "codegen"
+        ],
+        "description": "Add ItemPaginator and AbstractClient::createItemPaginator() so withMaxItems() is available only where the operation supports it."
+    },
+    {
+        "type": "breaking",
+        "packages": [
+            "client",
+            "codegen"
+        ],
+        "description": "withMaxItems() moves from Paginator to the new ItemPaginator, which generated clients return for operations that model both items and a page size. Paginator is now extensible."
+    },
+    {
+        "type": "bugfix",
+        "packages": [
+            "auth"
+        ],
+        "description": "Sort SigV4 canonical and signed header names by bytes so header order no longer changes the signature for numeric-looking names such as .1 and .10."
+    },
+    {
+        "type": "enhancement",
+        "packages": [
+            "codegen"
+        ],
+        "description": "Generated code no longer carries docblock tags that only repeat the native type, e.g. `@return void`."
+    }
+]

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.1.0-RC.12 - 2026-12-22
+
+### Breaking changes
+
+- **client, codegen**: withMaxItems() moves from Paginator to the new ItemPaginator, which generated clients return for operations that model both items and a page size. Paginator is now extensible.
+
+### Features
+
+- **codegen**: Declare modeled errors and the service exception with @throws on generated operation methods.
+- **client, codegen**: Add ItemPaginator and AbstractClient::createItemPaginator() so withMaxItems() is available only where the operation supports it.
+
+### Enhancements
+
+- **codegen**: Generated code no longer carries docblock tags that only repeat the native type, e.g. `@return void`.
+
+### Bug fixes
+
+- **auth**: Sort SigV4 canonical and signed header names by bytes so header order no longer changes the signature for numeric-looking names such as .1 and .10.
+
+### Miscellaneous
+
+- **codegen, http**: Add native return and param types to closures and arrow functions.
+
 ## 0.1.0-RC.11 - 2026-12-21
 
 ### Enhancements
