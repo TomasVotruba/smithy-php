@@ -1,0 +1,7 @@
+{
+    "type": "enhancement",
+    "packages": [
+        "codegen"
+    ],
+    "description": "Generated code no longer carries docblock tags that only repeat the native type, e.g. `@return void`."
+}
