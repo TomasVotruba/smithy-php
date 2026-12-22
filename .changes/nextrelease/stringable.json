@@ -1,0 +1,11 @@
+{
+    "type": "misc",
+    "packages": [
+        "auth",
+        "client",
+        "codec",
+        "http",
+        "protocol"
+    ],
+    "description": "Implement Stringable in classes that define __toString()."
+}
