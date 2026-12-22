@@ -54,7 +54,9 @@ final class LongDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#Long';
+                    $this->assertSame('smithy.api#Long', $s->id);
+
+                    return true;
                 }),
                 5,
                 0

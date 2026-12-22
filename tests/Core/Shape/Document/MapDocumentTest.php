@@ -84,7 +84,9 @@ final class MapDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#Map';
+                    $this->assertSame('smithy.api#Map', $s->id);
+
+                    return true;
                 }),
                 [],
                 0

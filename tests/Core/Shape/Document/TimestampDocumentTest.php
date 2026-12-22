@@ -73,7 +73,9 @@ final class TimestampDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#Timestamp';
+                    $this->assertSame('smithy.api#Timestamp', $s->id);
+
+                    return true;
                 }),
                 1.0,
                 0

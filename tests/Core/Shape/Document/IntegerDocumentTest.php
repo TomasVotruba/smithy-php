@@ -84,7 +84,9 @@ final class IntegerDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#Integer';
+                    $this->assertSame('smithy.api#Integer', $s->id);
+
+                    return true;
                 }),
                 5,
                 0

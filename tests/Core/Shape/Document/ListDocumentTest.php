@@ -64,7 +64,9 @@ final class ListDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#List';
+                    $this->assertSame('smithy.api#List', $s->id);
+
+                    return true;
                 }),
                 [],
                 0

@@ -69,7 +69,9 @@ final class BooleanDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#Boolean';
+                    $this->assertSame('smithy.api#Boolean', $s->id);
+
+                    return true;
                 }),
                 false,
                 0

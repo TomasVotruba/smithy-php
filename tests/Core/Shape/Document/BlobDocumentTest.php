@@ -63,7 +63,9 @@ final class BlobDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#Blob';
+                    $this->assertSame('smithy.api#Blob', $s->id);
+
+                    return true;
                 }),
                 "\x00",
                 0
