@@ -185,7 +185,7 @@ final class ClientGeneratorTest extends TestCase
             $file->content
         );
         $this->assertStringContainsString(
-            '): Paginator;',
+            '): ItemPaginator;',
             $file->content
         );
         $this->assertStringContainsString(
@@ -222,6 +222,69 @@ final class ClientGeneratorTest extends TestCase
                 . '        );',
             $file->content
         );
+    }
+
+    public function testItemPaginatorIsReturnedOnlyWithItemsAndPageSize(): void
+    {
+        $model = SmithyModel::fromFile(
+            __DIR__ . '/../../Client/Pagination/fixtures/pagination-model.json'
+        );
+        $settings = new CodegenSettings(
+            namespace: 'Smithy\\Pagination',
+            outputDir: '/tmp/out',
+            organization: 'flat'
+        );
+        $generator = new ClientGenerator(
+            $model,
+            new PhpSymbolProvider($model, $settings),
+            $settings
+        );
+        $projection = $this->projection($model);
+
+        $client = $generator->generate(
+            'smithy.pagination#Pagination',
+            $projection
+        )->content;
+        $interface = $generator->generateInterface(
+            'smithy.pagination#Pagination',
+            $projection
+        )->content;
+
+        foreach ([$client, $interface] as $content) {
+            $this->assertStringContainsString(
+                'use Smithy\\Client\\Pagination\\ItemPaginator;',
+                $content
+            );
+            $this->assertStringContainsString(
+                'use Smithy\\Client\\Pagination\\Paginator;',
+                $content
+            );
+            $this->assertStringContainsString(
+                '@return ItemPaginator<ListMapsOutput>',
+                $content
+            );
+            $this->assertStringContainsString(
+                '@return ItemPaginator<ListStringsOutput>',
+                $content
+            );
+            $this->assertStringContainsString(
+                '@return Paginator<ListWithoutPageSizeOutput>',
+                $content
+            );
+            $this->assertMatchesRegularExpression(
+                '/function listMapsPaginated\([^)]*\): ItemPaginator/',
+                $content
+            );
+            $this->assertMatchesRegularExpression(
+                '/function listWithoutPageSizePaginated\([^)]*\): Paginator/',
+                $content
+            );
+        }
+        $this->assertStringContainsString(
+            '$this->createItemPaginator(',
+            $client
+        );
+        $this->assertStringContainsString('$this->createPaginator(', $client);
     }
 
     public function testImportsAbstractClientBaseClass(): void

@@ -17,6 +17,7 @@ use Smithy\Client\{
     RequestOverrideConfig
 };
 use Smithy\Client\Endpoint\StaticEndpointResolver;
+use Smithy\Client\Pagination\ItemPaginator;
 use Smithy\Client\Pagination\PageSizePaginatedRequestInterface;
 use Smithy\Client\Pagination\PaginatedRequestInterface;
 use Smithy\Core\Endpoint\Endpoint;
@@ -116,18 +117,16 @@ final class PaginationClientTest extends TestCase
             endpoint: 'https://example.com'
         );
 
-        $pages = \iterator_to_array(
-            $client
-                ->paginate('ListStrings', [
-                    'pageSize' => 2
-                ], [
-                    '@http' => [
-                        'headers' => ['x-paginator' => 'dynamic']
-                    ]
-                ])
-                ->withMaxItems(3),
-            false
-        );
+        $paginator = $client->paginate('ListStrings', [
+            'pageSize' => 2
+        ], [
+            '@http' => [
+                'headers' => ['x-paginator' => 'dynamic']
+            ]
+        ]);
+        self::assertInstanceOf(ItemPaginator::class, $paginator);
+
+        $pages = \iterator_to_array($paginator->withMaxItems(3), false);
 
         self::assertContainsOnlyInstancesOf(StructDocument::class, $pages);
         self::assertSame(

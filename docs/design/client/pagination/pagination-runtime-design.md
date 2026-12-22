@@ -243,8 +243,11 @@ by PHP value equality.
 
 ## Item Limits
 
-`withMaxItems()` returns a cloned paginator with a positive modeled-item
-limit:
+`ItemPaginator` extends `Paginator` and adds `withMaxItems()`, which returns
+a cloned paginator with a positive modeled-item limit. Generated clients
+return `ItemPaginator` for operations whose effective `@paginated` metadata
+has both `items` and `pageSize`, and `Paginator` for other paginated
+operations:
 
 ```php
 $pages = $client
@@ -282,7 +285,8 @@ The runtime throws `LogicException` when:
 
 - An operation schema has no pagination extension.
 - An output path cannot be resolved.
-- `withMaxItems()` is used without modeled `items` and `pageSize` fields.
+- An `ItemPaginator` is created for an operation without modeled `items` and
+  `pageSize` fields.
 
 `withMaxItems()` throws `InvalidArgumentException` for values below one.
 Exceptions from operation execution pass through unchanged.

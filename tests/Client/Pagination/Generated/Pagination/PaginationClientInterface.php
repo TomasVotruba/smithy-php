@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Smithy\Tests\Client\Pagination\Generated\Pagination;
 
 use Smithy\Client\ClientInterface;
+use Smithy\Client\Pagination\ItemPaginator;
 use Smithy\Client\Pagination\Paginator;
 use Smithy\Client\RequestOverrideConfig;
 use Smithy\Tests\Client\Pagination\Generated\Pagination\Input\ListMapsInput;
@@ -29,9 +30,9 @@ interface PaginationClientInterface extends ClientInterface
     /**
      * Create a paginator for {@see self::listMaps()}.
      *
-     * @return Paginator<ListMapsOutput>
+     * @return ItemPaginator<ListMapsOutput>
      */
-    public function listMapsPaginated(?ListMapsInput $input = null): Paginator;
+    public function listMapsPaginated(?ListMapsInput $input = null): ItemPaginator;
 
     public function listStrings(
         ?ListStringsInput $input = null,
@@ -41,9 +42,9 @@ interface PaginationClientInterface extends ClientInterface
     /**
      * Create a paginator for {@see self::listStrings()}.
      *
-     * @return Paginator<ListStringsOutput>
+     * @return ItemPaginator<ListStringsOutput>
      */
-    public function listStringsPaginated(?ListStringsInput $input = null): Paginator;
+    public function listStringsPaginated(?ListStringsInput $input = null): ItemPaginator;
 
     public function listWithoutPageSize(
         ?ListWithoutPageSizeInput $input = null,

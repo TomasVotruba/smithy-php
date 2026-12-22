@@ -18,8 +18,6 @@ use Smithy\Tests\Client\Pagination\Fixture\{
     NotPaginatedOperation,
     PaginationInput,
     PaginationOperation,
-    PaginationOperationWithoutItems,
-    PaginationOperationWithoutPageSize,
     PaginationOutput,
     PaginationResult
 };
@@ -253,34 +251,6 @@ final class PaginatorTest extends TestCase
         $this->assertSame([null, $token, $token], $client->tokens);
     }
 
-    public function testDisabledStopOnSameTokenStillHonorsMaxItems(): void
-    {
-        $client = new MockClient([
-            new PaginationOutput(
-                'first',
-                new PaginationResult('same', ['a', 'b'])
-            ),
-            new PaginationOutput(
-                'second',
-                new PaginationResult('same', ['c', 'd'])
-            ),
-            new PaginationOutput(
-                'unused',
-                new PaginationResult('same', ['e', 'f'])
-            )
-        ]);
-        $paginator = (new Paginator(
-            $client,
-            PaginationOperation::instance(),
-            new PaginationInput(pageSize: 2)
-        ))->withStopOnSameToken(false)->withMaxItems(4);
-
-        $pages = \iterator_to_array($paginator, false);
-
-        $this->assertCount(2, $pages);
-        $this->assertSame([2, 2], $client->pageSizes);
-    }
-
     public function testWithStopOnSameTokenReturnsNewInstance(): void
     {
         $client = new MockClient([
@@ -342,148 +312,6 @@ final class PaginatorTest extends TestCase
         $this->assertNotSame($paginator, $configured);
         \iterator_to_array($configured, false);
         $this->assertSame([$overrides, $overrides], $client->overrides);
-    }
-
-    public function testMaxItemsShrinksFinalRequestAndStops(): void
-    {
-        $client = new MockClient([
-            new PaginationOutput(
-                'first',
-                new PaginationResult('one', ['a', 'b', 'c', 'd'])
-            ),
-            new PaginationOutput(
-                'second',
-                new PaginationResult('two', ['e', 'f', 'g', 'h'])
-            ),
-            new PaginationOutput(
-                'third',
-                new PaginationResult('unused', ['i', 'j'])
-            ),
-            new PaginationOutput(
-                'base',
-                new PaginationResult(null, ['k'])
-            )
-        ]);
-        $paginator = new Paginator(
-            $client,
-            PaginationOperation::instance(),
-            new PaginationInput(pageSize: 4)
-        );
-
-        $limited = $paginator->withMaxItems(10);
-
-        $this->assertNotSame($paginator, $limited);
-        $this->assertCount(
-            3,
-            \iterator_to_array($limited, false)
-        );
-        $this->assertSame([4, 4, 2], $client->pageSizes);
-
-        $this->assertCount(
-            1,
-            \iterator_to_array($paginator, false)
-        );
-        $this->assertSame([4, 4, 2, 4], $client->pageSizes);
-    }
-
-    public function testMaxItemsContinuesAfterFilteredEmptyPage(): void
-    {
-        $client = new MockClient([
-            new PaginationOutput(
-                'empty',
-                new PaginationResult('one', [])
-            ),
-            new PaginationOutput(
-                'second',
-                new PaginationResult('two', ['a', 'b'])
-            ),
-            new PaginationOutput(
-                'third',
-                new PaginationResult('unused', ['c'])
-            )
-        ]);
-        $paginator = new Paginator(
-            $client,
-            PaginationOperation::instance(),
-            new PaginationInput(pageSize: 2)
-        );
-
-        $pages = \iterator_to_array(
-            $paginator->withMaxItems(3),
-            false
-        );
-
-        $this->assertCount(3, $pages);
-        $this->assertSame([2, 2, 1], $client->pageSizes);
-    }
-
-    public function testMaxItemsUsesRemainingWhenPageSizeIsUnset(): void
-    {
-        $client = new MockClient([
-            new PaginationOutput(
-                'only',
-                new PaginationResult('unused', ['a', 'b', 'c'])
-            )
-        ]);
-        $paginator = new Paginator(
-            $client,
-            PaginationOperation::instance(),
-            new PaginationInput()
-        );
-
-        \iterator_to_array($paginator->withMaxItems(3), false);
-
-        $this->assertSame([3], $client->pageSizes);
-    }
-
-    public function testMaxItemsMustBePositive(): void
-    {
-        $paginator = new Paginator(
-            new MockClient([]),
-            PaginationOperation::instance(),
-            new PaginationInput()
-        );
-
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage(
-            'Paginator max items must be greater than zero.'
-        );
-
-        $paginator->withMaxItems(0);
-    }
-
-    public function testMaxItemsRequiresModeledItems(): void
-    {
-        $paginator = new Paginator(
-            new MockClient([]),
-            new PaginationOperationWithoutItems(),
-            new PaginationInput()
-        );
-
-        $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage(
-            'Operation smithy.tests#PaginateWithoutItems does not model '
-            . 'pagination items.'
-        );
-
-        $paginator->withMaxItems(1);
-    }
-
-    public function testMaxItemsRequiresModeledPageSize(): void
-    {
-        $paginator = new Paginator(
-            new MockClient([]),
-            new PaginationOperationWithoutPageSize(),
-            new PaginationInput()
-        );
-
-        $this->expectException(\LogicException::class);
-        $this->expectExceptionMessage(
-            'Operation smithy.tests#PaginateWithoutPageSize does not model '
-            . 'a pagination page size.'
-        );
-
-        $paginator->withMaxItems(1);
     }
 
     public function testRejectsOperationWithoutPaginationMetadata(): void

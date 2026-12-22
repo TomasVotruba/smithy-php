@@ -26,6 +26,7 @@ use Smithy\Client\Interceptor\{
     AbstractInterceptor,
     InterceptorChain
 };
+use Smithy\Client\Pagination\ItemPaginator;
 use Smithy\Client\Pagination\Paginator;
 use Smithy\Auth\NoAuthScheme;
 use Smithy\Client\Auth\StaticAuthSchemeResolver;
@@ -378,6 +379,24 @@ final class DynamicClientTest extends TestCase
         self::assertSame(
             'dynamic-method',
             $http->sentRequests[0]->getHeaderLine('x-paginator')
+        );
+    }
+
+    public function testDynamicPaginationReturnsItemPaginatorWithItemsAndPageSize(): void
+    {
+        $client = DynamicClient::create(
+            model: __DIR__ . '/../Pagination/fixtures/pagination-model.json',
+            httpClient: new MockHttpClient(),
+            endpoint: 'https://example.com'
+        );
+
+        self::assertInstanceOf(
+            ItemPaginator::class,
+            $client->__call('listStringsPaginated', [])
+        );
+        self::assertNotInstanceOf(
+            ItemPaginator::class,
+            $client->paginate('ListWithoutPageSize')
         );
     }
 

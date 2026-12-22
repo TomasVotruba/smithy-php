@@ -1,0 +1,8 @@
+{
+    "type": "feature",
+    "packages": [
+        "client",
+        "codegen"
+    ],
+    "description": "Add ItemPaginator and AbstractClient::createItemPaginator() so withMaxItems() is available only where the operation supports it."
+}

@@ -201,8 +201,9 @@ shared client pipeline, updates the schema-backed input with the continuation
 token, and yields each response as a `StructDocument`.
 
 The optional overrides argument to `paginate()` applies request overrides to
-every page. `withMaxItems()` limits the total modeled item count when the
-operation defines both item and page-size paths.
+every page. For an operation that defines both item and page-size paths,
+`paginate()` returns an `ItemPaginator` (declared as `Paginator`), whose
+`withMaxItems()` limits the total modeled item count.
 
 ## Waiters
 

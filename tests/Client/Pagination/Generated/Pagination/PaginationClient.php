@@ -11,6 +11,7 @@ namespace Smithy\Tests\Client\Pagination\Generated\Pagination;
 
 use Smithy\Client\AbstractClient;
 use Smithy\Client\ClientConfig;
+use Smithy\Client\Pagination\ItemPaginator;
 use Smithy\Client\Pagination\Paginator;
 use Smithy\Client\Plugin\PluginCollection;
 use Smithy\Client\RequestOverrideConfig;
@@ -58,11 +59,11 @@ final class PaginationClient extends AbstractClient implements PaginationClientI
     /**
      * Create a paginator for {@see self::listMaps()}.
      *
-     * @return Paginator<ListMapsOutput>
+     * @return ItemPaginator<ListMapsOutput>
      */
-    public function listMapsPaginated(?ListMapsInput $input = null): Paginator
+    public function listMapsPaginated(?ListMapsInput $input = null): ItemPaginator
     {
-        return $this->createPaginator(
+        return $this->createItemPaginator(
             ListMapsOperation::instance(),
             $input ?? new ListMapsInput(),
             ListMapsOutput::class
@@ -85,11 +86,11 @@ final class PaginationClient extends AbstractClient implements PaginationClientI
     /**
      * Create a paginator for {@see self::listStrings()}.
      *
-     * @return Paginator<ListStringsOutput>
+     * @return ItemPaginator<ListStringsOutput>
      */
-    public function listStringsPaginated(?ListStringsInput $input = null): Paginator
+    public function listStringsPaginated(?ListStringsInput $input = null): ItemPaginator
     {
-        return $this->createPaginator(
+        return $this->createItemPaginator(
             ListStringsOperation::instance(),
             $input ?? new ListStringsInput(),
             ListStringsOutput::class
