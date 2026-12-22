@@ -488,7 +488,7 @@ final class GeneratedOutputPublisherTest extends TestCase
         $directoryRemover = static function (
             string $_directory,
             string $_parent
-        ): void {
+        ): never {
             throw new \RuntimeException('Forced cleanup failure.');
         };
 

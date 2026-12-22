@@ -93,7 +93,7 @@ final class AsyncRequestStreamTest extends TestCase
         $calls = [];
 
         $stream->subscribe(
-            static function () use (&$calls, $failure): void {
+            static function () use (&$calls, $failure): never {
                 $calls[] = 'first';
 
                 throw $failure;

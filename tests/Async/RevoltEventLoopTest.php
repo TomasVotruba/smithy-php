@@ -185,7 +185,7 @@ final class RevoltEventLoopTest extends TestCase
                 static function (
                     callable $resume,
                     callable $throw
-                ): void {
+                ): never {
                     throw new \RuntimeException('setup failed');
                 }
             )
