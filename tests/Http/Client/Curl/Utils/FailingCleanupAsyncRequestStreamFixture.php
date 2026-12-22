@@ -16,7 +16,8 @@ use Smithy\Http\Message\{
 };
 
 final class FailingCleanupAsyncRequestStreamFixture implements
-    AsyncRequestStreamInterface
+    AsyncRequestStreamInterface,
+    \Stringable
 {
     private readonly AsyncRequestStream $inner;
 

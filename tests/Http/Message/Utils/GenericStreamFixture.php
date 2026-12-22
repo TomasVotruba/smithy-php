@@ -14,7 +14,7 @@ use Psr\Http\Message\StreamInterface;
 /**
  * Provide a configurable PSR-7 stream for message tests.
  */
-final class GenericStreamFixture implements StreamInterface
+final class GenericStreamFixture implements StreamInterface, \Stringable
 {
     private int $offset = 0;
 

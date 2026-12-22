@@ -12,7 +12,7 @@ namespace Smithy\Http\Message;
 /**
  * String-backed request stream.
  */
-final class StringRequestStream implements RequestStreamInterface
+final class StringRequestStream implements RequestStreamInterface, \Stringable
 {
     private static ?self $empty = null;
 

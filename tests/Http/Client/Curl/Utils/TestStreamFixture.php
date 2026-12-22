@@ -11,7 +11,7 @@ namespace Smithy\Tests\Http\Client\Curl\Utils;
 
 use Psr\Http\Message\StreamInterface;
 
-class TestStreamFixture implements StreamInterface
+class TestStreamFixture implements StreamInterface, \Stringable
 {
     private int $offset = 0;
 

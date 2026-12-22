@@ -16,7 +16,7 @@ use Psr\Http\Message\UriInterface;
  *
  * Immutable value object. All with*() methods return a new instance.
  */
-final class Uri implements UriInterface
+final class Uri implements UriInterface, \Stringable
 {
     /**
      * Match raw control bytes that are prohibited in URI strings.

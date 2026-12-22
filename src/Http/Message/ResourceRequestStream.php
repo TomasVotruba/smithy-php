@@ -12,7 +12,7 @@ namespace Smithy\Http\Message;
 /**
  * Resource-backed request stream.
  */
-final class ResourceRequestStream implements RequestStreamInterface
+final class ResourceRequestStream implements RequestStreamInterface, \Stringable
 {
     /** @var resource|null */
     private $resource;

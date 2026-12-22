@@ -11,7 +11,7 @@ namespace Smithy\Tests\Client\Utils;
 
 use Psr\Http\Message\StreamInterface;
 
-final class UnknownSizeStreamFixture implements StreamInterface
+final class UnknownSizeStreamFixture implements StreamInterface, \Stringable
 {
     private int $offset = 0;
 

@@ -18,7 +18,7 @@ use Psr\Http\Message\StreamInterface;
  * adapts it at its current offset, so a partially read body forwards only its
  * unread bytes.
  */
-final class StringResponseStream implements StreamInterface
+final class StringResponseStream implements StreamInterface, \Stringable
 {
     private static ?self $empty = null;
 

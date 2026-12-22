@@ -15,7 +15,7 @@ use Psr\Http\Message\StreamInterface;
  * A forward-only stream of unknown size that returns short reads, like a
  * pipe or socket.
  */
-final class NonSeekableStreamFixture implements StreamInterface
+final class NonSeekableStreamFixture implements StreamInterface, \Stringable
 {
     private int $offset = 0;
 

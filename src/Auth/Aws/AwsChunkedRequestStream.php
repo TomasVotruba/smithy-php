@@ -31,7 +31,7 @@ use Smithy\Http\Message\RequestStreamInterface;
  * read once and is never buffered whole. After a retry rewind the stream
  * writes the checksum from the first completed attempt, as the SEP requires.
  */
-final class AwsChunkedRequestStream implements RequestStreamInterface
+final class AwsChunkedRequestStream implements RequestStreamInterface, \Stringable
 {
     public const DEFAULT_CHUNK_SIZE = 65536;
 
