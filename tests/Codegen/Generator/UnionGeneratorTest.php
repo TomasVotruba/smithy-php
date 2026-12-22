@@ -22,8 +22,10 @@ use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProvider;
 use Smithy\Core\Serde\Schema;
 use Smithy\Core\Serde\SerializableStructInterface;
+use Smithy\Core\Shape\SensitiveStringableTrait;
 use Smithy\Core\Shape\UnionInterface;
 use Smithy\Core\Shape\Utils\ArrayShapeSerializer;
+use Smithy\Core\Unit;
 
 final class UnionGeneratorTest extends TestCase
 {
@@ -448,7 +450,7 @@ final class UnionGeneratorTest extends TestCase
 
         foreach (['Marker.php', 'MarkerNone.php'] as $name) {
             $this->assertStringContainsString(
-                'use Smithy\\Core\\Unit;',
+                'use ' . Unit::class . ';',
                 $files[$name]
             );
         }
@@ -532,7 +534,7 @@ final class UnionGeneratorTest extends TestCase
         }
         $content = $files['Choice.php'];
 
-        $this->assertStringContainsString('use Smithy\\Core\\Unit;', $content);
+        $this->assertStringContainsString('use ' . Unit::class . ';', $content);
         $this->assertStringContainsString(
             'use Smithy\\Example\\Shape\\Unit as UnitShape;',
             $content
@@ -592,11 +594,11 @@ final class UnionGeneratorTest extends TestCase
         );
         foreach (['Unit.php', 'UnitNone.php'] as $name) {
             $this->assertStringContainsString(
-                'use Smithy\\Core\\Unit as UnitShape;',
+                'use ' . Unit::class . ' as UnitShape;',
                 $files[$name]
             );
             $this->assertStringNotContainsString(
-                'use Smithy\\Core\\Unit;',
+                'use ' . Unit::class . ';',
                 $files[$name]
             );
         }
@@ -647,7 +649,7 @@ final class UnionGeneratorTest extends TestCase
         $content = $generator->generate('smithy.example#Unit')[0]->content;
 
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Unit as UnitShape2;',
+            'use ' . Unit::class . ' as UnitShape2;',
             $content
         );
         $this->assertStringContainsString(
@@ -882,7 +884,7 @@ JSON);
             $content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\SensitiveStringableTrait;',
+            'use ' . SensitiveStringableTrait::class . ';',
             $content
         );
         $this->assertStringContainsString(
@@ -1499,7 +1501,7 @@ JSON);
         $content = $files['Shape/SensitiveStringableTrait.php']->content;
         // Check the names before the file loads: a clash is a fatal error.
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\SensitiveStringableTrait'
+            'use ' . SensitiveStringableTrait::class
                 . " as SmithySensitiveStringableTrait;\n",
             $content
         );
@@ -1560,7 +1562,7 @@ JSON);
             // Check the names before the files load: a clash is a fatal
             // error.
             $this->assertStringContainsString(
-                'use Smithy\\Core\\Shape\\SensitiveStringableTrait'
+                'use ' . SensitiveStringableTrait::class
                     . " as SmithySensitiveStringableTrait;\n",
                 $content,
                 $label
@@ -1631,7 +1633,7 @@ JSON);
         $content = $files['Shape/Sensitive.php']->content;
 
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\SensitiveStringableTrait'
+            'use ' . SensitiveStringableTrait::class
                 . " as SmithySensitiveStringableTrait;\n",
             $content
         );

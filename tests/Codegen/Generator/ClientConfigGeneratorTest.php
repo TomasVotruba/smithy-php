@@ -10,6 +10,8 @@ declare(strict_types=1);
 namespace Smithy\Tests\Codegen\Generator;
 
 use PHPUnit\Framework\TestCase;
+use Smithy\Client\AbstractClientConfig;
+use Smithy\Client\ClientConfig;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Generator\ClientConfigGenerator;
 use Smithy\Codegen\Model\SmithyModel;
@@ -44,7 +46,7 @@ final class ClientConfigGeneratorTest extends TestCase
         );
         // Extends the configured base ClientConfig from Smithy\Client.
         $this->assertStringContainsString(
-            'use Smithy\\Client\\ClientConfig;',
+            'use ' . ClientConfig::class . ';',
             $file->content
         );
         $this->assertMatchesRegularExpression(
@@ -75,7 +77,7 @@ final class ClientConfigGeneratorTest extends TestCase
         $file = $generator->generate('smithy.example#DefaultsService');
 
         $this->assertStringContainsString(
-            'use Smithy\\Client\\ClientConfig;',
+            'use ' . ClientConfig::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
@@ -120,14 +122,14 @@ final class ClientConfigGeneratorTest extends TestCase
             namespace: 'Smithy\\Example',
             outputDir: '/tmp/out',
             organization: 'flat',
-            clientConfigClass: 'Smithy\\Client\\AbstractClientConfig'
+            clientConfigClass: AbstractClientConfig::class
         );
         $generator = new ClientConfigGenerator($model, $settings);
 
         $file = $generator->generate('smithy.example#DefaultsService');
 
         $this->assertStringContainsString(
-            'use Smithy\\Client\\AbstractClientConfig;',
+            'use ' . AbstractClientConfig::class . ';',
             $file->content
         );
         $this->assertStringContainsString(

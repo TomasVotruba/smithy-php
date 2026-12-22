@@ -16,6 +16,12 @@ use Smithy\Codegen\PhpSymbolProvider;
 use Smithy\Codegen\PhpSymbolProviderInterface;
 use Smithy\Codegen\PhpType;
 use Smithy\Codegen\Writer\PhpCodeWriter;
+use Smithy\Core\Serde\Schema;
+use Smithy\Core\Serde\ShapeSerializerInterface;
+use Smithy\Core\Shape\SensitiveStringableTrait;
+use Smithy\Core\Shape\ShapeType;
+use Smithy\Core\Shape\UnionInterface;
+use Smithy\Core\Shape\Utils\ArrayShapeSerializer;
 
 /**
  * Generates PHP union types from Smithy union shapes.
@@ -137,10 +143,10 @@ final class UnionGenerator
         $writer = new PhpCodeWriter($namespace);
 
         // Add imports
-        $writer->addImport('Smithy\\Core\\Shape\\UnionInterface');
-        $writer->addImport('Smithy\\Core\\Shape\\Utils\\ArrayShapeSerializer');
-        $writer->addImport('Smithy\\Core\\Serde\\ShapeSerializerInterface');
-        $writer->addImport('Smithy\\Core\\Shape\\ShapeType');
+        $writer->addImport(UnionInterface::class);
+        $writer->addImport(ArrayShapeSerializer::class);
+        $writer->addImport(ShapeSerializerInterface::class);
+        $writer->addImport(ShapeType::class);
 
         // Register modeled member imports first. A member type may have the
         // short name `Schema`, and the model class keeps that name. The
@@ -186,7 +192,7 @@ final class UnionGenerator
             }
         }
         $schemaClass = $writer->addImportReference(
-            'Smithy\\Core\\Serde\\Schema',
+            Schema::class,
             'SmithySchema',
             [$className, ...\array_column($variantNames, 'class')]
         );
@@ -210,7 +216,7 @@ final class UnionGenerator
                 [$className, ...\array_column($variantNames, 'class')]
             );
             $sensitiveStringableTrait = $writer->addImportReference(
-                'Smithy\\Core\\Shape\\SensitiveStringableTrait',
+                SensitiveStringableTrait::class,
                 'SmithySensitiveStringableTrait',
                 $fileClassNames
             );

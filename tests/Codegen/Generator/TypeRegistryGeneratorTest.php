@@ -14,6 +14,9 @@ use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Generator\TypeRegistryGenerator;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProvider;
+use Smithy\Core\Serde\Schema;
+use Smithy\Core\Serde\TypeRegistryDeserializeTrait;
+use Smithy\Core\Serde\TypeRegistryInterface;
 use Smithy\Tests\Codegen\Generator\Utils\LeadingSeparatorSymbolProvider;
 
 final class TypeRegistryGeneratorTest extends TestCase
@@ -44,15 +47,15 @@ final class TypeRegistryGeneratorTest extends TestCase
         // Class declaration references the service.
         $this->assertStringContainsString('TypeRegistry', $file->content);
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\TypeRegistryInterface;',
+            'use ' . TypeRegistryInterface::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\TypeRegistryDeserializeTrait;',
+            'use ' . TypeRegistryDeserializeTrait::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\Schema;',
+            'use ' . Schema::class . ';',
             $file->content
         );
         $this->assertStringContainsString(

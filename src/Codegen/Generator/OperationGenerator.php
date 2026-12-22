@@ -14,8 +14,13 @@ use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProviderInterface;
 use Smithy\Codegen\PriorCodegenEvaluator;
 use Smithy\Codegen\Writer\PhpCodeWriter;
+use Smithy\Core\Exception\ApiException;
 use Smithy\Core\Model\EffectiveAuthSchemes;
+use Smithy\Core\Serde\Schema;
 use Smithy\Core\Serde\SchemaTraits;
+use Smithy\Core\Serde\SerializableStructInterface;
+use Smithy\Core\Shape\OperationInterface;
+use Smithy\Core\Shape\ShapeType;
 
 /**
  * Generates PHP operation metadata classes from Smithy operation shapes.
@@ -147,20 +152,20 @@ final class OperationGenerator
         // class with the short name `Schema` keeps it, and the runtime schema
         // class gets an alias.
         $schemaClass = $writer->addImportReference(
-            'Smithy\\Core\\Serde\\Schema',
+            Schema::class,
             'SmithySchema'
         );
-        $writer->addImport('Smithy\\Core\\Serde\\SerializableStructInterface');
-        $writer->addImport('Smithy\\Core\\Shape\\ShapeType');
+        $writer->addImport(SerializableStructInterface::class);
+        $writer->addImport(ShapeType::class);
         $operationInterface = $writer->addImportReference(
-            'Smithy\\Core\\Shape\\OperationInterface',
+            OperationInterface::class,
             'SmithyOperation',
             [$className]
         );
         $serviceExceptionClass = $writer->addImportReference(
             $serviceId === null
                 && $this->settings->serviceExceptionClass === null
-                ? 'Smithy\\Core\\Exception\\ApiException'
+                ? ApiException::class
                 : $this->settings->resolveServiceExceptionClass(),
             'ServiceException',
             [$className]

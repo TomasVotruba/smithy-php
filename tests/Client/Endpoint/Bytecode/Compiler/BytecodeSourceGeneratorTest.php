@@ -67,11 +67,11 @@ final class BytecodeSourceGeneratorTest extends TestCase
             $source
         );
         self::assertStringContainsString(
-            '\\Smithy\\Client\\Endpoint\\Bytecode\\StdFunctions::get',
+            StdFunctions::class . '::get',
             $source
         );
         self::assertStringNotContainsString(
-            'use Smithy\\Client\\Endpoint\\Bytecode\\StdFunctions;',
+            'use ' . StdFunctions::class . ';',
             $source
         );
         self::assertDoesNotMatchRegularExpression(

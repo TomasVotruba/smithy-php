@@ -12,6 +12,8 @@ namespace Smithy\Tests\Codegen\Cli;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Smithy\Codegen\Cli\CodegenApplication;
+use Smithy\Core\Shape\ArraySerializableTrait;
+use Smithy\Core\Shape\ReadonlyArrayAccessTrait;
 use Smithy\Tests\Codegen\Fixtures\CliCodegenIntegration;
 
 #[CoversClass(CodegenApplication::class)]
@@ -96,11 +98,11 @@ final class CodegenApplicationTest extends TestCase
         );
         $this->assertNotFalse($contents);
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\ReadonlyArrayAccessTrait;',
+            'use ' . ReadonlyArrayAccessTrait::class . ';',
             $contents
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\ArraySerializableTrait;',
+            'use ' . ArraySerializableTrait::class . ';',
             $contents
         );
         $this->assertSame('', $this->contents($stderr));

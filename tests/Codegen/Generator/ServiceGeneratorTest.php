@@ -19,6 +19,8 @@ use Smithy\Core\Serde\{
     SchemaConverter,
     SchemaTraitRegistry
 };
+use Smithy\Core\Serde\Schema;
+use Smithy\Core\Shape\GeneratedServiceTrait;
 use Smithy\Core\Shape\ShapeType;
 use Smithy\Tests\Codegen\Generator\Utils\GetThingOperation;
 
@@ -59,15 +61,15 @@ final class ServiceGeneratorTest extends TestCase
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\GeneratedServiceTrait;',
+            'use ' . GeneratedServiceTrait::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\Schema;',
+            'use ' . Schema::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\ShapeType;',
+            'use ' . ShapeType::class . ';',
             $file->content
         );
         $this->assertStringContainsString(

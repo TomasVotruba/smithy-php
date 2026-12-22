@@ -12,6 +12,7 @@ namespace Smithy\Codegen\Generator;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Integration\CodegenIntegrationInterface;
 use Smithy\Codegen\Writer\PhpCodeWriter;
+use Smithy\Core\Exception\ApiException;
 
 /**
  * Generate the service-level exception class.
@@ -50,7 +51,7 @@ final class ServiceExceptionGenerator
         );
 
         $parentFqcn = $this->settings->baseServiceException
-            ?? 'Smithy\\Core\\Exception\\ApiException';
+            ?? ApiException::class;
         if (\strcasecmp(
             \ltrim($parentFqcn, '\\'),
             \ltrim($serviceExceptionClass, '\\')

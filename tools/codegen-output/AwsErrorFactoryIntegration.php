@@ -12,6 +12,7 @@ namespace Smithy\Tools\CodegenOutput;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Integration\AbstractCodegenIntegration;
 use Smithy\Codegen\Writer\PhpCodeWriter;
+use Smithy\Core\Exception\ErrorFault;
 use Smithy\Protocol\Aws\AwsErrorInterface;
 
 /**
@@ -56,7 +57,7 @@ final class AwsErrorFactoryIntegration extends AbstractCodegenIntegration
     ): void
     {
         $fault = $writer->addImportReference(
-            'Smithy\\Core\\Exception\\ErrorFault',
+            ErrorFault::class,
             'ErrorFault',
             [$className]
         );

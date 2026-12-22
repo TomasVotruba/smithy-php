@@ -11,6 +11,8 @@ namespace Smithy\Tests\Codegen;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Smithy\Client\ClientConfig;
+use Smithy\Client\ClientInterface;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\ShapeCategory;
 
@@ -73,11 +75,11 @@ final class CodegenSettingsTest extends TestCase
         $this->assertSame([], $settings->waiterResourceInitialisms);
         $this->assertFalse($settings->assumeAsciiEndpointStrings);
         $this->assertSame(
-            'Smithy\\Client\\ClientConfig',
+            ClientConfig::class,
             $settings->clientConfigClass
         );
         $this->assertSame(
-            'Smithy\\Client\\ClientInterface',
+            ClientInterface::class,
             $settings->clientBaseInterface
         );
     }
@@ -797,11 +799,11 @@ final class CodegenSettingsTest extends TestCase
             namespace: 'Smithy\\Example',
             outputDir: '/tmp/output',
             clientBaseClass: 'Vendor\\Runtime\\VendorClient',
-            clientConfigClass: 'Smithy\\Client\\ClientConfig'
+            clientConfigClass: ClientConfig::class
         );
 
         $this->assertSame(
-            'Smithy\\Client\\ClientConfig',
+            ClientConfig::class,
             $settings->clientConfigClass
         );
     }

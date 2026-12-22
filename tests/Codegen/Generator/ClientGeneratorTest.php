@@ -11,6 +11,13 @@ namespace Smithy\Tests\Codegen\Generator;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Smithy\Client\AbstractClient;
+use Smithy\Client\ClientConfig;
+use Smithy\Client\ClientInterface;
+use Smithy\Client\Pagination\ItemPaginator;
+use Smithy\Client\Pagination\Paginator;
+use Smithy\Client\Plugin\PluginCollection;
+use Smithy\Client\Waiter\Matcher;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Generator\ClientGenerator;
 use Smithy\Codegen\Model\SmithyModel;
@@ -73,11 +80,11 @@ final class ClientGeneratorTest extends TestCase
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\ClientConfig;',
+            'use ' . ClientConfig::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\Plugin\\PluginCollection;',
+            'use ' . PluginCollection::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
@@ -124,7 +131,7 @@ final class ClientGeneratorTest extends TestCase
             $file->path
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\ClientInterface;',
+            'use ' . ClientInterface::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
@@ -253,11 +260,11 @@ final class ClientGeneratorTest extends TestCase
 
         foreach ([$client, $interface] as $content) {
             $this->assertStringContainsString(
-                'use Smithy\\Client\\Pagination\\ItemPaginator;',
+                'use ' . ItemPaginator::class . ';',
                 $content
             );
             $this->assertStringContainsString(
-                'use Smithy\\Client\\Pagination\\Paginator;',
+                'use ' . Paginator::class . ';',
                 $content
             );
             $this->assertStringContainsString(
@@ -313,7 +320,7 @@ final class ClientGeneratorTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            'use Smithy\\Client\\AbstractClient;',
+            'use ' . AbstractClient::class . ';',
             $file->content
         );
     }
@@ -426,7 +433,7 @@ final class ClientGeneratorTest extends TestCase
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\Plugin\\PluginCollection;',
+            'use ' . PluginCollection::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
@@ -513,11 +520,11 @@ final class ClientGeneratorTest extends TestCase
             $defaultFile->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\ClientConfig as ConfiguredClientConfig;',
+            'use ' . ClientConfig::class . ' as ConfiguredClientConfig;',
             $defaultFile->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\Plugin\\PluginCollection as '
+            'use ' . PluginCollection::class . ' as '
                 . 'RuntimePluginCollection;',
             $defaultFile->content
         );
@@ -549,7 +556,7 @@ final class ClientGeneratorTest extends TestCase
             $pluginCollectionFile->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\Plugin\\PluginCollection as '
+            'use ' . PluginCollection::class . ' as '
                 . 'RuntimePluginCollection;',
             $pluginCollectionFile->content
         );
@@ -577,11 +584,11 @@ final class ClientGeneratorTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            'use Smithy\\Client\\ClientConfig as ConfiguredClientConfig;',
+            'use ' . ClientConfig::class . ' as ConfiguredClientConfig;',
             $flatFile->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\Plugin\\PluginCollection as '
+            'use ' . PluginCollection::class . ' as '
                 . 'RuntimePluginCollection;',
             $flatFile->content
         );
@@ -629,7 +636,7 @@ final class ClientGeneratorTest extends TestCase
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\Plugin\\PluginCollection as '
+            'use ' . PluginCollection::class . ' as '
                 . 'RuntimePluginCollection;',
             $file->content
         );
@@ -832,11 +839,11 @@ final class ClientGeneratorTest extends TestCase
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\Plugin\\PluginCollection;',
+            'use ' . PluginCollection::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\ClientConfig;',
+            'use ' . ClientConfig::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
@@ -889,7 +896,7 @@ final class ClientGeneratorTest extends TestCase
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Client\\Plugin\\PluginCollection;',
+            'use ' . PluginCollection::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
@@ -979,7 +986,7 @@ final class ClientGeneratorTest extends TestCase
             $file->content
         );
         $this->assertStringNotContainsString(
-            'use Smithy\\Client\\Waiter\\Matcher;',
+            'use ' . Matcher::class . ';',
             $file->content
         );
     }
@@ -1063,7 +1070,7 @@ final class ClientGeneratorTest extends TestCase
             namespace: 'Smithy\\Example',
             outputDir: '/tmp/out',
             clientBaseClass: DescribedClient::class,
-            clientConfigClass: 'Smithy\\Client\\ClientConfig'
+            clientConfigClass: ClientConfig::class
         );
 
         $client = (new ClientGenerator(
@@ -1161,7 +1168,7 @@ final class ClientGeneratorTest extends TestCase
             namespace: 'Smithy\\Example',
             outputDir: '/tmp/out',
             clientBaseClass: \stdClass::class,
-            clientConfigClass: 'Smithy\\Client\\ClientConfig'
+            clientConfigClass: ClientConfig::class
         );
 
         $client = (new ClientGenerator(

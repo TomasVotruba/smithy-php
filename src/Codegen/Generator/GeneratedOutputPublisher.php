@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace Smithy\Codegen\Generator;
 
+use Smithy\Core\Serde\Schema;
+use Smithy\Core\Shape\ShapeType;
+
 /**
  * Transactionally replaces a managed generated-output directory.
  */
@@ -187,11 +190,11 @@ final class GeneratedOutputPublisher
         )
             && ($this->hasImportOrNamespace(
                 $content,
-                'Smithy\\Core\\Serde\\Schema'
+                Schema::class
             ))
             && ($this->hasImportOrNamespace(
                 $content,
-                'Smithy\\Core\\Shape\\ShapeType'
+                ShapeType::class
             ))
             && \str_contains($content, 'final class Schemas');
     }

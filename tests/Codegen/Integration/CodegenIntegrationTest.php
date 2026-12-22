@@ -338,9 +338,9 @@ final class CodegenIntegrationTest extends TestCase
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage(
             'Codegen integration moved smithy.api#Unit away from the '
-                . 'runtime class Smithy\\Core\\Unit: Smithy\\Core\\EmptyShape '
+                . 'runtime class ' . Unit::class . ': Smithy\\Core\\EmptyShape '
                 . '(short name EmptyShape). Map smithy.api#Unit to '
-                . 'Smithy\\Core\\Unit with the short name Unit: generated code '
+                . Unit::class . ' with the short name Unit: generated code '
                 . 'has no Unit class.'
         );
 
@@ -409,7 +409,7 @@ final class CodegenIntegrationTest extends TestCase
 
         $this->expectException(\LogicException::class);
         $this->expectExceptionMessage(
-            'runtime class Smithy\\Core\\Unit: Smithy\\Core\\Unit '
+            'runtime class ' . Unit::class . ': ' . Unit::class . ' '
                 . '(short name EmptyShape)'
         );
 

@@ -9,6 +9,13 @@ declare(strict_types=1);
 
 namespace Smithy\Codegen\Generator;
 
+use Smithy\Client\Pagination\ItemPaginator;
+use Smithy\Client\Pagination\Paginator;
+use Smithy\Client\Plugin\PluginCollection;
+use Smithy\Client\RequestOverrideConfig;
+use Smithy\Client\Waiter\WaiterConfig;
+use Smithy\Client\Waiter\WaiterFailureException;
+use Smithy\Client\Waiter\WaiterResult;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProviderInterface;
@@ -37,25 +44,25 @@ use Smithy\Codegen\Writer\PhpCodeWriter;
 final class ClientGenerator
 {
     /** Shared paginator returned by generated paginated methods. */
-    private const PAGINATOR = 'Smithy\\Client\\Pagination\\Paginator';
+    private const PAGINATOR = Paginator::class;
 
     /** Paginator returned for operations that model items and a page size. */
     private const ITEM_PAGINATOR =
-        'Smithy\\Client\\Pagination\\ItemPaginator';
+        ItemPaginator::class;
 
     /** Strongly-typed collection of client plugins. */
     private const PLUGIN_COLLECTION =
-        'Smithy\\Client\\Plugin\\PluginCollection';
+        PluginCollection::class;
 
     /** Per-request overrides accepted by generated operation methods. */
     private const REQUEST_OVERRIDE_CONFIG =
-        'Smithy\\Client\\RequestOverrideConfig';
+        RequestOverrideConfig::class;
 
     /** Runtime types used by generated waiter methods. */
-    private const WAITER_CONFIG = 'Smithy\\Client\\Waiter\\WaiterConfig';
+    private const WAITER_CONFIG = WaiterConfig::class;
     private const WAITER_FAILURE =
-        'Smithy\\Client\\Waiter\\WaiterFailureException';
-    private const WAITER_RESULT = 'Smithy\\Client\\Waiter\\WaiterResult';
+        WaiterFailureException::class;
+    private const WAITER_RESULT = WaiterResult::class;
 
     /**
      * Waiter-name suffix to appended resource noun and reported state.

@@ -18,6 +18,7 @@ use Smithy\Codegen\Generator\OperationGenerator;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProvider;
 use Smithy\Core\Serde\Schema;
+use Smithy\Core\Unit;
 use Smithy\Tests\Core\Model\Utils\HostPrefixModelFixture;
 
 final class OperationGeneratorTest extends TestCase
@@ -308,7 +309,7 @@ final class OperationGeneratorTest extends TestCase
         $file = $generator->generate('smithy.example#Ping');
 
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Unit;',
+            'use ' . Unit::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
@@ -362,7 +363,7 @@ final class OperationGeneratorTest extends TestCase
             $content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Unit as UnitShape;',
+            'use ' . Unit::class . ' as UnitShape;',
             $content
         );
         $this->assertStringContainsString(

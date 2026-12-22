@@ -64,7 +64,7 @@ final class BytecodeSourceGenerator
         $lines[] = '';
         $lines[] = "namespace {$namespace};";
         $lines[] = '';
-        $lines[] = 'use Smithy\\Client\\Endpoint\\Bytecode\\Bytecode;';
+        $lines[] = 'use ' . Bytecode::class . ';';
         $lines[] = '';
         $lines[] = '/**';
         $lines[] = " * Generated endpoint bytecode for {$className}.";
