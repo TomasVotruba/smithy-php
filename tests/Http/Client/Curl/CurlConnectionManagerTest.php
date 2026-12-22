@@ -454,7 +454,7 @@ final class CurlConnectionManagerTest extends TestCase
         $second = $manager->lease($context);
 
         $this->assertNotSame($connections[0], $second->getConnection());
-        $this->assertSame(2, \count($connections));
+        $this->assertCount(2, $connections);
         $manager->release($second);
     }
 

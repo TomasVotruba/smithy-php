@@ -245,7 +245,7 @@ final class UnionGeneratorTest extends TestCase
             '/tmp/out' . DIRECTORY_SEPARATOR . 'ChoiceUnknownValue.php',
             $paths
         );
-        $this->assertSame(\count($paths), \count(\array_unique($paths)));
+        $this->assertCount(\count($paths), \array_unique($paths));
     }
 
     public function testVariantClassNamesAvoidOtherShapeClassNames(): void
