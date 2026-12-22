@@ -67,7 +67,7 @@ final class CodeGeneratorTest extends TestCase
         $this->assertContains('ExampleException.php', $fileNames);
 
         $errorFile = $this->findFile($files, 'ComplexErrorException.php');
-        $this->assertNotNull($errorFile);
+        $this->assertInstanceOf(GeneratedFile::class, $errorFile);
         $this->assertStringContainsString(
             'extends ExampleException',
             $errorFile->content
@@ -110,7 +110,7 @@ final class CodeGeneratorTest extends TestCase
         ] as $fileName) {
             $this->assertContains($fileName, $fileNames);
             $file = $this->findFile($files, $fileName);
-            $this->assertNotNull($file);
+            $this->assertInstanceOf(GeneratedFile::class, $file);
             $this->assertValidPhp($file->content);
         }
     }
@@ -121,7 +121,7 @@ final class CodeGeneratorTest extends TestCase
         $files = $generator->generate();
 
         $humanFile = $this->findFile($files, 'Human.php');
-        $this->assertNotNull($humanFile);
+        $this->assertInstanceOf(GeneratedFile::class, $humanFile);
 
         $content = $humanFile->content;
 
@@ -185,7 +185,7 @@ final class CodeGeneratorTest extends TestCase
         $files = $generator->generate();
 
         $queryEventFile = $this->findFile($files, 'QueryEvent.php');
-        $this->assertNotNull($queryEventFile);
+        $this->assertInstanceOf(GeneratedFile::class, $queryEventFile);
 
         $content = $queryEventFile->content;
 
@@ -217,7 +217,7 @@ final class CodeGeneratorTest extends TestCase
 
         // String enum
         $statusFile = $this->findFile($files, 'Status.php');
-        $this->assertNotNull($statusFile);
+        $this->assertInstanceOf(GeneratedFile::class, $statusFile);
 
         $content = $statusFile->content;
         $this->assertStringContainsString(
@@ -235,7 +235,7 @@ final class CodeGeneratorTest extends TestCase
 
         // Int enum
         $priorityFile = $this->findFile($files, 'Priority.php');
-        $this->assertNotNull($priorityFile);
+        $this->assertInstanceOf(GeneratedFile::class, $priorityFile);
 
         $content = $priorityFile->content;
         $this->assertStringContainsString(
@@ -261,7 +261,7 @@ final class CodeGeneratorTest extends TestCase
 
         // Base class
         $payloadFile = $this->findFile($files, 'Payload.php');
-        $this->assertNotNull($payloadFile);
+        $this->assertInstanceOf(GeneratedFile::class, $payloadFile);
 
         $content = $payloadFile->content;
 
@@ -299,21 +299,21 @@ final class CodeGeneratorTest extends TestCase
 
         // Check that variant classes are in separate files
         $stringValueFile = $this->findFile($files, 'PayloadStringValue.php');
-        $this->assertNotNull($stringValueFile);
+        $this->assertInstanceOf(GeneratedFile::class, $stringValueFile);
         $this->assertStringContainsString(
             'final readonly class PayloadStringValue extends Payload',
             $stringValueFile->content
         );
 
         $intValueFile = $this->findFile($files, 'PayloadIntValue.php');
-        $this->assertNotNull($intValueFile);
+        $this->assertInstanceOf(GeneratedFile::class, $intValueFile);
         $this->assertStringContainsString(
             'final readonly class PayloadIntValue extends Payload',
             $intValueFile->content
         );
 
         $unknownFile = $this->findFile($files, 'PayloadUnknown.php');
-        $this->assertNotNull($unknownFile);
+        $this->assertInstanceOf(GeneratedFile::class, $unknownFile);
         $this->assertStringContainsString(
             'final readonly class PayloadUnknown extends Payload',
             $unknownFile->content
@@ -354,7 +354,7 @@ final class CodeGeneratorTest extends TestCase
         $files = (new CodeGenerator($settings, $model))->generate();
 
         $enumFile = $this->findFile($files, 'PolicyIdentifierPolicyType.php');
-        $this->assertNotNull($enumFile);
+        $this->assertInstanceOf(GeneratedFile::class, $enumFile);
         $this->assertStringContainsString(
             'final class PolicyIdentifierPolicyType',
             $enumFile->content
@@ -363,13 +363,14 @@ final class CodeGeneratorTest extends TestCase
             $files,
             'PolicyIdentifierPolicyTypeVariant.php'
         );
-        $this->assertNotNull($variantFile);
+        $this->assertInstanceOf(GeneratedFile::class, $variantFile);
         $this->assertStringContainsString(
             'final readonly class PolicyIdentifierPolicyTypeVariant extends PolicyIdentifier',
             $variantFile->content
         );
         $this->assertValidPhp($variantFile->content);
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            GeneratedFile::class,
             $this->findFile($files, 'PolicyIdentifierPolicyArn.php')
         );
     }
@@ -388,7 +389,7 @@ final class CodeGeneratorTest extends TestCase
         // All shapes in the test model are "Shape" category (no operations
         // defined)
         $humanFile = $this->findFile($files, 'Human.php');
-        $this->assertNotNull($humanFile);
+        $this->assertInstanceOf(GeneratedFile::class, $humanFile);
 
         $content = $humanFile->content;
         $this->assertStringContainsString(
@@ -414,7 +415,7 @@ final class CodeGeneratorTest extends TestCase
 
         // All shapes in this model are "Shape" category (no operations)
         $humanFile = $this->findFile($files, 'Human.php');
-        $this->assertNotNull($humanFile);
+        $this->assertInstanceOf(GeneratedFile::class, $humanFile);
 
         $content = $humanFile->content;
 
@@ -451,7 +452,7 @@ final class CodeGeneratorTest extends TestCase
         $files = $generator->generate();
 
         $humanFile = $this->findFile($files, 'Human.php');
-        $this->assertNotNull($humanFile);
+        $this->assertInstanceOf(GeneratedFile::class, $humanFile);
 
         $this->assertStringContainsString(
             'use Smithy\\Core\\Shape\\ArraySerializableTrait;',
@@ -512,12 +513,12 @@ final class CodeGeneratorTest extends TestCase
             'ReadonlyArrayAccessTrait.php'
         ] as $fileName) {
             $file = $this->findFile($files, $fileName);
-            $this->assertNotNull($file);
+            $this->assertInstanceOf(GeneratedFile::class, $file);
             $this->assertValidPhp($file->content);
         }
 
         $container = $this->findFile($files, 'Container.php');
-        $this->assertNotNull($container);
+        $this->assertInstanceOf(GeneratedFile::class, $container);
         $this->assertStringContainsString(
             'use Smithy\\Core\\Shape\\ArraySerializableTrait '
                 . 'as SmithyArraySerializableTrait;',
@@ -642,10 +643,10 @@ JSON);
         $input = $this->findFile($files, 'CreateDatasetRequest.php');
         $sibling = $this->findFile($files, 'TimeSeriesIdentifiers.php');
         $plain = $this->findFile($files, 'SchemaAttribute.php');
-        $this->assertNotNull($schema);
-        $this->assertNotNull($input);
-        $this->assertNotNull($sibling);
-        $this->assertNotNull($plain);
+        $this->assertInstanceOf(GeneratedFile::class, $schema);
+        $this->assertInstanceOf(GeneratedFile::class, $input);
+        $this->assertInstanceOf(GeneratedFile::class, $sibling);
+        $this->assertInstanceOf(GeneratedFile::class, $plain);
         $this->assertStringContainsString(
             'final class Schema implements SerializableStructInterface',
             $schema->content
@@ -802,8 +803,8 @@ JSON);
             $files,
             'AuditLogProcessingConfiguration.php'
         );
-        $this->assertNotNull($schema);
-        $this->assertNotNull($holder);
+        $this->assertInstanceOf(GeneratedFile::class, $schema);
+        $this->assertInstanceOf(GeneratedFile::class, $holder);
         $this->assertStringContainsString(
             'final class Schema implements EnumInterface',
             $schema->content
@@ -965,9 +966,9 @@ JSON);
         $describe = $this->findFile($files, 'DescribeLayoutOperation.php');
         $put = $this->findFile($files, 'PutLayoutOperation.php');
         $choice = $this->findFile($files, 'Choice.php');
-        $this->assertNotNull($describe);
-        $this->assertNotNull($put);
-        $this->assertNotNull($choice);
+        $this->assertInstanceOf(GeneratedFile::class, $describe);
+        $this->assertInstanceOf(GeneratedFile::class, $put);
+        $this->assertInstanceOf(GeneratedFile::class, $choice);
         foreach ([$describe, $put, $choice] as $file) {
             $this->assertStringContainsString($alias, $file->content);
             $this->assertStringContainsString(
@@ -1197,7 +1198,7 @@ JSON);
         $files = $this->generateCategorized($model, $namespace, $outputDir);
 
         $schema = $this->findFile($files, 'Schema.php');
-        $this->assertNotNull($schema);
+        $this->assertInstanceOf(GeneratedFile::class, $schema);
         $this->assertStringContainsString(
             'abstract readonly class Schema implements UnionInterface',
             $schema->content
@@ -1262,8 +1263,8 @@ JSON);
         $files = $this->generateCategorized($model, $namespace, $outputDir);
 
         $union = $this->findFile($files, 'Sch.php');
-        $this->assertNotNull($union);
-        $this->assertNotNull($this->findFile($files, 'SchEma.php'));
+        $this->assertInstanceOf(GeneratedFile::class, $union);
+        $this->assertInstanceOf(GeneratedFile::class, $this->findFile($files, 'SchEma.php'));
         $this->assertStringContainsString(
             'use Smithy\\Core\\Serde\\Schema as SmithySchema;',
             $union->content
@@ -1315,7 +1316,7 @@ JSON);
         $operation = $this->findFile($files, 'UpdateSettingsOperation.php');
 
         $this->assertNull($this->findFile($files, 'Unit.php'));
-        $this->assertNotNull($operation);
+        $this->assertInstanceOf(GeneratedFile::class, $operation);
         $this->assertStringContainsString(
             'use Smithy\\Core\\Unit;',
             $operation->content
@@ -1358,7 +1359,7 @@ JSON);
         $files = $generator->generate();
 
         $humanFile = $this->findFile($files, 'Human.php');
-        $this->assertNotNull($humanFile);
+        $this->assertInstanceOf(GeneratedFile::class, $humanFile);
 
         $content = $humanFile->content;
 
@@ -1422,7 +1423,7 @@ JSON);
         $files = $generator->generate();
 
         $settingsFile = $this->findFile($files, 'Settings.php');
-        $this->assertNotNull($settingsFile);
+        $this->assertInstanceOf(GeneratedFile::class, $settingsFile);
         $content = $settingsFile->content;
 
         // Service-required member: nullable with `= null`, position first.
@@ -1749,12 +1750,12 @@ JSON);
         $service = $this->findFile($files, 'PetStoreService.php');
         $registry = $this->findFile($files, 'PetStoreTypeRegistry.php');
         $schemas = $this->findFile($files, 'Schemas.php');
-        $this->assertNotNull($client);
-        $this->assertNotNull($clientInterface);
-        $this->assertNotNull($operation);
-        $this->assertNotNull($service);
-        $this->assertNotNull($registry);
-        $this->assertNotNull($schemas);
+        $this->assertInstanceOf(GeneratedFile::class, $client);
+        $this->assertInstanceOf(GeneratedFile::class, $clientInterface);
+        $this->assertInstanceOf(GeneratedFile::class, $operation);
+        $this->assertInstanceOf(GeneratedFile::class, $service);
+        $this->assertInstanceOf(GeneratedFile::class, $registry);
+        $this->assertInstanceOf(GeneratedFile::class, $schemas);
 
         $this->assertStringContainsString(
             'public function getPet(',
@@ -1820,7 +1821,7 @@ JSON);
             $files
         );
         $client = $this->findFile($files, 'PetStoreClient.php');
-        $this->assertNotNull($client);
+        $this->assertInstanceOf(GeneratedFile::class, $client);
         $this->assertNotContains('Unit.php', $fileNames);
 
         $this->assertStringContainsString(
@@ -1972,7 +1973,7 @@ JSON);
 
         $this->assertContains('ExampleException.php', $fileNames);
         $exception = $this->findFile($files, 'ExampleException.php');
-        $this->assertNotNull($exception);
+        $this->assertInstanceOf(GeneratedFile::class, $exception);
         $this->assertStringContainsString(
             'class ExampleException extends ApiException',
             $exception->content
@@ -2383,7 +2384,7 @@ JSON);
         $outputDir = \sys_get_temp_dir() . '/smithy-error-lookup-' . $suffix;
         $files = $this->generateCategorized($model, $namespace, $outputDir);
         $delete = $this->findFile($files, 'DeleteAlarmsOperation.php');
-        self::assertNotNull($delete);
+        self::assertInstanceOf(GeneratedFile::class, $delete);
         $this->assertStringContainsString(
             "use {$namespace}\\Exception\\ResourceNotFound;\n",
             $delete->content
@@ -2479,7 +2480,7 @@ JSON);
         );
         $files = (new CodeGenerator($settings, $model))->generate();
         $errorFile = $this->findFile($files, 'Busy.php');
-        self::assertNotNull($errorFile);
+        self::assertInstanceOf(GeneratedFile::class, $errorFile);
         $this->assertStringContainsString(
             'final class Busy extends ',
             $errorFile->content
@@ -2488,7 +2489,7 @@ JSON);
             'private readonly ?float $modeledRetryAfter;',
             $errorFile->content
         );
-        $this->assertNotNull($this->findFile($files, 'BusyException.php'));
+        $this->assertInstanceOf(GeneratedFile::class, $this->findFile($files, 'BusyException.php'));
 
         try {
             $this->loadGeneratedClasses($files, $outputDir);
@@ -2638,11 +2639,12 @@ JSON);
         $error = $this->findFile($files, 'FailureException.php');
         $operation = $this->findFile($files, 'GetThingOperation.php');
 
-        $this->assertNotNull(
+        $this->assertInstanceOf(
+            GeneratedFile::class,
             $this->findFile($files, 'CustomException.php')
         );
-        $this->assertNotNull($error);
-        $this->assertNotNull($operation);
+        $this->assertInstanceOf(GeneratedFile::class, $error);
+        $this->assertInstanceOf(GeneratedFile::class, $operation);
         $this->assertStringContainsString(
             'extends CustomException',
             $error->content
@@ -2767,7 +2769,7 @@ JSON);
                 'FailureException.php'
             ] as $name) {
                 $file = $this->findFile($files, $name);
-                self::assertNotNull($file);
+                self::assertInstanceOf(GeneratedFile::class, $file);
                 $file->writeToDisk($outputDir);
                 require $file->path;
             }
@@ -2871,7 +2873,7 @@ JSON);
                 'ConflictException.php'
             ] as $name) {
                 $file = $this->findFile($files, $name);
-                self::assertNotNull($file);
+                self::assertInstanceOf(GeneratedFile::class, $file);
                 $file->writeToDisk($outputDir);
                 require $file->path;
             }
@@ -3024,7 +3026,7 @@ JSON);
                 'FailureException.php'
             ] as $name) {
                 $file = $this->findFile($files, $name);
-                self::assertNotNull($file);
+                self::assertInstanceOf(GeneratedFile::class, $file);
                 $file->writeToDisk($outputDir);
                 require $file->path;
             }

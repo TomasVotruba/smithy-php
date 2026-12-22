@@ -744,7 +744,8 @@ final class SchemasGeneratorTest extends TestCase
             return;
         }
 
-        self::assertNotNull(
+        self::assertInstanceOf(
+            Schema::class,
             $target,
             "Inline {$kind} is missing from target {$containerId}."
         );
