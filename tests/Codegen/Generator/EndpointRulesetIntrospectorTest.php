@@ -12,6 +12,7 @@ namespace Smithy\Tests\Codegen\Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Smithy\Codegen\Generator\EndpointRulesetIntrospector;
+use Smithy\Codegen\Generator\EndpointRulesetParameter;
 use Smithy\Codegen\Model\SmithyModel;
 
 final class EndpointRulesetIntrospectorTest extends TestCase
@@ -260,7 +261,7 @@ final class EndpointRulesetIntrospectorTest extends TestCase
         );
 
         $extra = $introspector->extraParameters('smithy.example#Svc');
-        $names = array_map(static fn($p) => $p->pascalName, $extra);
+        $names = array_map(static fn(EndpointRulesetParameter $p): string => $p->pascalName, $extra);
 
         $this->assertSame(['Alpha', 'Beta', 'Gamma'], $names);
     }

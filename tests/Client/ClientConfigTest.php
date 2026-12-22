@@ -564,7 +564,7 @@ final class ClientConfigTest extends TestCase
 
         // New has NoAuth + the appended custom scheme.
         $ids = \array_map(
-            fn(AuthSchemeInterface $s) => $s->getSchemeId(),
+            fn(AuthSchemeInterface $s): string => $s->getSchemeId(),
             $new->supportedAuthSchemes
         );
         $this->assertContains(NoAuthScheme::ID, $ids);
@@ -580,7 +580,7 @@ final class ClientConfigTest extends TestCase
 
         // Constructor re-adds NoAuthScheme even when replacing wholesale.
         $ids = \array_map(
-            fn(AuthSchemeInterface $s) => $s->getSchemeId(),
+            fn(AuthSchemeInterface $s): string => $s->getSchemeId(),
             $new->supportedAuthSchemes
         );
         $this->assertContains(NoAuthScheme::ID, $ids);
@@ -699,24 +699,24 @@ final class ClientConfigTest extends TestCase
     {
         yield 'retryStrategy' => [
             'retryStrategy',
-            static fn() => NoRetryStrategy::instance(),
+            static fn(): NoRetryStrategy => NoRetryStrategy::instance(),
             'withRetryStrategy'
         ];
         yield 'authSchemeResolver' => [
             'authSchemeResolver',
-            static fn() => new AuthSchemeResolver(),
+            static fn(): AuthSchemeResolver => new AuthSchemeResolver(),
             'withAuthSchemeResolver'
         ];
         yield 'protocolResolver' => [
             'protocolResolver',
-            static fn() => new ProtocolResolver([
+            static fn(): ProtocolResolver => new ProtocolResolver([
                 FakeProtocol::ID => FakeServiceProtocolFixture::class
             ]),
             'withProtocolResolver'
         ];
         yield 'protocol' => [
             'protocol',
-            static fn() => new FakeProtocol(),
+            static fn(): FakeProtocol => new FakeProtocol(),
             'withProtocol'
         ];
     }

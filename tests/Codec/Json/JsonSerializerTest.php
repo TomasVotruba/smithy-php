@@ -112,7 +112,7 @@ final class JsonSerializerTest extends TestCase
     {
         $serializer = new JsonSerializer();
         // Filtering a list leaves gaps in its keys.
-        $items = \array_filter(['a', 'b', 'c'], static fn ($v) => $v !== 'b');
+        $items = \array_filter(['a', 'b', 'c'], static fn (string $v): bool => $v !== 'b');
 
         // The gap in the keys makes this array a non-list at runtime.
         $serializer->serializeList(

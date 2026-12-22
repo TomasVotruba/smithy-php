@@ -23,6 +23,7 @@ use Smithy\Core\Endpoint\Endpoint;
 use Smithy\Core\Serde\Schema;
 use Smithy\Core\Shape\OperationInterface;
 use Smithy\Core\Shape\ShapeType;
+use Smithy\Core\Transport\TransportRequestInterface;
 use Smithy\Http\Message\{
     AsyncRequestStream,
     AsyncRequestStreamInterface,
@@ -359,7 +360,7 @@ final class RequestCompressionInterceptorTest extends TestCase
         );
 
         $results = $eventLoop->run([
-            fn() => (new RequestCompressionInterceptor())
+            fn(): TransportRequestInterface => (new RequestCompressionInterceptor())
                 ->modifyBeforeRetryLoop(self::requestContext(
                     $this->operation(
                         [Schema::T_REQUEST_COMPRESSION => ['gzip']],
@@ -410,7 +411,7 @@ final class RequestCompressionInterceptorTest extends TestCase
         );
 
         $results = $eventLoop->run([
-            fn() => (new RequestCompressionInterceptor())
+            fn(): TransportRequestInterface => (new RequestCompressionInterceptor())
                 ->modifyBeforeRetryLoop(self::requestContext(
                     $this->operation(
                         [Schema::T_REQUEST_COMPRESSION => ['gzip']],

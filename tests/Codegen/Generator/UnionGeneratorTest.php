@@ -47,7 +47,7 @@ final class UnionGeneratorTest extends TestCase
 
         $files = $generator->generate('smithy.example#Payload');
 
-        $paths = array_map(static fn(GeneratedFile $f) => $f->path, $files);
+        $paths = array_map(static fn(GeneratedFile $f): string => $f->path, $files);
         // Base class + one file per modeled variant. An `Unknown` catch-all
         // variant may also be emitted for forward-compatibility.
         $this->assertContains(

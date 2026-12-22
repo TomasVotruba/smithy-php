@@ -31,7 +31,10 @@ use Smithy\Http\Client\Configuration\{
     HTTPVersionPolicy,
     TLSConfiguration
 };
-use Smithy\Http\Client\Connection\RequestContext;
+use Smithy\Http\Client\Connection\{
+    ExchangeInterface,
+    RequestContext
+};
 use Smithy\Http\Client\Curl\CurlConnectionManager;
 use Smithy\Http\Client\Exception\{
     ConnectionAcquireTimeoutException,
@@ -112,7 +115,7 @@ final class CurlClientTest extends TestCase
 
         try {
             Async::all(
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 5.0)
                 )
@@ -142,7 +145,7 @@ final class CurlClientTest extends TestCase
 
         try {
             Async::all(
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 5.0)
                 )
@@ -173,7 +176,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $responses = $eventLoop->run([
-                static fn() => $client->sendRequest($request)
+                static fn(): ResponseInterface => $client->sendRequest($request)
             ]);
         } finally {
             $server->stop();
@@ -949,18 +952,18 @@ final class CurlClientTest extends TestCase
     {
         $server = ConcurrentServerFixture::start();
         $client = new CurlClient();
-        $request = static fn() => new Request(
+        $request = static fn(): Request => new Request(
             'GET',
             $server->endpoint() . '/slow'
         );
 
         try {
             $responses = Async::all(
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request(),
                     new HttpRequestOptions(timeout: 5.0)
                 ),
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request(),
                     new HttpRequestOptions(timeout: 5.0)
                 )
@@ -1309,7 +1312,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 1.0)
                 ),
@@ -1477,11 +1480,11 @@ final class CurlClientTest extends TestCase
 
         try {
             $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $activeRequest,
                     new HttpRequestOptions(timeout: 1.0)
                 ),
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $queuedRequest,
                     new HttpRequestOptions(
                         timeout: 1.0,
@@ -1525,7 +1528,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(
                         timeout: 1.0,
@@ -1566,7 +1569,7 @@ final class CurlClientTest extends TestCase
         );
         try {
             $results = $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 1.0)
                 ),
@@ -1607,7 +1610,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $results = $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 1.0)
                 ),
@@ -1645,7 +1648,7 @@ final class CurlClientTest extends TestCase
         );
         try {
             $results = $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 1.0)
                 ),
@@ -1685,7 +1688,7 @@ final class CurlClientTest extends TestCase
         );
         try {
             $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 1.0)
                 ),
@@ -1730,7 +1733,7 @@ final class CurlClientTest extends TestCase
         );
         try {
             $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 1.0)
                 ),
@@ -1770,7 +1773,7 @@ final class CurlClientTest extends TestCase
         );
         try {
             $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 1.0)
                 ),
@@ -1810,7 +1813,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(
                         timeout: 1.0,
@@ -2957,7 +2960,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $responses = Async::all(
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     new Request(
                         'GET',
                         $server->endpoint() . '/download'
@@ -2990,7 +2993,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $responses = Async::all(
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     new Request(
                         'GET',
                         $server->endpoint() . '/download'
@@ -3023,7 +3026,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $responses = Async::all(
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     new Request(
                         'GET',
                         $server->endpoint() . '/download'
@@ -3057,7 +3060,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $responses = Async::all(
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     new Request(
                         'GET',
                         $server->endpoint() . '/download'
@@ -3435,7 +3438,7 @@ final class CurlClientTest extends TestCase
         );
 
         try {
-            Async::all(static fn() => $client->sendRequest($request));
+            Async::all(static fn(): ResponseInterface => $client->sendRequest($request));
             $this->fail('Expected the request to time out.');
         } catch (HttpException $e) {
             $this->assertStringContainsString('cURL error', $e->getMessage());
@@ -3459,7 +3462,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $responses = Async::all(
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(timeout: 1.0)
                 )
@@ -3580,7 +3583,7 @@ final class CurlClientTest extends TestCase
                 RequestContext $requestContext,
                 ConnectConfiguration $connectConfig,
                 ?CancellationInterface $cancellation
-            ) => $inner->lease(
+            ): ExchangeInterface => $inner->lease(
                 $requestContext,
                 $connectConfig,
                 $cancellation

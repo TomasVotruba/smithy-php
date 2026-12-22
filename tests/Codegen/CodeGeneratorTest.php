@@ -53,7 +53,7 @@ final class CodeGeneratorTest extends TestCase
         // Plus unions: Payload
         // Minus: Event (mixin), HumanList (list), OrderId (string), prelude
         // shapes
-        $fileNames = array_map(fn($f) => basename($f->path), $files);
+        $fileNames = array_map(fn(GeneratedFile $f): string => basename($f->path), $files);
 
         $this->assertContains('Human.php', $fileNames);
         $this->assertContains('Parents.php', $fileNames);

@@ -186,9 +186,9 @@ final class HttpRequestOverrideTest extends TestCase
     public function testInvalidTimeoutFailsLikeFromValue(): void
     {
         $this->assertSameError(
-            static fn() => (new HttpRequestOverride(timeout: -1.0))
+            static fn(): ?HttpRequestOptions => (new HttpRequestOverride(timeout: -1.0))
                 ->resolveHttpOptions(new HttpRequestOptions()),
-            static fn() => HttpRequestOverride::fromValue(['timeout' => -1.0])
+            static fn(): ?HttpRequestOptions => HttpRequestOverride::fromValue(['timeout' => -1.0])
                 ->resolveHttpOptions(new HttpRequestOptions())
         );
     }
@@ -281,8 +281,8 @@ final class HttpRequestOverrideTest extends TestCase
     private function assertSameHeaderError(mixed $headers): void
     {
         $this->assertSameError(
-            static fn() => new HttpRequestOverride(headers: $headers),
-            static fn() => HttpRequestOverride::fromValue([
+            static fn(): HttpRequestOverride => new HttpRequestOverride(headers: $headers),
+            static fn(): HttpRequestOverride => HttpRequestOverride::fromValue([
                 'headers' => $headers
             ])
         );

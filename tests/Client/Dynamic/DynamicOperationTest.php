@@ -78,7 +78,7 @@ final class DynamicOperationTest extends TestCase
         self::assertSame(
             ['example#ServiceFailure', 'example#Failure'],
             \array_map(
-                static fn($error): string => $error->id,
+                static fn(Schema $error): string => $error->id,
                 $schemas
             )
         );

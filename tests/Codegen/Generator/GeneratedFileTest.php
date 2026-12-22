@@ -92,7 +92,7 @@ final class GeneratedFileTest extends TestCase
         $blocker = tempnam(sys_get_temp_dir(), 'smithy-blocker-');
         $path = $blocker . '/inside/File.php';
 
-        set_error_handler(static fn() => true, E_WARNING);
+        set_error_handler(static fn(): bool => true, E_WARNING);
         try {
             $this->expectException(\RuntimeException::class);
             $this->expectExceptionMessageMatches(

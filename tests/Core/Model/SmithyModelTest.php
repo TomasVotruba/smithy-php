@@ -78,7 +78,7 @@ final class SmithyModelTest extends TestCase
             static fn(
                 int $severity,
                 string $message
-            ) => throw new \ErrorException($message, 0, $severity)
+            ): never => throw new \ErrorException($message, 0, $severity)
         );
 
         try {

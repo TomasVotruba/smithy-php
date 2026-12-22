@@ -116,7 +116,7 @@ final class InterceptorChainTest extends TestCase
         $calls = new \ArrayObject();
         $duplicator = new DuplicatingCallInterceptorFixture();
         $inner = $this->callWrapper('inner', $calls);
-        $terminal = function (InputContext $ctx) use ($calls) {
+        $terminal = function (InputContext $ctx) use ($calls): FakeOutput {
             $calls[] = 'call';
 
             return new FakeOutput();
@@ -775,7 +775,7 @@ final class InterceptorChainTest extends TestCase
             function (RequestContext $ctx) use (
                 $firstRequest,
                 $secondRequest
-            ) {
+            ): TransportRequestInterface {
                 self::assertSame($firstRequest, $ctx->request);
 
                 return $secondRequest;
@@ -796,7 +796,7 @@ final class InterceptorChainTest extends TestCase
             function (
                 OutputContext $ctx,
                 ?\Throwable $error
-            ) use ($firstOutput, $expectedError) {
+            ) use ($firstOutput, $expectedError): FakeOutput {
                 self::assertSame($expectedError, $error);
 
                 return $firstOutput;
@@ -809,7 +809,7 @@ final class InterceptorChainTest extends TestCase
             ) use (
                 $firstOutput,
                 $secondOutput
-            ) {
+            ): FakeOutput {
                 self::assertSame($firstOutput, $ctx->output);
                 self::assertNull($error);
 

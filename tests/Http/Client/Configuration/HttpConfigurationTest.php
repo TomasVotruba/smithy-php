@@ -74,25 +74,25 @@ final class HttpConfigurationTest extends TestCase
     {
         return [
             'zero concurrency' => [
-                static fn() => new ConnectionManagerConfiguration(
+                static fn(): ConnectionManagerConfiguration => new ConnectionManagerConfiguration(
                     maxConcurrency: 0
                 ),
                 'Maximum concurrency must be at least 1.'
             ],
             'negative per-host idle limit' => [
-                static fn() => new ConnectionManagerConfiguration(
+                static fn(): ConnectionManagerConfiguration => new ConnectionManagerConfiguration(
                     maxIdlePerHost: -1
                 ),
                 'Idle connection limits must be non-negative.'
             ],
             'negative total idle limit' => [
-                static fn() => new ConnectionManagerConfiguration(
+                static fn(): ConnectionManagerConfiguration => new ConnectionManagerConfiguration(
                     maxIdleTotal: -1
                 ),
                 'Idle connection limits must be non-negative.'
             ],
             'total below per-host idle limit' => [
-                static fn() => new ConnectionManagerConfiguration(
+                static fn(): ConnectionManagerConfiguration => new ConnectionManagerConfiguration(
                     maxIdlePerHost: 2,
                     maxIdleTotal: 1
                 ),
@@ -100,26 +100,26 @@ final class HttpConfigurationTest extends TestCase
                     . 'or equal to the per-host limit.'
             ],
             'zero idle timeout' => [
-                static fn() => new ConnectionManagerConfiguration(
+                static fn(): ConnectionManagerConfiguration => new ConnectionManagerConfiguration(
                     idleTimeout: 0.0
                 ),
                 'Idle timeout must be finite and positive.'
             ],
             'infinite idle timeout' => [
-                static fn() => new ConnectionManagerConfiguration(
+                static fn(): ConnectionManagerConfiguration => new ConnectionManagerConfiguration(
                     idleTimeout: \INF
                 ),
                 'Idle timeout must be finite and positive.'
             ],
             'negative acquisition timeout' => [
-                static fn() => new ConnectionManagerConfiguration(
+                static fn(): ConnectionManagerConfiguration => new ConnectionManagerConfiguration(
                     connectionAcquireTimeout: -1.0
                 ),
                 'Connection acquisition timeout must be finite and '
                     . 'non-negative.'
             ],
             'infinite acquisition timeout' => [
-                static fn() => new ConnectionManagerConfiguration(
+                static fn(): ConnectionManagerConfiguration => new ConnectionManagerConfiguration(
                     connectionAcquireTimeout: \INF
                 ),
                 'Connection acquisition timeout must be finite and '
