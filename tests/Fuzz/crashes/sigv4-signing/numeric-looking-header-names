@@ -1,0 +1,4 @@
+GET https://example.amazonaws.com/
+host: example.amazonaws.com
+.1: a
+.10: b

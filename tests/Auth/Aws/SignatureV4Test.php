@@ -606,6 +606,52 @@ final class SignatureV4Test extends TestCase
         );
     }
 
+    /**
+     * @return array<string, array{0: string, 1: string}>
+     */
+    public static function numericLookingHeaderNameProvider(): array
+    {
+        return [
+            'decimal names' => ['.1', '.10'],
+            'exponent names' => ['1e01', '1e1'],
+        ];
+    }
+
+    #[DataProvider('numericLookingHeaderNameProvider')]
+    public function testSortsHeaderNamesByBytes(
+        string $first,
+        string $second
+    ): void
+    {
+        $forward = $this->signRequest(
+            new Request('GET', 'https://example.amazonaws.com/', [
+                'Host' => 'example.amazonaws.com',
+                $first => 'a',
+                $second => 'b',
+            ]),
+            $this->creds(),
+            ['timestamp' => self::TIMESTAMP],
+        );
+        $reversed = $this->signRequest(
+            new Request('GET', 'https://example.amazonaws.com/', [
+                'Host' => 'example.amazonaws.com',
+                $second => 'b',
+                $first => 'a',
+            ]),
+            $this->creds(),
+            ['timestamp' => self::TIMESTAMP],
+        );
+
+        $this->assertSame(
+            $forward->getHeaderLine('Authorization'),
+            $reversed->getHeaderLine('Authorization')
+        );
+        $this->assertStringContainsString(
+            "SignedHeaders={$first};{$second};host;",
+            $forward->getHeaderLine('Authorization')
+        );
+    }
+
     public function testSignsQueryWithBracketedKeys(): void
     {
         $this->assertMatchesRegularExpression(
