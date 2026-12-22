@@ -37,6 +37,7 @@ use Smithy\Core\Transport\{
     TransportRequestInterface,
     TransportResponseInterface
 };
+use Smithy\Core\Serde\SerializableStructInterface;
 use Smithy\Core\Shape\OperationInterface;
 use Smithy\Http\Message\{
     HttpTransportRequest,
@@ -322,7 +323,7 @@ final class InterceptorChainTest extends TestCase
         $inputTwo = new FakeInput('two');
         $first->method('modifyBeforeSerialization')->willReturn($inputOne);
         $second->method('modifyBeforeSerialization')->willReturnCallback(
-            function (InputContext $ctx) use ($inputOne, $inputTwo) {
+            function (InputContext $ctx) use ($inputOne, $inputTwo): SerializableStructInterface {
                 self::assertSame($inputOne, $ctx->input);
 
                 return $inputTwo;
@@ -372,7 +373,7 @@ final class InterceptorChainTest extends TestCase
         $first->method('modifyBeforeDeserialization')
             ->willReturn($responseOne);
         $second->method('modifyBeforeDeserialization')->willReturnCallback(
-            function (ResponseContext $ctx) use ($responseOne, $responseTwo) {
+            function (ResponseContext $ctx) use ($responseOne, $responseTwo): TransportResponseInterface {
                 self::assertSame($responseOne, $ctx->response);
 
                 return $responseTwo;
