@@ -285,7 +285,7 @@ final class CodegenIntegrationTest extends TestCase
 
         $this->assertSame('Sam', \get_object_vars($human)['integratedName']);
         $this->assertInstanceOf(\ArrayAccess::class, $human);
-        $this->assertTrue(isset($human['name']));
+        $this->assertArrayHasKey('name', $human);
         $this->assertSame('Sam', $human['name']);
     }
 
