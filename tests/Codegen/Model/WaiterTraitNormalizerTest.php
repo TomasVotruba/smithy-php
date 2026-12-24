@@ -476,9 +476,6 @@ final class WaiterTraitNormalizerTest extends TestCase
         );
     }
 
-    /**
-     * @param mixed $waiters
-     */
     private function model(
         mixed $waiters,
         bool $hasOutput = true,

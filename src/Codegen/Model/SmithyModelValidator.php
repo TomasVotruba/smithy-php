@@ -53,8 +53,6 @@ final class SmithyModelValidator
      * Validate a decoded Smithy JSON AST.
      *
      * @param array<string, mixed> $model
-     *
-     * @return void
      */
     public static function validate(array $model): void
     {
@@ -84,8 +82,6 @@ final class SmithyModelValidator
 
     /**
      * @param array<string, mixed> $shape
-     *
-     * @return void
      */
     private static function validateShape(string $shapeId, array $shape): void
     {
@@ -179,9 +175,6 @@ final class SmithyModelValidator
         }
     }
 
-    /**
-     * @return void
-     */
     private static function validateMembers(
         string $shapeId,
         mixed $members
@@ -208,9 +201,6 @@ final class SmithyModelValidator
         }
     }
 
-    /**
-     * @return void
-     */
     private static function validateEnumMembers(
         string $shapeId,
         mixed $members
@@ -253,9 +243,6 @@ final class SmithyModelValidator
         }
     }
 
-    /**
-     * @return void
-     */
     private static function validateMemberDefinition(
         mixed $member,
         string $context
@@ -273,8 +260,6 @@ final class SmithyModelValidator
 
     /**
      * @param array<string, mixed> $shape
-     *
-     * @return void
      */
     private static function validateResource(
         string $shapeId,
@@ -325,9 +310,6 @@ final class SmithyModelValidator
         }
     }
 
-    /**
-     * @return void
-     */
     private static function validateReferences(
         mixed $references,
         string $context
@@ -344,9 +326,6 @@ final class SmithyModelValidator
         }
     }
 
-    /**
-     * @return void
-     */
     private static function validateOptionalReference(
         mixed $reference,
         string $context
@@ -359,9 +338,6 @@ final class SmithyModelValidator
         self::validateRequiredReference($reference, $context);
     }
 
-    /**
-     * @return void
-     */
     private static function validateRequiredReference(
         mixed $reference,
         string $context
@@ -379,9 +355,6 @@ final class SmithyModelValidator
         self::requireShapeId($reference['target'], "target in {$context}");
     }
 
-    /**
-     * @return void
-     */
     private static function validateTraits(mixed $traits, string $context): void
     {
         if (!\is_array($traits)) {
@@ -401,9 +374,6 @@ final class SmithyModelValidator
         }
     }
 
-    /**
-     * @return void
-     */
     private static function validateRenames(
         string $shapeId,
         mixed $renames
@@ -433,9 +403,6 @@ final class SmithyModelValidator
         }
     }
 
-    /**
-     * @return void
-     */
     private static function requireShapeId(
         string $shapeId,
         string $context

@@ -101,8 +101,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a boolean member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeBoolean(Schema $schema, bool $value, int $idx): void
     {
@@ -111,8 +109,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize an integer member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeInteger(Schema $schema, int $value, int $idx): void
     {
@@ -121,8 +117,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a floating-point member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeFloat(Schema $schema, float $value, int $idx): void
     {
@@ -138,8 +132,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a big-integer member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeBigInteger(Schema $schema, BigInteger $value, int $idx): void
     {
@@ -148,8 +140,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a big-decimal member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeBigDecimal(Schema $schema, BigDecimal $value, int $idx): void
     {
@@ -158,8 +148,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a string member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeString(Schema $schema, string $value, int $idx): void
     {
@@ -170,8 +158,6 @@ final class JsonSerializer implements ShapeSerializerInterface
      * Serialize a blob member into the current JSON frame.
      *
      * Streams are read in full with `(string)`, which rewinds seekable streams.
-     *
-     * @return void
      */
     public function serializeBlob(
         Schema $schema,
@@ -186,8 +172,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a timestamp member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeTimestamp(Schema $schema, float $value, int $idx): void
     {
@@ -198,8 +182,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a list member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeList(Schema $schema, array $list, int $idx): void
     {
@@ -208,8 +190,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a map member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeMap(Schema $schema, array $map, int $idx): void
     {
@@ -218,8 +198,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a structure member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeStruct(
         Schema $schema,
@@ -235,8 +213,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Begin a structure frame for indexed member writes.
-     *
-     * @return void
      */
     public function beginStruct(Schema $schema, int $idx): void
     {
@@ -272,8 +248,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * End the current structure frame.
-     *
-     * @return void
      */
     public function endStruct(): void
     {
@@ -310,8 +284,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a union member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeUnion(Schema $schema, mixed $union, int $idx): void
     {
@@ -325,8 +297,6 @@ final class JsonSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a document member into the current JSON frame.
-     *
-     * @return void
      */
     public function serializeDocument(
         Schema $schema,
@@ -346,8 +316,6 @@ final class JsonSerializer implements ShapeSerializerInterface
      * Reset this serializer for reuse.
      *
      * @internal Called by {@see JsonCodec} and {@see JsonSerializer}.
-     *
-     * @return void
      */
     public function reset(): void
     {

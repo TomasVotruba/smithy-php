@@ -48,8 +48,6 @@ final class HttpBindingSerializer implements ShapeSerializerInterface
     private array $labels = [];
     /**
      * Captured `@httpPayload` value.
-     *
-     * @var mixed
      */
     private mixed $payload = null;
     private bool $hasPayload = false;
@@ -461,8 +459,6 @@ final class HttpBindingSerializer implements ShapeSerializerInterface
      * `HttpBindingSerializer` reference (e.g. the document serialization
      * path) can open a nested struct in the body without reaching past the
      * binding layer.
-     *
-     * @return void
      */
     public function beginStruct(Schema $schema, int $idx): void
     {
@@ -472,8 +468,6 @@ final class HttpBindingSerializer implements ShapeSerializerInterface
     /**
      * Forward to the codec's matching `endStruct` for the frame opened
      * via {@see beginStruct}.
-     *
-     * @return void
      */
     public function endStruct(): void
     {
@@ -581,8 +575,6 @@ final class HttpBindingSerializer implements ShapeSerializerInterface
 
     /**
      * Append an encoded query name and raw value.
-     *
-     * @return void
      */
     public function writeQueryPair(string $name, string $value): void
     {

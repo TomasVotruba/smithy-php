@@ -78,8 +78,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Discard buffered bytes and abort active production.
-     *
-     * @return void
      */
     public function close(): void
     {
@@ -138,7 +136,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
     /**
      * Reject attempts to seek the response.
      *
-     * @return void
      * @throws \RuntimeException Always.
      */
     public function seek(int $offset, int $whence = SEEK_SET): void
@@ -151,7 +148,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
     /**
      * Reject attempts to rewind the response.
      *
-     * @return void
      * @throws \RuntimeException Always.
      */
     public function rewind(): void
@@ -267,8 +263,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Discard unread bytes and wait for active production to complete.
-     *
-     * @return void
      */
     public function discard(): void
     {
@@ -412,8 +406,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Mark response production as complete.
-     *
-     * @return void
      */
     public function end(): void
     {
@@ -422,8 +414,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Fail reads after already-buffered bytes are consumed.
-     *
-     * @return void
      */
     public function fail(\Throwable $failure): void
     {
@@ -440,8 +430,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Suspend until data, EOF, failure, or closure becomes observable.
-     *
-     * @return void
      */
     private function awaitReadable(): void
     {
@@ -473,8 +461,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Suspend until production reaches a terminal state.
-     *
-     * @return void
      */
     private function awaitTerminal(): void
     {
@@ -503,8 +489,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Resume a suspended reader.
-     *
-     * @return void
      */
     private function wakeReader(): void
     {
@@ -515,8 +499,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Resume readers and discard waiters.
-     *
-     * @return void
      */
     private function wakeWaiters(): void
     {
@@ -528,8 +510,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Notify a blocked producer once its retained chunk can fit.
-     *
-     * @return void
      */
     private function notifySpaceAvailable(): void
     {
@@ -553,8 +533,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Mark normal transport completion and wake waiters.
-     *
-     * @return void
      */
     private function markEnded(): void
     {
@@ -571,8 +549,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Mark transport failure and wake waiters.
-     *
-     * @return void
      */
     private function markFailed(\Throwable $failure): void
     {
@@ -590,8 +566,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Mark closure, discard queued bytes, and abort active production.
-     *
-     * @return void
      */
     private function markClosed(): void
     {
@@ -615,8 +589,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Release all queued and partially consumed response bytes.
-     *
-     * @return void
      */
     private function clearBuffer(): void
     {
@@ -628,8 +600,6 @@ final class StreamingResponseStream implements ResponseStreamInterface
 
     /**
      * Reject operations after closure.
-     *
-     * @return void
      */
     private function ensureReadable(): void
     {

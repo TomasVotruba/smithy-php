@@ -39,8 +39,6 @@ interface SerializableStructInterface extends SerializableShapeInterface
      *
      * @param ShapeSerializerInterface $serializer Codec-supplied writer to push non-null members
      *                                 into.
-     *
-     * @return void
      */
     public function serializeMembers(ShapeSerializerInterface $serializer): void;
 

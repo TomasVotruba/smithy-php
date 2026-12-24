@@ -36,8 +36,6 @@ final class RequestContext
 
     /**
      * Replace the mutable request value in this context.
-     *
-     * @return void
      */
     public function replaceRequest(TransportRequestInterface $request): void
     {

@@ -140,8 +140,6 @@ final class SampleStruct implements SerializableStructInterface
 
     /**
      * Serialize populated members.
-     *
-     * @return void
      */
     public function serializeMembers(ShapeSerializerInterface $serializer): void
     {

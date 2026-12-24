@@ -42,8 +42,6 @@ interface EventLoopInterface
      * Delay the current flow.
      *
      * Suspend through the event loop rather than blocking the process.
-     *
-     * @return void
      */
     public function delay(float $seconds): void;
 
@@ -58,8 +56,6 @@ interface EventLoopInterface
 
     /**
      * Cancel a scheduled callback.
-     *
-     * @return void
      */
     public function cancel(string $callbackId): void;
 
@@ -67,8 +63,6 @@ interface EventLoopInterface
      * Schedule a callback to run on the next tick of the event loop.
      *
      * @param callable(): void $callback
-     *
-     * @return void
      */
     public function defer(callable $callback): void;
 }

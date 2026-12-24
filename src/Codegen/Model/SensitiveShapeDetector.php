@@ -103,8 +103,6 @@ final class SensitiveShapeDetector
     /**
      * @param array<string, array<string, true>> $dependents
      * @param array<string, mixed> $member
-     *
-     * @return void
      */
     private function indexMember(
         array &$dependents,
@@ -128,8 +126,6 @@ final class SensitiveShapeDetector
 
     /**
      * @param array<string, array<string, true>> $dependents
-     *
-     * @return void
      */
     private function addDependency(
         array &$dependents,

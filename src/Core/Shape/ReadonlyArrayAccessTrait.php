@@ -60,7 +60,6 @@ trait ReadonlyArrayAccessTrait
      * Reject writes through array syntax.
      *
      * @throws \BadMethodCallException Always. The trait blocks mutation.
-     * @return void
      */
     public function offsetSet(mixed $offset, mixed $value): void
     {
@@ -74,7 +73,6 @@ trait ReadonlyArrayAccessTrait
      * Reject unsets through array syntax.
      *
      * @throws \BadMethodCallException Always. The trait blocks mutation.
-     * @return void
      */
     public function offsetUnset(mixed $offset): void
     {

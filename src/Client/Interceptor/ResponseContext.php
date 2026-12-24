@@ -39,8 +39,6 @@ final class ResponseContext
 
     /**
      * Replace the mutable response value in this context.
-     *
-     * @return void
      */
     public function replaceResponse(TransportResponseInterface $response): void
     {

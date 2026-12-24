@@ -153,8 +153,6 @@ abstract class HttpErrorDeserializer
      * Deserialize modeled members from the parsed error payload.
      *
      * @param array<int, mixed> $members Positional member values.
-     *
-     * @return void
      */
     protected function deserializeMembers(
         Schema $schema,

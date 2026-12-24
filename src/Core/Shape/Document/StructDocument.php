@@ -180,8 +180,6 @@ final class StructDocument extends AbstractDocument
 
     /**
      * Serialize every present member.
-     *
-     * @return void
      */
     public function serializeMembers(
         ShapeSerializerInterface $serializer
@@ -247,8 +245,6 @@ final class StructDocument extends AbstractDocument
 
     /**
      * Dispatch into {@see ShapeSerializerInterface::serializeStruct()}.
-     *
-     * @return void
      */
     public function serialize(
         ShapeSerializerInterface $serializer,

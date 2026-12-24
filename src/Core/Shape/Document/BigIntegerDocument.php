@@ -68,8 +68,6 @@ final class BigIntegerDocument extends AbstractDocument
 
     /**
      * Dispatch into {@see ShapeSerializerInterface::serializeBigInteger()}.
-     *
-     * @return void
      */
     public function serialize(ShapeSerializerInterface $serializer, int $idx): void
     {

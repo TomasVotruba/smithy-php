@@ -47,8 +47,6 @@ final class PhpCodeWriter
      *
      * @param string $fqcn Fully-qualified class name
      * @param string|null $alias Optional alias
-     *
-     * @return void
      */
     public function addImport(string $fqcn, ?string $alias = null): void
     {
@@ -485,8 +483,6 @@ final class PhpCodeWriter
 
     /**
      * Reset the writer state.
-     *
-     * @return void
      */
     public function reset(): void
     {

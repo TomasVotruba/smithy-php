@@ -54,23 +54,17 @@ interface ConnectionManagerInterface
      * The exchange returns to the FIFO pool when healthy and capacity
      * exists. Unhealthy exchanges and exchanges over pool capacity are
      * closed.
-     *
-     * @return void
      */
     public function release(ExchangeInterface $exchange): void;
 
     /**
      * Remove and close pooled exchanges that have been idle longer than
      * the idle timeout.
-     *
-     * @return void
      */
     public function prune(): void;
 
     /**
      * Close pooled exchanges and reset the pools.
-     *
-     * @return void
      */
     public function clear(): void;
 

@@ -52,9 +52,6 @@ final class EndpointRulesetParameterTest extends TestCase
         );
     }
 
-    /**
-     * @param mixed $default
-     */
     #[\PHPUnit\Framework\Attributes\DataProvider('defaultValueVariants')]
     public function testConstructorPreservesRawDefaultValue(mixed $default): void
     {

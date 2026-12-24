@@ -90,7 +90,6 @@ final class SchemasGenerator
      * Generate the Schemas class containing all schema objects for the service.
      *
      * @param array<string, true> $serviceClosure All shape IDs to generate schemas for
-     * @return GeneratedFile
      */
     public function generate(array $serviceClosure): GeneratedFile
     {

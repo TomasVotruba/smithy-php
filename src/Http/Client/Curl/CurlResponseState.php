@@ -128,8 +128,6 @@ final class CurlResponseState
 
     /**
      * Attach a lazily created streamed response body.
-     *
-     * @return void
      */
     public function activateStreamingBody(StreamingResponseStream $body): void
     {
@@ -170,8 +168,6 @@ final class CurlResponseState
 
     /**
      * Transfer strong ownership of the response body to the caller.
-     *
-     * @return void
      */
     public function releaseBodyOwnership(): void
     {
@@ -185,8 +181,6 @@ final class CurlResponseState
 
     /**
      * Start or reset the response read inactivity timer.
-     *
-     * @return void
      */
     public function recordReadActivity(): void
     {
@@ -383,8 +377,6 @@ final class CurlResponseState
 
     /**
      * Complete response trailers after a successful transfer.
-     *
-     * @return void
      */
     public function completeTrailers(): void
     {
@@ -395,8 +387,6 @@ final class CurlResponseState
 
     /**
      * Fail response trailers after an unsuccessful transfer.
-     *
-     * @return void
      */
     public function failTrailers(\Throwable $failure): void
     {
@@ -407,8 +397,6 @@ final class CurlResponseState
      * Append one field while preserving its first observed casing.
      *
      * @param array<string, array{0: string, 1: list<string>}> $headers
-     *
-     * @return void
      */
     private function appendHeader(
         array &$headers,
@@ -426,8 +414,6 @@ final class CurlResponseState
 
     /**
      * Remove encoded representation metadata after cURL decodes the body.
-     *
-     * @return void
      */
     private function normalizeDecodedHeaders(): void
     {

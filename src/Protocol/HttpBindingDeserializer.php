@@ -81,8 +81,6 @@ final class HttpBindingDeserializer implements ShapeDeserializerInterface
 
     /**
      * Deserialize an HTTP-bound output shape.
-     *
-     * @return void
      */
     public function deserialize(Schema $schema, array &$members): void
     {

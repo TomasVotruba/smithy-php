@@ -67,8 +67,6 @@ final class BigDecimalDocument extends AbstractDocument
 
     /**
      * Dispatch into {@see ShapeSerializerInterface::serializeBigDecimal()}.
-     *
-     * @return void
      */
     public function serialize(ShapeSerializerInterface $serializer, int $idx): void
     {

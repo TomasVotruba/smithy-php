@@ -34,7 +34,6 @@ final class ServiceGenerator
      * Generate the service class.
      *
      * @param string $shapeId Fully-qualified service shape ID
-     * @return GeneratedFile
      */
     public function generate(
         string $shapeId,

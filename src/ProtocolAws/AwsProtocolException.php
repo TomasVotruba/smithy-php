@@ -29,8 +29,6 @@ class AwsProtocolException extends ApiException implements
 
     /**
      * Create an AWS protocol error with response metadata.
-     *
-     * @return void
      */
     public function __construct(
         string $message = '',

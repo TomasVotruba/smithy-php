@@ -94,8 +94,6 @@ final class MapDocument extends AbstractDocument implements DocumentSettingsAwar
 
     /**
      * Dispatch into {@see ShapeSerializerInterface::serializeMap()}.
-     *
-     * @return void
      */
     public function serialize(ShapeSerializerInterface $serializer, int $idx): void
     {

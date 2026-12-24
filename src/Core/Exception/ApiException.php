@@ -49,8 +49,6 @@ class ApiException extends \RuntimeException implements RetryInfoInterface
      *                   {@see ErrorFault::Other} when the source is neither clearly client- nor
      *                   server-side.
      * @param \Throwable|null $previous Underlying exception for chaining, if any.
-     *
-     * @return void
      */
     public function __construct(
         string $message = '',

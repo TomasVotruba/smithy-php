@@ -557,8 +557,6 @@ final class UnionGenerator
      *
      * `$schemasClass` is the name under which the file imports the
      * service-level `Schemas` class.
-     *
-     * @return void
      */
     private function writeSchemaMethod(
         PhpCodeWriter $writer,

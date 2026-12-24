@@ -49,8 +49,6 @@ final class StringRequestStream implements RequestStreamInterface
 
     /**
      * Close the stream.
-     *
-     * @return void
      */
     public function close(): void {}
 
@@ -106,8 +104,6 @@ final class StringRequestStream implements RequestStreamInterface
 
     /**
      * Seek to a stream offset.
-     *
-     * @return void
      */
     public function seek(int $offset, int $whence = SEEK_SET): void
     {
@@ -134,8 +130,6 @@ final class StringRequestStream implements RequestStreamInterface
 
     /**
      * Rewind the stream.
-     *
-     * @return void
      */
     public function rewind(): void
     {
@@ -145,8 +139,6 @@ final class StringRequestStream implements RequestStreamInterface
 
     /**
      * Rewind the stream for retry.
-     *
-     * @return void
      */
     public function rewindForRetry(): void
     {

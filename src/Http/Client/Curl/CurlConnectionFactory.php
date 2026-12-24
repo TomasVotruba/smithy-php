@@ -57,8 +57,6 @@ final class CurlConnectionFactory implements ConnectionFactoryInterface
      * These are connection establishment settings, NOT per-request
      * options. Per-request options (URL, method, headers, body) are
      * applied by CurlClient.
-     *
-     * @return void
      */
     public static function applyConnectConfiguration(
         \CurlHandle $handle,

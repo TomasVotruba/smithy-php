@@ -59,8 +59,6 @@ final class JsonDeserializer implements ShapeDeserializerInterface
      * Deserialize the parsed wire body into positional schema members.
      *
      * @param array<int, mixed> $members
-     *
-     * @return void
      */
     public function deserialize(Schema $schema, array &$members): void
     {

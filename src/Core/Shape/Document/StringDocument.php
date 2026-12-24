@@ -54,8 +54,6 @@ class StringDocument extends AbstractDocument
 
     /**
      * Dispatch into {@see ShapeSerializerInterface::serializeString()}.
-     *
-     * @return void
      */
     public function serialize(ShapeSerializerInterface $serializer, int $idx): void
     {

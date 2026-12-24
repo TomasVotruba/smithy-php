@@ -17,8 +17,6 @@ namespace Smithy\Codegen\Integration;
 final class CodegenIntegrationLoader
 {
     /**
-     * @param mixed $definitions
-     *
      * @return list<CodegenIntegrationInterface>
      */
     public function load(mixed $definitions): array

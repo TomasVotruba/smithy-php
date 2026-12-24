@@ -59,8 +59,6 @@ final class HttpBindingOutputShapeFixture implements SerializableStructInterface
 
     /**
      * Serialize the shape members to the desired wire format.
-     *
-     * @return void
      */
     public function serializeMembers(ShapeSerializerInterface $serializer): void
     {

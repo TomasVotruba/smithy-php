@@ -25,8 +25,6 @@ interface SerializableShapeInterface
      * @param ShapeSerializerInterface $serializer Encoder to write into.
      * @param int $idx Member index in the parent struct, used by codecs that route members
      *            positionally (HTTP bindings).
-     *
-     * @return void
      */
     public function serialize(ShapeSerializerInterface $serializer, int $idx): void;
 }

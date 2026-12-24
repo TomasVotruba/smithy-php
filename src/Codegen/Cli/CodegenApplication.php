@@ -190,8 +190,6 @@ final class CodegenApplication
     /**
      * @param list<string> $argv
      * @param array<string, string|true> $options
-     *
-     * @return void
      */
     private function parseLongOption(
         string $argument,
@@ -239,8 +237,6 @@ final class CodegenApplication
     /**
      * @param list<string> $argv
      * @param array<string, string|true> $options
-     *
-     * @return void
      */
     private function parseShortOption(
         string $argument,
@@ -273,8 +269,6 @@ final class CodegenApplication
 
     /**
      * @param array<string, string|true> $options
-     *
-     * @return void
      */
     private function setOption(
         array &$options,
@@ -467,9 +461,6 @@ final class CodegenApplication
         );
     }
 
-    /**
-     * @return void
-     */
     private function validateReadableFile(
         string $path,
         string $label
@@ -489,8 +480,6 @@ final class CodegenApplication
 
     /**
      * @param resource $stream
-     *
-     * @return void
      */
     private function write(mixed $stream, string $contents): void
     {

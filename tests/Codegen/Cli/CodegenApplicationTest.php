@@ -361,9 +361,6 @@ final class CodegenApplicationTest extends TestCase
         return $path;
     }
 
-    /**
-     * @return void
-     */
     private function removePath(string $path): void
     {
         if (\is_file($path)) {

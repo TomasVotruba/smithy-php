@@ -74,8 +74,6 @@ final class OutputContext
 
     /**
      * Replace the mutable output value in this context.
-     *
-     * @return void
      */
     public function replaceOutput(?SerializableStructInterface $output): void
     {
@@ -84,8 +82,6 @@ final class OutputContext
 
     /**
      * Replace the mutable response value in this context.
-     *
-     * @return void
      */
     public function replaceResponse(
         ?TransportResponseInterface $response

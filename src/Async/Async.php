@@ -105,8 +105,6 @@ final class Async
      * Configure the global event loop.
      *
      * Use {@see RevoltEventLoop} when no custom loop is configured.
-     *
-     * @return void
      */
     public static function configure(EventLoopInterface $loop): void
     {
@@ -117,8 +115,6 @@ final class Async
      * Delay the current flow using the configured event loop.
      *
      * A zero-or-negative delay is a no-op.
-     *
-     * @return void
      */
     public static function delay(float $seconds): void
     {
@@ -250,8 +246,6 @@ final class Async
      * Acquire exclusive iterator access.
      *
      * @param list<callable(): void> $waiters
-     *
-     * @return void
      */
     private static function acquireIteratorLock(
         EventLoopInterface $loop,
@@ -276,8 +270,6 @@ final class Async
      * Release exclusive iterator access.
      *
      * @param list<callable(): void> $waiters
-     *
-     * @return void
      */
     private static function releaseIteratorLock(
         EventLoopInterface $loop,

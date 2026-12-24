@@ -80,8 +80,6 @@ interface InterceptorInterface
 
     /**
      * Observe input before execution starts.
-     *
-     * @return void
      */
     public function readBeforeExecution(InputContext $ctx): void;
 
@@ -94,15 +92,11 @@ interface InterceptorInterface
 
     /**
      * Observe input before serialization.
-     *
-     * @return void
      */
     public function readBeforeSerialization(InputContext $ctx): void;
 
     /**
      * Observe the serialized request.
-     *
-     * @return void
      */
     public function readAfterSerialization(RequestContext $ctx): void;
 
@@ -117,8 +111,6 @@ interface InterceptorInterface
 
     /**
      * Observe the request before an attempt starts.
-     *
-     * @return void
      */
     public function readBeforeAttempt(RequestContext $ctx): void;
 
@@ -131,15 +123,11 @@ interface InterceptorInterface
 
     /**
      * Observe the request before signing.
-     *
-     * @return void
      */
     public function readBeforeSigning(RequestContext $ctx): void;
 
     /**
      * Observe the signed request.
-     *
-     * @return void
      */
     public function readAfterSigning(RequestContext $ctx): void;
 
@@ -152,15 +140,11 @@ interface InterceptorInterface
 
     /**
      * Observe the request before transmission.
-     *
-     * @return void
      */
     public function readBeforeTransmit(RequestContext $ctx): void;
 
     /**
      * Observe the response after transmission.
-     *
-     * @return void
      */
     public function readAfterTransmit(ResponseContext $ctx): void;
 
@@ -173,8 +157,6 @@ interface InterceptorInterface
 
     /**
      * Observe the response before deserialization.
-     *
-     * @return void
      */
     public function readBeforeDeserialization(ResponseContext $ctx): void;
 
@@ -182,8 +164,6 @@ interface InterceptorInterface
      * Called after deserialization finishes (success or failure).
      * `$error` is null on success, or the failure produced during the
      * deserialization stage.
-     *
-     * @return void
      */
     public function readAfterDeserialization(
         OutputContext $ctx,
@@ -204,8 +184,6 @@ interface InterceptorInterface
 
     /**
      * Observe attempt completion.
-     *
-     * @return void
      */
     public function readAfterAttempt(
         OutputContext $ctx,
@@ -227,8 +205,6 @@ interface InterceptorInterface
 
     /**
      * Observe execution completion.
-     *
-     * @return void
      */
     public function readAfterExecution(
         OutputContext $ctx,

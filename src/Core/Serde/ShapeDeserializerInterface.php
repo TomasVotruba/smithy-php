@@ -31,8 +31,6 @@ interface ShapeDeserializerInterface
      * @param array<int, mixed> $members Pre-allocated positional buffer sized to the shape's member
      *                   count. Modified in place, caller reads parsed values by member index after
      *                   this call returns.
-     *
-     * @return void
      */
     public function deserialize(Schema $schema, array &$members): void;
 }

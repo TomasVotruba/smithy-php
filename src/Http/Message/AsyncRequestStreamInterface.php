@@ -21,8 +21,6 @@ interface AsyncRequestStreamInterface extends RequestStreamInterface
 
     /**
      * Suspend until a read can return data, EOF, or an error.
-     *
-     * @return void
      */
     public function awaitReadable(): void;
 
@@ -40,15 +38,11 @@ interface AsyncRequestStreamInterface extends RequestStreamInterface
 
     /**
      * Remove a readiness subscription.
-     *
-     * @return void
      */
     public function unsubscribe(int $subscriptionId): void;
 
     /**
      * Signal that the active consumer will no longer drain the body.
-     *
-     * @return void
      */
     public function detachConsumer(): void;
 }

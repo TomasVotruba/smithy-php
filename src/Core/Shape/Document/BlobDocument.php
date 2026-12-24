@@ -88,8 +88,6 @@ class BlobDocument extends AbstractDocument
 
     /**
      * Dispatch into {@see ShapeSerializerInterface::serializeBlob()}.
-     *
-     * @return void
      */
     public function serialize(ShapeSerializerInterface $serializer, int $idx): void
     {

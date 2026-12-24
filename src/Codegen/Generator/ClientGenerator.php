@@ -432,8 +432,6 @@ final class ClientGenerator
      * separators between methods).
      *
      * @param ClientOperation $op
-     *
-     * @return void
      */
     private function writeOperationMethod(PhpCodeWriter $writer, array $op): void
     {
@@ -503,8 +501,6 @@ final class ClientGenerator
      * Emit a typed `<operation>Paginated` method.
      *
      * @param ClientOperation $op
-     *
-     * @return void
      */
     private function writePaginatedOperationMethod(
         PhpCodeWriter $writer,
@@ -570,8 +566,6 @@ final class ClientGenerator
      *
      * @param array<string, mixed> $op Operation metadata.
      * @param array<string, mixed> $waiter Normalized waiter metadata.
-     *
-     * @return void
      */
     private function writeWaiterMethod(
         PhpCodeWriter $writer,
@@ -888,7 +882,6 @@ final class ClientGenerator
      * class, output class, and whether the input has a required
      * member.
      *
-     * @param string $serviceShapeId
      * @param list<string> $operationIds
      * @param array<string, array<string, array<string, mixed>>> $waitersByOperation
      * @return list<ClientOperation>

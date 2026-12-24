@@ -122,8 +122,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a boolean member.
-     *
-     * @return void
      */
     public function serializeBoolean(
         Schema $schema,
@@ -140,8 +138,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize an integer member.
-     *
-     * @return void
      */
     public function serializeInteger(Schema $schema, int $value, int $idx): void
     {
@@ -154,8 +150,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a float member.
-     *
-     * @return void
      */
     public function serializeFloat(Schema $schema, float $value, int $idx): void
     {
@@ -175,8 +169,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a big-integer member.
-     *
-     * @return void
      */
     public function serializeBigInteger(
         Schema $schema,
@@ -193,8 +185,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a big-decimal member.
-     *
-     * @return void
      */
     public function serializeBigDecimal(
         Schema $schema,
@@ -211,8 +201,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a string member.
-     *
-     * @return void
      */
     public function serializeString(
         Schema $schema,
@@ -231,8 +219,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
      * Serialize a blob member.
      *
      * Streams are read in full with `(string)`, which rewinds seekable streams.
-     *
-     * @return void
      */
     public function serializeBlob(
         Schema $schema,
@@ -250,8 +236,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a timestamp member.
-     *
-     * @return void
      */
     public function serializeTimestamp(Schema $schema, float $value, int $idx): void
     {
@@ -268,8 +252,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a list member.
-     *
-     * @return void
      */
     public function serializeList(Schema $schema, array $list, int $idx): void
     {
@@ -408,8 +390,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
     /**
      * Serialize a map member.
      *
-     * @return void
-     *
      * @throws SerializationException
      */
     public function serializeMap(Schema $schema, array $map, int $idx): void
@@ -538,8 +518,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a structure member.
-     *
-     * @return void
      */
     public function serializeStruct(
         Schema $schema,
@@ -554,8 +532,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Initialize the top-level request frame.
-     *
-     * @return void
      */
     public function beginRootStruct(Schema $schema): void
     {
@@ -572,8 +548,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Push a structure frame.
-     *
-     * @return void
      */
     public function beginStruct(Schema $schema, int $idx): void
     {
@@ -598,8 +572,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Pop a structure frame.
-     *
-     * @return void
      */
     public function endStruct(): void
     {
@@ -611,8 +583,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a union member.
-     *
-     * @return void
      */
     public function serializeUnion(Schema $schema, mixed $union, int $idx): void
     {
@@ -707,8 +677,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
     /**
      * Reject document serialization.
      *
-     * @return void
-     *
      * @throws SerializationException
      */
     public function serializeDocument(
@@ -726,8 +694,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
 
     /**
      * Reset serializer state.
-     *
-     * @return void
      *
      * @internal Called by {@see FormUrlEncodedCodec} only.
      */
@@ -760,7 +726,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
      * Serialize a list whose member type is scalar.
      *
      * @param array<mixed> $list
-     * @return void
      */
     private function serializeScalarList(
         int $type,
@@ -879,7 +844,6 @@ final class FormUrlEncodedSerializer implements ShapeSerializerInterface
      * Serialize a map whose value type is scalar.
      *
      * @param array<mixed> $map
-     * @return void
      */
     private function serializeScalarMap(
         int $type,

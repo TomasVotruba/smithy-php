@@ -28,8 +28,6 @@ interface ConnectionPoolInterface
 
     /**
      * Add a connection to the back (newest end) of the queue.
-     *
-     * @return void
      */
     public function offerLast(HttpConnectionInterface $connection): void;
 
@@ -61,8 +59,6 @@ interface ConnectionPoolInterface
 
     /**
      * Close all connections and empty the pool.
-     *
-     * @return void
      */
     public function clear(): void;
 }

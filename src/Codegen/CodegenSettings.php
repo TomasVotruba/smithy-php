@@ -513,8 +513,6 @@ final class CodegenSettings
 
     /**
      * Validate all settings.
-     *
-     * @return void
      */
     private function validate(): void
     {
@@ -582,9 +580,6 @@ final class CodegenSettings
         $this->validateWaiterResourceInitialisms();
     }
 
-    /**
-     * @return void
-     */
     private function validateSubNamespaces(): void
     {
         $required = [
@@ -618,7 +613,6 @@ final class CodegenSettings
 
     /**
      * @param array<mixed> $setting
-     * @return void
      */
     private function validateArrayTraitSetting(
         array $setting,
@@ -695,9 +689,6 @@ final class CodegenSettings
         return $functions;
     }
 
-    /**
-     * @return void
-     */
     private function validateExtendedOpcodes(): void
     {
         foreach ($this->extendedOpcodes as $name => $opcode) {
@@ -714,9 +705,6 @@ final class CodegenSettings
         }
     }
 
-    /**
-     * @return void
-     */
     private function validateAuthSchemeIds(): void
     {
         if (!\array_is_list($this->authSchemeIds)) {
@@ -733,9 +721,6 @@ final class CodegenSettings
         }
     }
 
-    /**
-     * @return void
-     */
     private function validateOperationSet(): void
     {
         if ($this->operationSet === null) {
@@ -769,9 +754,6 @@ final class CodegenSettings
         }
     }
 
-    /**
-     * @return void
-     */
     private function validateWaiterResourceInitialisms(): void
     {
         foreach ($this->waiterResourceInitialisms as $word => $initialism) {
@@ -790,8 +772,6 @@ final class CodegenSettings
 
     /**
      * @param array<string, array<string, string>> $values
-     *
-     * @return void
      */
     private function validateConstantMaps(
         array $values,
@@ -824,9 +804,6 @@ final class CodegenSettings
         }
     }
 
-    /**
-     * @return void
-     */
     private function validateErrorDiscriminators(): void
     {
         foreach ($this->errorDiscriminators as $shapeId => $values) {
@@ -849,9 +826,6 @@ final class CodegenSettings
         }
     }
 
-    /**
-     * @return void
-     */
     private function validateSchemaTraitIndices(): void
     {
         foreach ($this->schemaTraitIndices as $traitId => $index) {
@@ -867,9 +841,6 @@ final class CodegenSettings
         }
     }
 
-    /**
-     * @return void
-     */
     private function validateOperationSchemaTraits(): void
     {
         foreach ($this->operationSchemaTraits as $shapeId => $traits) {

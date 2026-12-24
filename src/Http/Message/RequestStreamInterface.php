@@ -38,8 +38,6 @@ interface RequestStreamInterface extends StreamInterface
 
     /**
      * Rewind the request body to the retry start position.
-     *
-     * @return void
      */
     public function rewindForRetry(): void;
 

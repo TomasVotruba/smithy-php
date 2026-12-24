@@ -51,8 +51,6 @@ final class PendingRequest
 
     /**
      * Resume the suspended request and release its continuations.
-     *
-     * @return void
      */
     public function resumeWith(mixed $value): void
     {
@@ -64,8 +62,6 @@ final class PendingRequest
 
     /**
      * Fail the suspended request and release its continuations.
-     *
-     * @return void
      */
     public function resumeThrowing(\Throwable $error): void
     {

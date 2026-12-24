@@ -86,8 +86,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a boolean value.
-     *
-     * @return void
      */
     public function serializeBoolean(Schema $schema, bool $value, int $idx): void
     {
@@ -105,8 +103,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize an integer value.
-     *
-     * @return void
      */
     public function serializeInteger(Schema $schema, int $value, int $idx): void
     {
@@ -124,8 +120,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a floating-point value.
-     *
-     * @return void
      */
     public function serializeFloat(Schema $schema, float $value, int $idx): void
     {
@@ -155,8 +149,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a BigInteger value.
-     *
-     * @return void
      */
     public function serializeBigInteger(Schema $schema, BigInteger $value, int $idx): void
     {
@@ -224,8 +216,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a BigDecimal value.
-     *
-     * @return void
      */
     public function serializeBigDecimal(Schema $schema, BigDecimal $value, int $idx): void
     {
@@ -402,8 +392,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a string value.
-     *
-     * @return void
      */
     public function serializeString(Schema $schema, string $value, int $idx): void
     {
@@ -423,8 +411,6 @@ final class CborSerializer implements ShapeSerializerInterface
      * Serialize a blob value.
      *
      * Streams are read in full with `(string)`, which rewinds seekable streams.
-     *
-     * @return void
      */
     public function serializeBlob(
         Schema $schema,
@@ -447,8 +433,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a timestamp value.
-     *
-     * @return void
      */
     public function serializeTimestamp(Schema $schema, float $value, int $idx): void
     {
@@ -492,8 +476,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a list value.
-     *
-     * @return void
      */
     public function serializeList(
         Schema $schema,
@@ -519,8 +501,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a map value.
-     *
-     * @return void
      */
     public function serializeMap(Schema $schema, array $map, int $idx): void
     {
@@ -542,8 +522,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a structure value.
-     *
-     * @return void
      */
     public function serializeStruct(
         Schema $schema,
@@ -567,8 +545,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Begin a structure frame.
-     *
-     * @return void
      */
     public function beginStruct(Schema $schema, int $idx): void
     {
@@ -586,8 +562,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * End the active structure frame.
-     *
-     * @return void
      */
     public function endStruct(): void
     {
@@ -596,8 +570,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a union value.
-     *
-     * @return void
      */
     public function serializeUnion(Schema $schema, mixed $union, int $idx): void
     {
@@ -619,8 +591,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Reject document values for rpcv2-cbor.
-     *
-     * @return void
      */
     public function serializeDocument(
         Schema $schema,
@@ -640,8 +610,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Reset the serializer buffer and frame state.
-     *
-     * @return void
      */
     public function reset(): void
     {
@@ -655,8 +623,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Return the encoded CBOR payload and reset the serializer for reuse.
-     *
-     * @return string
      */
     public function flush(): string
     {
@@ -668,8 +634,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a nested value without member-name handling.
-     *
-     * @return void
      */
     private function writeValue(Schema $schema, mixed $value): void
     {
@@ -1107,7 +1071,6 @@ final class CborSerializer implements ShapeSerializerInterface
      * Serialize a list using precomputed member metadata.
      *
      * @param array<mixed> $list
-     * @return void
      */
     private function writeListValue(
         Schema $schema,
@@ -1339,7 +1302,6 @@ final class CborSerializer implements ShapeSerializerInterface
      * Serialize a map using precomputed value metadata.
      *
      * @param array<mixed> $map
-     * @return void
      */
     private function writeMapValue(
         Schema $schema,
@@ -1593,8 +1555,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Write a timestamp payload with a pre-resolved explicit format.
-     *
-     * @return void
      */
     private function writeTimestampValue(
         mixed $value,
@@ -1633,8 +1593,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a union payload as a single-entry CBOR map.
-     *
-     * @return void
      */
     private function writeUnionValue(
         Schema $schema,
@@ -1797,8 +1755,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Start buffering a structure frame.
-     *
-     * @return void
      */
     private function beginStructFrame(Schema $schema): void
     {
@@ -1812,8 +1768,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Flush the buffered structure frame into the parent buffer.
-     *
-     * @return void
      */
     private function endStructFrame(): void
     {
@@ -1831,8 +1785,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Write a signed integer value.
-     *
-     * @return void
      */
     private function writeIntegerValue(int $value): void
     {
@@ -1858,8 +1810,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Write an array header.
-     *
-     * @return void
      */
     private function writeArrayStart(int $count): void
     {
@@ -1868,8 +1818,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Write a map header.
-     *
-     * @return void
      */
     private function writeMapStart(int $count): void
     {
@@ -1878,8 +1826,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Write an unsigned integer with a major-type prefix.
-     *
-     * @return void
      */
     private function writeUnsignedWithMajor(int $majorBase, int $value): void
     {
@@ -1955,8 +1901,6 @@ final class CborSerializer implements ShapeSerializerInterface
 
     /**
      * Write a byte or text string with its major-type prefix.
-     *
-     * @return void
      */
     private function writeBytesWithMajor(int $majorBase, string $value): void
     {

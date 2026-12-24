@@ -592,8 +592,6 @@ final class SmithyModel
      *
      * @param list<string> $operations Collected operation IDs.
      * @param array<string, true> $seenOperations Seen operation IDs.
-     *
-     * @return void
      */
     private function appendOperationReference(
         mixed $reference,
@@ -625,8 +623,6 @@ final class SmithyModel
      * @param list<string> $operations Collected operation IDs.
      * @param array<string, true> $seenOperations Seen operation IDs.
      * @param array<string, true> $seenResources Seen resource IDs.
-     *
-     * @return void
      */
     private function collectResourceOperations(
         string $resourceId,

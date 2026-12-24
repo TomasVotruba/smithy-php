@@ -143,8 +143,6 @@ final class EndpointKeyBuilderGeneratorTest extends TestCase
      * @param list<string> $inputNames
      * @param array<string, mixed> $left
      * @param array<string, mixed> $right
-     *
-     * @return void
      */
     #[DataProvider('distinctInputMaps')]
     public function testGeneratedKeysDoNotCollide(

@@ -47,8 +47,6 @@ final class BytecodeEndpointResolverTest extends TestCase
 
     /**
      * Reset the process-wide endpoint cache.
-     *
-     * @return void
      */
     protected function setUp(): void
     {

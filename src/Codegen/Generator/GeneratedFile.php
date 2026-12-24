@@ -115,7 +115,6 @@ final class GeneratedFile
      * this operation. Containment checks cannot prevent another process from
      * replacing a checked ancestor after validation.
      *
-     * @return void
      * @throws \RuntimeException If the directory cannot be created or file cannot be written
      */
     public function writeToDisk(?string $allowedRoot = null): void
@@ -198,9 +197,6 @@ final class GeneratedFile
         return $resolvedPath;
     }
 
-    /**
-     * @return void
-     */
     private static function validatePathInput(string $path): void
     {
         if (\str_contains($path, "\0")) {
@@ -330,9 +326,6 @@ final class GeneratedFile
         ) . DIRECTORY_SEPARATOR . $suffix;
     }
 
-    /**
-     * @return void
-     */
     private static function rejectParentTraversal(string $path): void
     {
         foreach (\explode(DIRECTORY_SEPARATOR, $path) as $part) {
@@ -344,9 +337,6 @@ final class GeneratedFile
         }
     }
 
-    /**
-     * @return void
-     */
     private static function rejectHardLinkedDestination(string $path): void
     {
         if (!\is_file($path)) {

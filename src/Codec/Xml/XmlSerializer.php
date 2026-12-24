@@ -75,8 +75,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a boolean member.
-     *
-     * @return void
      */
     public function serializeBoolean(
         Schema $schema,
@@ -94,8 +92,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize an integer-like member.
-     *
-     * @return void
      */
     public function serializeInteger(
         Schema $schema,
@@ -113,8 +109,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a floating-point member.
-     *
-     * @return void
      */
     public function serializeFloat(Schema $schema, float $value, int $idx): void
     {
@@ -134,8 +128,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a big integer member.
-     *
-     * @return void
      */
     public function serializeBigInteger(
         Schema $schema,
@@ -158,8 +150,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a big decimal member.
-     *
-     * @return void
      */
     public function serializeBigDecimal(
         Schema $schema,
@@ -182,8 +172,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a string-like member.
-     *
-     * @return void
      */
     public function serializeString(Schema $schema, string $value, int $idx): void
     {
@@ -208,8 +196,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Serialize a blob member.
      *
      * Streams are read in full with `(string)`, which rewinds seekable streams.
-     *
-     * @return void
      */
     public function serializeBlob(
         Schema $schema,
@@ -228,8 +214,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a timestamp member.
-     *
-     * @return void
      */
     public function serializeTimestamp(Schema $schema, float $value, int $idx): void
     {
@@ -250,8 +234,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Serialize a list member.
      *
      * @param list<mixed> $list
-     *
-     * @return void
      */
     public function serializeList(
         Schema $schema,
@@ -367,8 +349,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Serialize a map member.
      *
      * @param array<array-key, mixed> $map
-     *
-     * @return void
      */
     public function serializeMap(Schema $schema, array $map, int $idx): void
     {
@@ -436,8 +416,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a structure member.
-     *
-     * @return void
      */
     public function serializeStruct(
         Schema $schema,
@@ -526,8 +504,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Begin a structure member.
-     *
-     * @return void
      */
     public function beginStruct(Schema $schema, int $idx): void
     {
@@ -562,8 +538,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * End the current structure member.
-     *
-     * @return void
      */
     public function endStruct(): void
     {
@@ -572,8 +546,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a union member.
-     *
-     * @return void
      */
     public function serializeUnion(Schema $schema, mixed $union, int $idx): void
     {
@@ -628,8 +600,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Reject document member serialization.
-     *
-     * @return void
      *
      * @throws SerializationException When XML serialization reaches a document member.
      */
@@ -762,8 +732,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Return the owned writer to the codec pool once the serializer is done.
-     *
-     * @return void
      */
     private function releaseWriter(): void
     {
@@ -782,8 +750,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write string-like list items.
      *
      * @param list<mixed> $list
-     *
-     * @return void
      */
     private function writeStringItems(
         array $list,
@@ -811,8 +777,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write integer-like list items.
      *
      * @param list<mixed> $list
-     *
-     * @return void
      */
     private function writeIntItems(
         array $list,
@@ -840,8 +804,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write boolean list items.
      *
      * @param list<mixed> $list
-     *
-     * @return void
      */
     private function writeBoolItems(
         array $list,
@@ -872,8 +834,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write floating-point list items.
      *
      * @param list<mixed> $list
-     *
-     * @return void
      */
     private function writeFloatItems(
         array $list,
@@ -913,8 +873,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write timestamp list items.
      *
      * @param list<float|int> $list
-     *
-     * @return void
      */
     private function writeTimestampItems(
         array $list,
@@ -977,8 +935,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write blob list items.
      *
      * @param list<string> $list
-     *
-     * @return void
      */
     private function writeBlobItems(
         array $list,
@@ -1006,8 +962,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write structure list items.
      *
      * @param list<SerializableStructInterface> $list
-     *
-     * @return void
      */
     private function writeStructItems(array $list, string $itemName, Schema $listMember): void
     {
@@ -1066,8 +1020,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write nested list items.
      *
      * @param list<list<mixed>> $list
-     *
-     * @return void
      */
     private function writeListItems(array $list, string $itemName, Schema $listMember): void
     {
@@ -1082,8 +1034,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write nested map items.
      *
      * @param list<array<array-key, mixed>> $list
-     *
-     * @return void
      */
     private function writeMapItems(array $list, string $itemName, Schema $listMember): void
     {
@@ -1098,8 +1048,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write generic list items with per-item dispatch.
      *
      * @param list<mixed> $list
-     *
-     * @return void
      */
     private function writeGenericItems(
         array $list,
@@ -1139,8 +1087,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Serialize a member value by shape type.
-     *
-     * @return void
      */
     private function writeMemberValue(Schema $memberSchema, mixed $value): void
     {
@@ -1215,8 +1161,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Write a scalar or nested value inline.
-     *
-     * @return void
      */
     private function writeScalarOrNested(Schema $schema, mixed $value, int $type): void
     {
@@ -1281,8 +1225,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Write a nested structure without its wrapper element.
-     *
-     * @return void
      */
     private function writeStructInline(
         Schema $schema,
@@ -1318,8 +1260,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write a nested list value.
      *
      * @param list<mixed> $list
-     *
-     * @return void
      */
     private function writeNestedList(Schema $schema, array $list): void
     {
@@ -1351,8 +1291,6 @@ final class XmlSerializer implements ShapeSerializerInterface
      * Write a nested map value.
      *
      * @param array<array-key, mixed> $map
-     *
-     * @return void
      */
     private function writeNestedMap(Schema $schema, array $map): void
     {
@@ -1382,8 +1320,6 @@ final class XmlSerializer implements ShapeSerializerInterface
 
     /**
      * Write the namespace declaration for an XML element.
-     *
-     * @return void
      */
     private function applyXmlNamespace(XmlSchemaExtension $info): void
     {

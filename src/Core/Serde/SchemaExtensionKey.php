@@ -25,8 +25,6 @@ final class SchemaExtensionKey
     /**
      * @param SchemaExtensionProviderInterface $provider Provider that supplies the value for this
      *                                         extension slot.
-     *
-     * @return void
      */
     public function __construct(
         public readonly SchemaExtensionProviderInterface $provider

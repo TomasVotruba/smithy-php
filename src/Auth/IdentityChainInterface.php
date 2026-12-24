@@ -32,8 +32,6 @@ interface IdentityChainInterface extends IdentityResolverInterface
     /**
      * Pass the rejected identity unchanged to every child resolver that
      * accepts its type.
-     *
-     * @return void
      */
     public function invalidate(IdentityInterface $rejectedIdentity): void;
 

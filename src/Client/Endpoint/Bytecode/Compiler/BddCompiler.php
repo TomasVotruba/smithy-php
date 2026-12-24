@@ -455,8 +455,6 @@ final class BddCompiler
 
     /**
      * @param list<mixed> $argv
-     *
-     * @return void
      */
     private function validateFunctionArity(string $fn, array $argv): void
     {

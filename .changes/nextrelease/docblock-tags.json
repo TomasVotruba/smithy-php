@@ -1,0 +1,15 @@
+{
+    "type": "misc",
+    "packages": [
+        "async",
+        "auth",
+        "client",
+        "codec",
+        "codegen",
+        "core",
+        "http",
+        "protocol",
+        "protocol-aws"
+    ],
+    "description": "Remove docblock tags that repeat the native type."
+}

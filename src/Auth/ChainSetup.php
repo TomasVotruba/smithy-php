@@ -134,8 +134,6 @@ final class ChainSetup
 
     /**
      * Set a setup property.
-     *
-     * @return void
      */
     public function setProperty(string $key, mixed $value): void
     {
@@ -144,9 +142,6 @@ final class ChainSetup
 
     /**
      * Set the provider whose resolver registrations are being collected.
-     *
-     * @param ChainIdentityProviderInterface $provider
-     * @return void
      */
     public function setCurrentProvider(
         ChainIdentityProviderInterface $provider
@@ -163,8 +158,6 @@ final class ChainSetup
      *
      * @param IdentityResolverInterface<IdentityInterface> $resolver
      * @param null|list<string> $featureIds
-     *
-     * @return void
      */
     public function addResolver(
         IdentityResolverInterface $resolver,
@@ -189,8 +182,6 @@ final class ChainSetup
      *
      * @param IdentityResolverInterface<IdentityInterface> $resolver
      * @param null|list<string> $featureIds
-     *
-     * @return void
      */
     public function addTerminalResolver(
         IdentityResolverInterface $resolver,
@@ -213,8 +204,6 @@ final class ChainSetup
 
     /**
      * Mark a provider slot as detected.
-     *
-     * @return void
      */
     public function markDetected(string $slot): void
     {

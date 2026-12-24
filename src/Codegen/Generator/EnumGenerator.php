@@ -55,7 +55,6 @@ final class EnumGenerator
      * Generate PHP enum class code for an enum or intEnum shape.
      *
      * @param string $shapeId Fully-qualified shape ID
-     * @return GeneratedFile
      */
     public function generate(string $shapeId): GeneratedFile
     {

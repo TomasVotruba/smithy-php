@@ -54,8 +54,6 @@ final class StreamBodyAdapter implements RequestStreamInterface
 
     /**
      * Close the inner stream.
-     *
-     * @return void
      */
     public function close(): void
     {
@@ -114,8 +112,6 @@ final class StreamBodyAdapter implements RequestStreamInterface
 
     /**
      * Seek the inner stream.
-     *
-     * @return void
      */
     public function seek(int $offset, int $whence = SEEK_SET): void
     {
@@ -138,8 +134,6 @@ final class StreamBodyAdapter implements RequestStreamInterface
 
     /**
      * Rewind the inner stream.
-     *
-     * @return void
      */
     public function rewind(): void
     {
@@ -149,8 +143,6 @@ final class StreamBodyAdapter implements RequestStreamInterface
 
     /**
      * Rewind the inner stream to its retry start offset.
-     *
-     * @return void
      */
     public function rewindForRetry(): void
     {

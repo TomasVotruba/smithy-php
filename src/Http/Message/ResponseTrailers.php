@@ -115,7 +115,6 @@ final class ResponseTrailers
      *
      * @param array<string, string|list<string>> $headers
      *
-     * @return void
      * @internal
      */
     public function complete(array $headers): void
@@ -146,7 +145,6 @@ final class ResponseTrailers
     /**
      * Fail the trailer state with its transport error.
      *
-     * @return void
      * @internal
      */
     public function fail(\Throwable $failure): void
@@ -160,8 +158,6 @@ final class ResponseTrailers
 
     /**
      * Reject access before trailers reach a terminal state.
-     *
-     * @return void
      */
     private function throwIfUnavailable(): void
     {

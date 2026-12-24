@@ -60,8 +60,6 @@ interface HttpClientInterface extends ClientInterface
      *
      * Implementations should reject new requests after close. Active
      * requests may be failed during shutdown.
-     *
-     * @return void
      */
     public function close(): void;
 }

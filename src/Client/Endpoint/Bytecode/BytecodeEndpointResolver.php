@@ -430,8 +430,6 @@ final class BytecodeEndpointResolver implements EndpointResolverInterface
      * } $context
      *
      * @param array<string, mixed> $inputs
-     *
-     * @return void
      */
     private function collectOperationContext(
         array $context,

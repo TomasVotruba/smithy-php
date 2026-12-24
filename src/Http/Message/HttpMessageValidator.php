@@ -26,7 +26,6 @@ final class HttpMessageValidator
     /**
      * Validate an HTTP method.
      *
-     * @return void
      * @throws \InvalidArgumentException If the method is not an HTTP token.
      */
     public static function validateMethod(string $method): void
@@ -41,7 +40,6 @@ final class HttpMessageValidator
     /**
      * Validate an HTTP protocol version.
      *
-     * @return void
      * @throws \InvalidArgumentException If the version is not numeric.
      */
     public static function validateProtocolVersion(string $version): void
@@ -60,7 +58,6 @@ final class HttpMessageValidator
     /**
      * Validate an HTTP status code.
      *
-     * @return void
      * @throws \InvalidArgumentException If the code is outside 100 through 599.
      */
     public static function validateStatusCode(int $statusCode): void
@@ -75,7 +72,6 @@ final class HttpMessageValidator
     /**
      * Validate an HTTP reason phrase.
      *
-     * @return void
      * @throws \InvalidArgumentException If the phrase contains control bytes.
      */
     public static function validateReasonPhrase(string $reasonPhrase): void
@@ -94,7 +90,6 @@ final class HttpMessageValidator
     /**
      * Validate an HTTP header name.
      *
-     * @return void
      * @throws \InvalidArgumentException If the name is not an HTTP token.
      */
     public static function validateHeaderName(string $name): void
@@ -109,7 +104,6 @@ final class HttpMessageValidator
     /**
      * Validate an HTTP header value.
      *
-     * @return void
      * @throws \InvalidArgumentException If the value contains control bytes.
      */
     public static function validateHeaderValue(string $value): void

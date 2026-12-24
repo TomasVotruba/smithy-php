@@ -16,8 +16,6 @@ interface ResponseInterface extends \Psr\Http\Message\ResponseInterface
 {
     /**
      * Discard unread body bytes while preserving transport reuse.
-     *
-     * @return void
      */
     public function discardBody(): void;
 

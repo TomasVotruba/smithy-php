@@ -952,8 +952,6 @@ final class StructureGenerator
 
     /**
      * Emit pagination token access and immutable copy methods.
-     *
-     * @return void
      */
     private function writePaginationTokenMethods(
         PhpCodeWriter $writer,
@@ -1002,8 +1000,6 @@ final class StructureGenerator
 
     /**
      * Emit pagination page-size access and immutable copy methods.
-     *
-     * @return void
      */
     private function writePaginationPageSizeMethods(
         PhpCodeWriter $writer,
@@ -1481,8 +1477,6 @@ final class StructureGenerator
      * Emit the universal `serialize($s, $idx)` entry point declared by
      * {@see SerializableShapeInterface}. The body dispatches into the
      * codec's `serializeStruct()` with this struct's root schema.
-     *
-     * @return void
      */
     private function writeSerializeMethod(PhpCodeWriter $writer): void
     {
@@ -1506,8 +1500,6 @@ final class StructureGenerator
      * Always emits generic write*() calls for all members. The serializer
      * (HttpBindingSerializer or codec) handles routing based on schema traits.
      * This makes generated shapes protocol-agnostic.
-     *
-     * @return void
      */
     private function writeSerializeMembersMethod(PhpCodeWriter $writer, string $shapeId): void
     {
@@ -1617,8 +1609,6 @@ final class StructureGenerator
      * Emit a `withMemberValue()` that copies members positionally.
      *
      * This skips the generic trait's schema walk, per-member match and sort.
-     *
-     * @return void
      */
     private function writeWithMemberValueMethod(
         PhpCodeWriter $writer,

@@ -27,7 +27,6 @@ interface CancellationInterface
     /**
      * Throw when cancellation was requested.
      *
-     * @return void
      * @throws CancelledException If cancellation was requested.
      */
     public function throwIfCancelled(): void;
@@ -43,8 +42,6 @@ interface CancellationInterface
 
     /**
      * Remove a cancellation subscription.
-     *
-     * @return void
      */
     public function unsubscribe(int $subscriptionId): void;
 }

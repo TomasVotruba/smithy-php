@@ -18,8 +18,6 @@ interface ResponseStreamInterface extends StreamInterface
 {
     /**
      * Discard unread bytes while allowing the transport to finish cleanly.
-     *
-     * @return void
      */
     public function discard(): void;
 
@@ -55,15 +53,11 @@ interface ResponseStreamInterface extends StreamInterface
 
     /**
      * Mark the response body complete.
-     *
-     * @return void
      */
     public function end(): void;
 
     /**
      * Fail the response body.
-     *
-     * @return void
      */
     public function fail(\Throwable $failure): void;
 }

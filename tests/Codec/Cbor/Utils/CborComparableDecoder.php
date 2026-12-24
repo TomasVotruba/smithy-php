@@ -365,8 +365,6 @@ final class CborComparableDecoder
 
     /**
      * Guard nested payload depth.
-     *
-     * @return void
      */
     private function enter(): void
     {

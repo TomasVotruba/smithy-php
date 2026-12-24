@@ -83,7 +83,6 @@ final class SmithyModel
      * Load a Smithy model from a JSON AST file.
      *
      * @param string $path Path to the JSON AST file
-     * @return self
      * @throws \RuntimeException If the file cannot be read or parsed
      */
     public static function fromFile(string $path): self
@@ -106,7 +105,6 @@ final class SmithyModel
      * Load a Smithy model from a JSON string.
      *
      * @param string $json JSON AST content
-     * @return self
      * @throws \RuntimeException If the JSON cannot be parsed
      */
     public static function fromJson(string $json): self
@@ -172,7 +170,6 @@ final class SmithyModel
      * Load a Smithy model from a decoded JSON AST.
      *
      * @param mixed $data Decoded JSON AST
-     * @return self
      * @throws \RuntimeException If the model is invalid
      */
     public static function fromArray(mixed $data): self
@@ -229,8 +226,6 @@ final class SmithyModel
 
     /**
      * Index operation input/output roles so we can categorize shapes.
-     *
-     * @return void
      */
     private function indexOperationRoles(): void
     {
@@ -312,7 +307,6 @@ final class SmithyModel
     /**
      * Get the type of a shape.
      *
-     * @param string $shapeId
      * @return string|null e.g., "structure", "string", "enum", "union", etc.
      */
     public function getShapeType(string $shapeId): ?string
@@ -326,7 +320,6 @@ final class SmithyModel
      * Get the members of a structure, union, or enum shape.
      * Resolves mixin members if present.
      *
-     * @param string $shapeId
      * @return array<string, array<string, mixed>>
      */
     public function getMembers(string $shapeId): array
@@ -361,7 +354,6 @@ final class SmithyModel
     /**
      * Get traits applied to a shape.
      *
-     * @param string $shapeId
      * @return array<string, mixed>
      */
     public function getTraits(string $shapeId): array
@@ -407,9 +399,7 @@ final class SmithyModel
     /**
      * Check if a shape has a specific trait.
      *
-     * @param string $shapeId
      * @param string $traitId e.g., "smithy.api#required", "smithy.api#error"
-     * @return bool
      */
     public function hasTrait(string $shapeId, string $traitId): bool
     {
@@ -418,10 +408,6 @@ final class SmithyModel
 
     /**
      * Get the value of a specific trait.
-     *
-     * @param string $shapeId
-     * @param string $traitId
-     * @return mixed
      */
     public function getTrait(string $shapeId, string $traitId): mixed
     {
@@ -655,8 +641,6 @@ final class SmithyModel
 
     /**
      * Index pagination token members by operation input shape.
-     *
-     * @return void
      */
     private function indexPaginationInputTokens(): void
     {
@@ -729,8 +713,6 @@ final class SmithyModel
      * Validate a top-level pagination input member.
      *
      * @param list<string> $validTypes
-     *
-     * @return void
      */
     private function validatePaginationInputMember(
         string $operationShapeId,
@@ -761,8 +743,6 @@ final class SmithyModel
      * Validate a pagination output member path.
      *
      * @param list<string> $validTypes
-     *
-     * @return void
      */
     private function validatePaginationOutputPath(
         string $operationShapeId,
@@ -814,8 +794,6 @@ final class SmithyModel
      * Validate the target type of pagination metadata.
      *
      * @param list<string> $validTypes
-     *
-     * @return void
      */
     private function validatePaginationTargetType(
         string $operationShapeId,
@@ -845,9 +823,6 @@ final class SmithyModel
     /**
      * Whether this shape needs fromArray() - either used directly as an operation input,
      * or transitively reachable from an input shape's member graph.
-     *
-     * @param string $shapeId
-     * @return bool
      */
     public function isUsedAsInput(string $shapeId): bool
     {
@@ -860,8 +835,6 @@ final class SmithyModel
     /**
      * BFS from all operation input shapes to find all structure shapes
      * transitively reachable through member targets. These need fromArray().
-     *
-     * @return void
      */
     private function indexInputReachableShapes(): void
     {
@@ -925,9 +898,6 @@ final class SmithyModel
 
     /**
      * Determine the category of a shape for namespace organization.
-     *
-     * @param string $shapeId
-     * @return ShapeCategory
      */
     public function categorizeShape(string $shapeId): ShapeCategory
     {
@@ -1129,7 +1099,6 @@ final class SmithyModel
      *
      * @param string $shapeId Parent shape ID
      * @param string $memberName Member name
-     * @return bool
      */
     public function isMemberRequired(string $shapeId, string $memberName): bool
     {
@@ -1155,7 +1124,6 @@ final class SmithyModel
      *
      * @param string $shapeId Parent shape ID
      * @param string $memberName Member name
-     * @return mixed
      */
     public function getMemberDefault(string $shapeId, string $memberName): mixed
     {
@@ -1176,7 +1144,6 @@ final class SmithyModel
      *
      * @param string $shapeId Parent shape ID
      * @param string $memberName Member name
-     * @return bool
      */
     public function isMemberDefaultEmptyObject(
         string $shapeId,
@@ -1221,7 +1188,6 @@ final class SmithyModel
      *
      * @param string $shapeId Parent shape ID
      * @param string $memberName Member name
-     * @return bool
      */
     public function isMemberDefaulted(string $shapeId, string $memberName): bool
     {
@@ -1358,8 +1324,6 @@ final class SmithyModel
      *
      * @param list<string> $operations
      * @param array<string, true> $seenOperations
-     *
-     * @return void
      */
     private function appendOperationReference(
         mixed $reference,
@@ -1395,8 +1359,6 @@ final class SmithyModel
      * @param list<string> $operations
      * @param array<string, true> $seenOperations
      * @param array<string, true> $seenResources
-     *
-     * @return void
      */
     private function collectResourceOperations(
         string $resourceId,

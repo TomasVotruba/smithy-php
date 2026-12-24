@@ -39,8 +39,6 @@ interface OpcodeHandlerInterface
      *                every push or pop.
      * @param array<int, mixed> $regs Register file.
      * @param list<mixed> $constants Read-only constant pool.
-     *
-     * @return void
      */
     public function handle(
         int $op,

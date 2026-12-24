@@ -36,8 +36,6 @@ final class InputContext
 
     /**
      * Replace the mutable input value in this context.
-     *
-     * @return void
      */
     public function replaceInput(SerializableStructInterface $input): void
     {

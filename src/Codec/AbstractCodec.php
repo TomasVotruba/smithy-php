@@ -72,8 +72,6 @@ abstract class AbstractCodec
      * Return a serializer borrowed with {@see acquireSerializer()}.
      *
      * @internal
-     *
-     * @return void
      */
     public function releaseSerializer(ShapeSerializerInterface $serializer): void {}
 }

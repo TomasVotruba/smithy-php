@@ -199,8 +199,6 @@ final class UnionDocument extends AbstractDocument implements UnionInterface
 
     /**
      * Dispatch into {@see ShapeSerializerInterface::serializeUnion()}.
-     *
-     * @return void
      */
     public function serialize(
         ShapeSerializerInterface $serializer,

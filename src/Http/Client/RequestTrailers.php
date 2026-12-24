@@ -108,8 +108,6 @@ final class RequestTrailers
 
     /**
      * Reset provider state before retrying the request.
-     *
-     * @return void
      */
     public function rewindForRetry(): void
     {

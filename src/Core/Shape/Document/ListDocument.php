@@ -70,8 +70,6 @@ final class ListDocument extends AbstractDocument implements DocumentSettingsAwa
 
     /**
      * Dispatch into {@see ShapeSerializerInterface::serializeList()}.
-     *
-     * @return void
      */
     public function serialize(ShapeSerializerInterface $serializer, int $idx): void
     {

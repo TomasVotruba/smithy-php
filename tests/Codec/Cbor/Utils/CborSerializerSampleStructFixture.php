@@ -129,8 +129,6 @@ final class CborSerializerSampleStructFixture
 
     /**
      * Serialize the non-null fixture members.
-     *
-     * @return void
      */
     public function serializeMembers(ShapeSerializerInterface $serializer): void
     {

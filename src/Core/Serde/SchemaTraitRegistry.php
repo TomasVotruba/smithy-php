@@ -74,8 +74,6 @@ final class SchemaTraitRegistry
      * Register a trait materializer.
      *
      * @param \Closure(mixed): mixed|null $materializer Value materializer.
-     *
-     * @return void
      */
     public function register(
         string $traitId,

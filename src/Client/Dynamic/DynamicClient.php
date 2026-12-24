@@ -493,7 +493,6 @@ class DynamicClient extends AbstractClient
     /**
      * Reject dynamic operation features excluded from the preview.
      *
-     * @return void
      * @throws \LogicException When the operation has an event stream member.
      */
     private function assertPreviewSupported(

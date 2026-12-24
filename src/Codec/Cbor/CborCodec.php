@@ -81,8 +81,6 @@ final class CborCodec extends AbstractCodec
      * Return a borrowed serializer to the pool.
      *
      * @internal
-     *
-     * @return void
      */
     public function releaseSerializer(ShapeSerializerInterface $serializer): void
     {

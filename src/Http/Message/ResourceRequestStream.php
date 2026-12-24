@@ -474,8 +474,6 @@ final class ResourceRequestStream implements RequestStreamInterface
     /**
      * Record bytes read directly by the transport.
      *
-     * @return void
-     *
      * @internal
      */
     public function recordTransportRead(int $bytes): void
@@ -729,8 +727,6 @@ final class ResourceRequestStream implements RequestStreamInterface
 
     /**
      * Refresh state after the resource is read outside this object.
-     *
-     * @return void
      */
     private function synchronizeConsumedState(): void
     {

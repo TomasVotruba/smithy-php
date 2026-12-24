@@ -68,8 +68,6 @@ final class CurlConnection implements
      * Called when returning a connection to the pool. \curl_reset()
      * clears all options while libcurl's multi handle remains responsible
      * for any underlying socket reuse.
-     *
-     * @return void
      */
     public function resetForReuse(): void
     {
@@ -78,8 +76,6 @@ final class CurlConnection implements
 
     /**
      * Record that a request was successfully completed.
-     *
-     * @return void
      */
     public function markUsed(): void
     {
@@ -90,8 +86,6 @@ final class CurlConnection implements
 
     /**
      * Record the negotiated HTTP protocol version.
-     *
-     * @return void
      */
     public function recordHttpVersion(HttpVersion $httpVersion): void
     {
@@ -108,8 +102,6 @@ final class CurlConnection implements
      * Close the easy handle and prevent this wrapper from being reused.
      *
      * The cURL multi handle owns reusable socket-cache eviction.
-     *
-     * @return void
      */
     public function close(): void
     {

@@ -113,8 +113,6 @@ final class Schema
      * Stored as `ShapeType::$value` (int) so codec dispatch can switch on a literal-int
      * discriminant. The constructor unwraps a {@see \Smithy\Core\Shape\ShapeType} case exactly
      * once.
-     *
-     * @var int
      */
     public readonly int $type;
 
@@ -137,8 +135,6 @@ final class Schema
      * @param class-string|null $targetClass FQCN of the generated target shape class.
      * @param array<string, string|int> $enumValues Enum member name to modeled value.
      * @param string|null $phpName Generated PHP name for this member.
-     *
-     * @return void
      */
     public function __construct(
         public readonly string $id,

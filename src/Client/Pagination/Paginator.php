@@ -107,8 +107,6 @@ class Paginator implements \IteratorAggregate
 
     /**
      * Create a copy that applies request overrides to every page request.
-     *
-     * @return static
      */
     public function withRequestOverrides(
         RequestOverrideConfig $overrides
@@ -127,8 +125,6 @@ class Paginator implements \IteratorAggregate
      * When true, iteration ends after a page whose token equals the token
      * sent with its request. When false, iteration continues until the
      * token is empty or the max items limit is reached. Defaults to true.
-     *
-     * @return static
      */
     public function withStopOnSameToken(bool $stop): static
     {

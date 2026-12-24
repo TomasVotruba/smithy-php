@@ -25,8 +25,6 @@ trait HttpBoundErrorMembersTrait
 {
     /**
      * @param array<int, mixed> $members Positional member values.
-     *
-     * @return void
      */
     protected function deserializeMembers(
         Schema $schema,

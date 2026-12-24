@@ -547,8 +547,6 @@ final class SchemaConverter
      *     dense: array<int, mixed>,
      *     byId: array<string, mixed>
      * } $traitViews Materialized trait views.
-     *
-     * @return void
      */
     private function preparePaginatedTrait(
         string $operationId,
@@ -589,8 +587,6 @@ final class SchemaConverter
      *     dense: array<int, mixed>,
      *     byId: array<string, mixed>
      * } $traitViews Materialized trait views.
-     *
-     * @return void
      */
     private function prepareHttpTrait(
         string $operationId,
@@ -648,8 +644,6 @@ final class SchemaConverter
      *     dense: array<int, mixed>,
      *     byId: array<string, mixed>
      * } $traitViews Materialized trait views.
-     *
-     * @return void
      */
     private function prepareRequestCompressionTrait(array &$traitViews): void
     {

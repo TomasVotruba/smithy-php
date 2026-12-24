@@ -113,8 +113,6 @@ final class CborDeserializer implements ShapeDeserializerInterface
      * Deserialize a top-level structure or union into member slots.
      *
      * @param array<int, mixed> $members Member slots to populate in place.
-     *
-     * @return void
      */
     public function deserialize(Schema $schema, array &$members): void
     {
@@ -1792,8 +1790,6 @@ final class CborDeserializer implements ShapeDeserializerInterface
 
     /**
      * Skip a CBOR value without decoding it.
-     *
-     * @return void
      */
     private function skipValue(): void
     {
@@ -2046,8 +2042,6 @@ final class CborDeserializer implements ShapeDeserializerInterface
 
     /**
      * Skip a fixed-width length payload.
-     *
-     * @return void
      */
     private function skipLengthValue(int $info): void
     {

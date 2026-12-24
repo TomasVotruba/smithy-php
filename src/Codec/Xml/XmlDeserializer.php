@@ -49,8 +49,6 @@ final class XmlDeserializer implements ShapeDeserializerInterface
      * Deserialize an XML payload into members.
      *
      * @param array<int, mixed> $members
-     *
-     * @return void
      */
     public function deserialize(Schema $schema, array &$members): void
     {
@@ -76,8 +74,6 @@ final class XmlDeserializer implements ShapeDeserializerInterface
      * Read structure members from an element.
      *
      * @param array<int, mixed> $out
-     *
-     * @return void
      */
     private function readStructFromElement(
         \SimpleXMLElement $element,

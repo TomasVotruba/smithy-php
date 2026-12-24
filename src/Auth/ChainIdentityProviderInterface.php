@@ -42,7 +42,6 @@ interface ChainIdentityProviderInterface
      *
      * @param class-string<IdentityInterface> $identityType Identity type of
      *     the chain being assembled.
-     * @return void
      */
     public function setup(string $identityType, ChainSetup $setup): void;
 }

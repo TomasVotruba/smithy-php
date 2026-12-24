@@ -204,8 +204,6 @@ final class Response implements ResponseInterface
 
     /**
      * Discard unread body bytes while preserving transport reuse.
-     *
-     * @return void
      */
     public function discardBody(): void
     {

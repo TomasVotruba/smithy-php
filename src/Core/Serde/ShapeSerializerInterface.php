@@ -39,8 +39,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param bool $value Value to encode.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeBoolean(Schema $schema, bool $value, int $idx): void;
 
@@ -50,8 +48,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param int $value Value to encode.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeInteger(Schema $schema, int $value, int $idx): void;
 
@@ -61,8 +57,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param float $value Value to encode.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeFloat(Schema $schema, float $value, int $idx): void;
 
@@ -77,8 +71,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param BigInteger $value Digit-string wrapper for the value to encode.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeBigInteger(Schema $schema, BigInteger $value, int $idx): void;
 
@@ -91,8 +83,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param BigDecimal $value Numeric-string wrapper for the value to encode.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeBigDecimal(Schema $schema, BigDecimal $value, int $idx): void;
 
@@ -102,8 +92,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param string $value Value to encode.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeString(Schema $schema, string $value, int $idx): void;
 
@@ -115,8 +103,6 @@ interface ShapeSerializerInterface
      *               applies any wire-level encoding (e.g. base64) per the format. Streaming
      *               members of generated shapes pass a stream.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeBlob(
         Schema $schema,
@@ -130,8 +116,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param float $value Epoch seconds. Integer values pass through as-is.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeTimestamp(
         Schema $schema,
@@ -145,8 +129,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param list<mixed> $list Ordered list of member values.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeList(
         Schema $schema,
@@ -161,8 +143,6 @@ interface ShapeSerializerInterface
      * @param array<array-key, mixed> $map Map of member values. PHP stores numeric-string keys
      *               such as "1" as ints; codecs write every key as a string.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeMap(Schema $schema, array $map, int $idx): void;
 
@@ -172,8 +152,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param SerializableStructInterface $struct Struct instance to encode.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeStruct(
         Schema $schema, SerializableStructInterface $struct,
@@ -193,15 +171,11 @@ interface ShapeSerializerInterface
      * @param Schema $schema Struct schema being opened.
      * @param int $idx Positional index at which the closing `endStruct()` will attach the assembled
      *            frame.
-     *
-     * @return void
      */
     public function beginStruct(Schema $schema, int $idx): void;
 
     /**
      * Close the struct frame opened by the matching `beginStruct` call.
-     *
-     * @return void
      */
     public function endStruct(): void;
 
@@ -212,8 +186,6 @@ interface ShapeSerializerInterface
      * @param mixed $union Union instance to encode. The concrete runtime type is defined by the
      *                     generated union class.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeUnion(Schema $schema, mixed $union, int $idx): void;
 
@@ -230,8 +202,6 @@ interface ShapeSerializerInterface
      * @param Schema $schema Member schema for the field being written.
      * @param DocumentInterface|null $value Document value, or null for an absent member.
      * @param int $idx Positional index of the member in the parent frame.
-     *
-     * @return void
      */
     public function serializeDocument(
         Schema $schema,

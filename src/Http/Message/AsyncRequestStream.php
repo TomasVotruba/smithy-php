@@ -87,8 +87,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Discard buffered bytes and end the stream.
-     *
-     * @return void
      */
     public function close(): void
     {
@@ -155,7 +153,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
     /**
      * Reject attempts to seek the producer stream.
      *
-     * @return void
      * @throws \RuntimeException Always.
      */
     public function seek(int $offset, int $whence = SEEK_SET): void
@@ -168,7 +165,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
     /**
      * Reject attempts to rewind the producer stream.
      *
-     * @return void
      * @throws \RuntimeException Always.
      */
     public function rewind(): void
@@ -181,7 +177,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
     /**
      * Reject attempts to replay the producer stream.
      *
-     * @return void
      * @throws \RuntimeException Always.
      */
     public function rewindForRetry(): void
@@ -470,8 +465,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Remove a readiness subscription.
-     *
-     * @return void
      */
     public function unsubscribe(int $subscriptionId): void
     {
@@ -480,8 +473,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Signal that the active consumer will no longer drain the body.
-     *
-     * @return void
      */
     public function detachConsumer(): void
     {
@@ -502,8 +493,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Mark the producer as complete.
-     *
-     * @return void
      */
     public function end(): void
     {
@@ -530,8 +519,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Fail future reads.
-     *
-     * @return void
      */
     public function fail(\Throwable $failure): void
     {
@@ -549,8 +536,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Mark producer completion and notify blocked consumers.
-     *
-     * @return void
      */
     private function markEnded(): void
     {
@@ -566,8 +551,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Mark producer failure and notify blocked consumers.
-     *
-     * @return void
      */
     private function markFailed(\Throwable $failure): void
     {
@@ -584,8 +567,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Mark closure, discard queued bytes, and release waiters.
-     *
-     * @return void
      */
     private function markClosed(): void
     {
@@ -621,8 +602,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Validate that the next write fits the declared length.
-     *
-     * @return void
      */
     private function assertWriteWithinExpectedLength(int $length): void
     {
@@ -653,8 +632,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Reject read operations after closure.
-     *
-     * @return void
      */
     private function ensureReadable(): void
     {
@@ -665,8 +642,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Suspend one producer until its next chunk fits.
-     *
-     * @return void
      */
     private function awaitWriteCapacity(int $length): void
     {
@@ -699,8 +674,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Resume a blocked producer after the consumer releases capacity.
-     *
-     * @return void
      */
     private function scheduleWriterResume(): void
     {
@@ -752,8 +725,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Notify readiness subscribers.
-     *
-     * @return void
      */
     private function notifyReady(): void
     {
@@ -773,8 +744,6 @@ final class AsyncRequestStream implements AsyncRequestStreamInterface
 
     /**
      * Notify a waiting consumer and release subscriber closures.
-     *
-     * @return void
      */
     private function finishNotifications(bool $wasReady): void
     {

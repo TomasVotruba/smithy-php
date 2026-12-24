@@ -78,8 +78,6 @@ final class FormUrlEncodedCodec extends AbstractCodec
      * Return an internally borrowed serializer to this codec.
      *
      * @internal
-     *
-     * @return void
      */
     public function releaseSerializer(ShapeSerializerInterface $serializer): void
     {

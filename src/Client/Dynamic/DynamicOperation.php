@@ -296,8 +296,6 @@ final class DynamicOperation implements OperationInterface
 
     /**
      * Register every supported wire discriminator for one modeled error.
-     *
-     * @return void
      */
     private function registerError(string $errorId): void
     {

@@ -38,7 +38,6 @@ final class Cancellation implements CancellationInterface
     /**
      * Throw when cancellation was requested.
      *
-     * @return void
      * @throws CancelledException If cancellation was requested.
      */
     public function throwIfCancelled(): void
@@ -71,8 +70,6 @@ final class Cancellation implements CancellationInterface
 
     /**
      * Remove a cancellation subscription.
-     *
-     * @return void
      */
     public function unsubscribe(int $subscriptionId): void
     {
@@ -81,8 +78,6 @@ final class Cancellation implements CancellationInterface
 
     /**
      * Request cancellation.
-     *
-     * @return void
      */
     public function cancel(?\Throwable $reason = null): void
     {

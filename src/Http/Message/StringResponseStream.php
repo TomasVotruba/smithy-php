@@ -49,8 +49,6 @@ final class StringResponseStream implements StreamInterface
 
     /**
      * Close the stream.
-     *
-     * @return void
      */
     public function close(): void {}
 
@@ -98,8 +96,6 @@ final class StringResponseStream implements StreamInterface
 
     /**
      * Seek to a stream offset.
-     *
-     * @return void
      */
     public function seek(int $offset, int $whence = SEEK_SET): void
     {
@@ -125,8 +121,6 @@ final class StringResponseStream implements StreamInterface
 
     /**
      * Rewind the stream.
-     *
-     * @return void
      */
     public function rewind(): void
     {

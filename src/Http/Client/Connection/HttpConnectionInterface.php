@@ -26,8 +26,6 @@ interface HttpConnectionInterface
      * Close the connection and release underlying resources.
      *
      * After close(), state() must return CLOSED and reuse is invalid.
-     *
-     * @return void
      */
     public function close(): void;
 
@@ -50,8 +48,6 @@ interface HttpConnectionInterface
      *
      * Called by the client or connection manager when a transport
      * error occurs on this connection.
-     *
-     * @return void
      */
     public function markUnhealthy(): void;
 
