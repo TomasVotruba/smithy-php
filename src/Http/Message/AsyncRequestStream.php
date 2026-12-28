@@ -18,7 +18,7 @@ use Smithy\Async\EventLoopInterface;
  * subscribe to readiness. Writes suspend cooperatively while the buffer is
  * full.
  */
-final class AsyncRequestStream implements AsyncRequestStreamInterface
+final class AsyncRequestStream implements AsyncRequestStreamInterface, \Stringable
 {
     private const DEFAULT_HIGH_WATER_MARK = 64 * 1024;
 

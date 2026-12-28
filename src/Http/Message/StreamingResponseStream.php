@@ -18,7 +18,7 @@ use Smithy\Async\EventLoopInterface;
  * available. The transport pauses production when append() reaches the high
  * water mark and resumes it after the consumer drains to the low water mark.
  */
-final class StreamingResponseStream implements ResponseStreamInterface
+final class StreamingResponseStream implements ResponseStreamInterface, \Stringable
 {
     private readonly int $lowWaterMark;
     /** @var \SplQueue<string> */

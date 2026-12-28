@@ -14,7 +14,7 @@ use Psr\Http\Message\StreamInterface;
 /**
  * An in-memory stream that counts how often it has been read.
  */
-final class ReadCountingStreamFixture implements StreamInterface
+final class ReadCountingStreamFixture implements StreamInterface, \Stringable
 {
     public int $readCalls = 0;
 

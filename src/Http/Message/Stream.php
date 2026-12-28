@@ -20,7 +20,7 @@ use Psr\Http\Message\StreamInterface;
  * For string bodies, use Stream::create($string) which writes the
  * string into php://memory and returns a seekable, readable stream.
  */
-final class Stream implements StreamInterface
+final class Stream implements StreamInterface, \Stringable
 {
     /** @var resource|null */
     private $resource;

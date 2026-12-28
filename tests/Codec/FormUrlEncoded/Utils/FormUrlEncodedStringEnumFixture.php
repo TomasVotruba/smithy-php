@@ -16,7 +16,7 @@ use Smithy\Core\Serde\{
 use Smithy\Core\Shape\ShapeType;
 use Smithy\Core\Shape\EnumInterface;
 
-final class FormUrlEncodedStringEnumFixture implements EnumInterface
+final class FormUrlEncodedStringEnumFixture implements EnumInterface, \Stringable
 {
     private static ?Schema $SCHEMA = null;
     /** @var array<string, self> */

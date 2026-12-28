@@ -14,7 +14,7 @@ use Psr\Http\Message\StreamInterface;
 /**
  * Adapt a generic PSR-7 stream to the body stream contract.
  */
-final class StreamBodyAdapter implements RequestStreamInterface
+final class StreamBodyAdapter implements RequestStreamInterface, \Stringable
 {
     private int $startOffset;
     private ?int $length;

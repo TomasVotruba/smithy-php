@@ -19,7 +19,7 @@ use Smithy\Core\Checksum\Checksum;
  * reads and compared once the body reaches EOF. A mismatch raises a
  * {@see ChecksumMismatchException}; a match leaves {@see isValidated()} true.
  */
-final class ChecksumStream implements StreamInterface
+final class ChecksumStream implements StreamInterface, \Stringable
 {
     private Checksum $checksum;
 

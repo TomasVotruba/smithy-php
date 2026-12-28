@@ -22,7 +22,7 @@ use Psr\Http\Message\UriInterface;
  *
  * @internal
  */
-final class ComponentUri implements UriInterface
+final class ComponentUri implements UriInterface, \Stringable
 {
     private const DEFAULT_PORTS = [
         'http' => 80,
