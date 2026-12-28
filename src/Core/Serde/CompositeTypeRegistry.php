@@ -12,14 +12,14 @@ namespace Smithy\Core\Serde;
 /**
  * Combine type registries. Lookups consult the registries in order and the first match wins.
  */
-final class CompositeTypeRegistry implements TypeRegistryInterface
+final readonly class CompositeTypeRegistry implements TypeRegistryInterface
 {
     use TypeRegistryDeserializeTrait;
 
     /**
      * @param list<TypeRegistryInterface> $registries Registries in lookup order.
      */
-    private function __construct(private readonly array $registries) {}
+    private function __construct(private array $registries) {}
 
     /**
      * Combine registries into one.

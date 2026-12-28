@@ -18,12 +18,12 @@ use Smithy\Core\Serde\{
 /**
  * Schema-backed typed structure used by document-factory tests.
  */
-final class SerializableStructFixture implements SerializableStructInterface
+final readonly class SerializableStructFixture implements SerializableStructInterface
 {
     /** @param array<int, mixed> $members Positional member values. */
     public function __construct(
-        private readonly Schema $schema,
-        private readonly array $members
+        private Schema $schema,
+        private array $members
     ) {}
 
     public function getSchema(): Schema

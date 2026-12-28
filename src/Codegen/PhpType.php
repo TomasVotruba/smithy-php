@@ -12,7 +12,7 @@ namespace Smithy\Codegen;
 /**
  * Represents a resolved PHP type for use in code generation.
  */
-final class PhpType
+final readonly class PhpType
 {
     /**
      * @param string $typeHint PHP type hint to use in generated code.
@@ -21,10 +21,10 @@ final class PhpType
      * @param string|null $docType PHPDoc type when richer than the type hint.
      */
     public function __construct(
-        public readonly string $typeHint,
-        public readonly bool $builtIn = false,
-        public readonly ?string $fqcn = null,
-        public readonly ?string $docType = null
+        public string $typeHint,
+        public bool $builtIn = false,
+        public ?string $fqcn = null,
+        public ?string $docType = null
     ) {}
 
     /**

@@ -15,14 +15,14 @@ use Smithy\Http\Message\{
     AsyncRequestStreamInterface
 };
 
-final class FailingCleanupAsyncRequestStreamFixture implements
+final readonly class FailingCleanupAsyncRequestStreamFixture implements
     AsyncRequestStreamInterface,
     \Stringable
 {
-    private readonly AsyncRequestStream $inner;
+    private AsyncRequestStream $inner;
 
     public function __construct(
-        private readonly \Throwable $cleanupError,
+        private \Throwable $cleanupError,
         EventLoopInterface $eventLoop,
         ?int $expectedLength = null
     )

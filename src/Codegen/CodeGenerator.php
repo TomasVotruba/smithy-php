@@ -32,24 +32,24 @@ use Smithy\Codegen\Model\SmithyModel;
  *
  * Reads a Smithy model and generates PHP types for all applicable shapes.
  */
-final class CodeGenerator
+final readonly class CodeGenerator
 {
-    private readonly CodegenSettings $settings;
-    private readonly SmithyModel $model;
-    private readonly PhpSymbolProviderInterface $symbolProvider;
+    private CodegenSettings $settings;
+    private SmithyModel $model;
+    private PhpSymbolProviderInterface $symbolProvider;
     /** @var list<CodegenIntegrationInterface> */
-    private readonly array $integrations;
-    private readonly StructureGenerator $structureGenerator;
-    private readonly EnumGenerator $enumGenerator;
-    private readonly UnionGenerator $unionGenerator;
-    private readonly OperationGenerator $operationGenerator;
-    private readonly ServiceGenerator $serviceGenerator;
-    private readonly ServiceExceptionGenerator $serviceExceptionGenerator;
-    private readonly SchemasGenerator $schemasGenerator;
-    private readonly TypeRegistryGenerator $typeRegistryGenerator;
-    private readonly EndpointBytecodeGenerator $endpointBytecodeGenerator;
-    private readonly ClientGenerator $clientGenerator;
-    private readonly ClientConfigGenerator $clientConfigGenerator;
+    private array $integrations;
+    private StructureGenerator $structureGenerator;
+    private EnumGenerator $enumGenerator;
+    private UnionGenerator $unionGenerator;
+    private OperationGenerator $operationGenerator;
+    private ServiceGenerator $serviceGenerator;
+    private ServiceExceptionGenerator $serviceExceptionGenerator;
+    private SchemasGenerator $schemasGenerator;
+    private TypeRegistryGenerator $typeRegistryGenerator;
+    private EndpointBytecodeGenerator $endpointBytecodeGenerator;
+    private ClientGenerator $clientGenerator;
+    private ClientConfigGenerator $clientConfigGenerator;
 
     /**
      * @param iterable<CodegenIntegrationInterface> $integrations

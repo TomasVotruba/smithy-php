@@ -16,9 +16,9 @@ use Smithy\Core\Shape\UnionInterface;
 /**
  * Test union whose `outer` member holds a struct with big numbers.
  */
-final class JsonObjectUnionFixture implements UnionInterface
+final readonly class JsonObjectUnionFixture implements UnionInterface
 {
-    public function __construct(private readonly object $value) {}
+    public function __construct(private object $value) {}
 
     public function getSchema(): Schema
     {

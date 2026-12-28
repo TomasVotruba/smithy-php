@@ -16,16 +16,16 @@ namespace Smithy\Http\Client\Connection;
  * so that connection creation and pool keying have a single
  * source of truth.
  */
-final class RequestContext
+final readonly class RequestContext
 {
     /** Pool key, such as "scheme://host:port" or "scheme://host:port|proxy=uri". */
-    public readonly string $key;
+    public string $key;
 
     public function __construct(
-        public readonly string $scheme,
-        public readonly string $host,
-        public readonly int $port,
-        public readonly ?string $proxy = null
+        public string $scheme,
+        public string $host,
+        public int $port,
+        public ?string $proxy = null
     )
     {
         $key = "{$scheme}://{$host}:{$port}";

@@ -19,10 +19,10 @@ use Smithy\Auth\{
  * @template TIdentity of IdentityInterface
  * @implements IdentityResolverInterface<TIdentity>
  */
-final class StaticResolverFixture implements IdentityResolverInterface
+final readonly class StaticResolverFixture implements IdentityResolverInterface
 {
     /** @param TIdentity $identity */
-    public function __construct(private readonly IdentityInterface $identity) {}
+    public function __construct(private IdentityInterface $identity) {}
 
     /** @return IdentityResult<TIdentity> */
     public function resolveIdentity(array $properties = []): IdentityResult

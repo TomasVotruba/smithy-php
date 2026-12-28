@@ -41,7 +41,7 @@ namespace Smithy\Codegen;
  * Only shapes with a `members: [...]` block are recorded. Enums,
  * lists, maps, and scalars don't have a member-ordering concern.
  */
-final class PriorCodegenEvaluator
+final readonly class PriorCodegenEvaluator
 {
     /**
      * Filename of the schemas registry inside the output directory.
@@ -58,7 +58,7 @@ final class PriorCodegenEvaluator
      *                      a shape type with no members).
      */
     private function __construct(
-        private readonly array $memberOrders
+        private array $memberOrders
     ) {}
 
     /**

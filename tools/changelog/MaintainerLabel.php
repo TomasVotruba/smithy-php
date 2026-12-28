@@ -15,7 +15,7 @@ namespace Smithy\Tools\Changelog;
  *
  * @internal
  */
-final class MaintainerLabel
+final readonly class MaintainerLabel
 {
     private const MAINTAINER_ROLES = ['admin', 'maintain', 'write'];
     private const PAGE_SIZE = 100;
@@ -24,7 +24,7 @@ final class MaintainerLabel
      * @param \Closure(string): mixed $get Returns the decoded JSON response
      *     for a GitHub API path, or throws when the request fails.
      */
-    public function __construct(private readonly \Closure $get) {}
+    public function __construct(private \Closure $get) {}
 
     /**
      * True when the most recent event that added the label was made by a

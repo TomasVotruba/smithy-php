@@ -23,7 +23,7 @@ use Smithy\Core\Serde\TimestampFormat;
  *     |array{0: 1|5, 1: string}
  *     |array{0: 2|3|4|6, 1: null}
  */
-final class HttpStructBindingExtension
+final readonly class HttpStructBindingExtension
 {
     public const ROUTE_HEADER = 0;
     public const ROUTE_QUERY = 1;
@@ -48,7 +48,7 @@ final class HttpStructBindingExtension
          *
          * @var array<int, WriteInfoEntry>
          */
-        public readonly array $writeInfo = [],
+        public array $writeInfo = [],
         /**
          * Explicit `@httpHeader` wire names, keyed by lowercase name.
          *
@@ -57,23 +57,23 @@ final class HttpStructBindingExtension
          *
          * @var array<string, true>
          */
-        public readonly array $headerWireNames = [],
+        public array $headerWireNames = [],
         /**
          * Raw `@httpQuery` wire names used by `@httpQueryParams`.
          *
          * @var array<string, true>
          */
-        public readonly array $httpQueryNames = [],
+        public array $httpQueryNames = [],
         /** @var list<int> Body-eligible member indices. */
-        public readonly array $bodyMemberIndices = [],
+        public array $bodyMemberIndices = [],
         /**
          * Cached filtered body schema.
          */
-        public readonly ?Schema $bodySchema = null,
+        public ?Schema $bodySchema = null,
         /** Schema for the `@httpPayload` member. */
-        public readonly ?Schema $payloadSchema = null,
+        public ?Schema $payloadSchema = null,
         /** `@mediaType` trait value from the `@httpPayload` member. */
-        public readonly ?string $payloadMediaType = null,
+        public ?string $payloadMediaType = null,
         /**
          * Request timestamp format kind, keyed by member index.
          *
@@ -81,7 +81,7 @@ final class HttpStructBindingExtension
          *
          * @var array<int, int>
          */
-        public readonly array $requestTimestampKinds = [],
+        public array $requestTimestampKinds = [],
         /**
          * Response header lookup entries, keyed by lowercase header name.
          *
@@ -92,26 +92,26 @@ final class HttpStructBindingExtension
          *
          * @var array<string, ResponseHeaderBinding>
          */
-        public readonly array $responseHeaders = [],
+        public array $responseHeaders = [],
         /**
          * memberIndex => [lowerPrefix, prefixLen] for `@httpPrefixHeaders`.
          *
          * @var array<int, array{string, int}>
          */
-        public readonly array $prefixHeaderDeserMembers = [],
+        public array $prefixHeaderDeserMembers = [],
         /** memberIndex of the `@httpResponseCode` member. */
-        public readonly ?int $responseCodeMemberIndex = null,
+        public ?int $responseCodeMemberIndex = null,
         /** memberIndex of the `@httpPayload` member. */
-        public readonly ?int $payloadMemberIndex = null,
+        public ?int $payloadMemberIndex = null,
         /** @var list<int> Response body member indices. */
-        public readonly array $responseBodyMemberIndices = [],
+        public array $responseBodyMemberIndices = [],
         /**
          * Cached response-direction body schema.
          *
          * Request-only bindings such as `@httpQuery` and `@httpLabel` are
          * treated as body members when the schema is used as an output.
          */
-        public readonly ?Schema $responseBodySchema = null,
+        public ?Schema $responseBodySchema = null,
 
         /**
          * Scalar response-header timestamp formats, keyed by member index.
@@ -121,13 +121,13 @@ final class HttpStructBindingExtension
          *
          * @var array<int, TimestampFormat>
          */
-        public readonly array $scalarTimestampFormats = [],
+        public array $scalarTimestampFormats = [],
         /**
          * memberIndex => timestamp-format kind for list-typed header / query
          * members whose inner element is a timestamp.
          *
          * @var array<int, int>
          */
-        public readonly array $listTimestampKinds = []
+        public array $listTimestampKinds = []
     ) {}
 }

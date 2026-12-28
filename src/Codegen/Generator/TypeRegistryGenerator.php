@@ -35,15 +35,15 @@ use Smithy\Core\Serde\TypeRegistryInterface;
  * generator produced a PHP class for, so the maps are dense and complete
  * for the service closure.
  */
-final class TypeRegistryGenerator
+final readonly class TypeRegistryGenerator
 {
     /**
      * @internal
      */
     public function __construct(
-        private readonly SmithyModel $model,
-        private readonly PhpSymbolProviderInterface $symbolProvider,
-        private readonly CodegenSettings $settings
+        private SmithyModel $model,
+        private PhpSymbolProviderInterface $symbolProvider,
+        private CodegenSettings $settings
     ) {}
 
     /**

@@ -16,10 +16,10 @@ use Smithy\Http\Client\Connection\{
     RequestContext
 };
 
-final class TestConnectionFactoryFixture implements ConnectionFactoryInterface
+final readonly class TestConnectionFactoryFixture implements ConnectionFactoryInterface
 {
     public function __construct(
-        private readonly \Closure $factory
+        private \Closure $factory
     ) {}
 
     public function create(

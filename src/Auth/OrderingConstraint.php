@@ -16,15 +16,15 @@ namespace Smithy\Auth;
  * Concrete implementations define the canonical slot names and their
  * global order.
  */
-final class OrderingConstraint
+final readonly class OrderingConstraint
 {
     private const STANDARD = 'standard';
     private const BEFORE = 'before';
     private const AFTER = 'after';
 
     private function __construct(
-        private readonly string $kind,
-        public readonly string $slot
+        private string $kind,
+        public string $slot
     )
     {
         if ($slot === '') {

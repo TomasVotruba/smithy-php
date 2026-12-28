@@ -20,12 +20,12 @@ use Smithy\Core\Shape\OperationInterface;
  *
  * @internal
  */
-final class PaginationInput
+final readonly class PaginationInput
 {
     private function __construct(
-        private readonly SerializableStructInterface $input,
-        private readonly Schema $tokenMember,
-        private readonly ?Schema $pageSizeMember
+        private SerializableStructInterface $input,
+        private Schema $tokenMember,
+        private ?Schema $pageSizeMember
     ) {}
 
     /**

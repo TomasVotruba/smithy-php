@@ -16,11 +16,11 @@ use Smithy\Codegen\Generator\GeneratedFile;
  * registers an autoloader for that one class, as a generator consumer
  * does. The class loads only when code asks for it.
  */
-final class AutoloadedParentException
+final readonly class AutoloadedParentException
 {
-    public readonly GeneratedFile $file;
+    public GeneratedFile $file;
 
-    private readonly \Closure $autoload;
+    private \Closure $autoload;
 
     /**
      * @param string $className Fully qualified name of the class.
@@ -28,7 +28,7 @@ final class AutoloadedParentException
      * @param string $body Class body, for example the property lines.
      */
     public function __construct(
-        public readonly string $className,
+        public string $className,
         string $path,
         string $body
     ) {

@@ -15,141 +15,141 @@ use Smithy\Core\Serde\TimestampFormat;
 /**
  * Store precomputed JSON metadata for a schema.
  */
-final class JsonSchemaExtension
+final readonly class JsonSchemaExtension
 {
     public function __construct(
         /** @var array<int, string> Member indices to wire names. */
-        public readonly array $wireNameByMemberIndex,
+        public array $wireNameByMemberIndex,
 
         /** @var array<int, string> Member indices to raw member names. */
-        public readonly array $rawWireNameByMemberIndex,
+        public array $rawWireNameByMemberIndex,
 
         /**
          * Packed decode metadata by wire name.
          *
          * @var array<string, array{0: int, 1: int, 2?: mixed}>
          */
-        public readonly array $memberDecodeByWireName,
+        public array $memberDecodeByWireName,
 
         /**
          * Packed decode metadata by raw member name.
          *
          * @var array<string, array{0: int, 1: int, 2?: mixed}>
          */
-        public readonly array $rawMemberDecodeByWireName,
+        public array $rawMemberDecodeByWireName,
 
         /**
          * Ordered `[wireName, decodeEntry]` pairs for in-order lookup.
          *
          * @var list<array{0: string, 1: array{0: int, 1: int, 2?: mixed}}>
          */
-        public readonly array $orderedMembers,
+        public array $orderedMembers,
 
         /**
          * Ordered raw `[memberName, decodeEntry]` pairs.
          *
          * @var list<array{0: string, 1: array{0: int, 1: int, 2?: mixed}}>
          */
-        public readonly array $rawOrderedMembers,
+        public array $rawOrderedMembers,
 
         /** Cached count of ordered members. */
-        public readonly int $orderedMemberCount,
+        public int $orderedMemberCount,
 
         /** @var array<int, TimestampFormat> Timestamp formats by member index. */
-        public readonly array $timestampFormats,
+        public array $timestampFormats,
 
         /** Whether this schema graph may emit a big number. */
-        public readonly bool $hasBigNumber,
+        public bool $hasBigNumber,
 
         /** Cached struct or union member count. */
-        public readonly int $memberCount = 0,
+        public int $memberCount = 0,
 
         /**
          * Prebuilt null-filled member array.
          *
          * @var array<int, null>
          */
-        public readonly array $membersTemplate = [],
+        public array $membersTemplate = [],
 
         /** Cached list member type. */
-        public readonly ?int $listMemberType = null,
+        public ?int $listMemberType = null,
 
         /** Resolved list-member timestamp format. */
-        public readonly ?TimestampFormat $listMemberTimestampFormat = null,
+        public ?TimestampFormat $listMemberTimestampFormat = null,
 
         /** @var class-string|null Resolved list-member enum target class. */
-        public readonly ?string $listMemberResolvedTargetClass = null,
+        public ?string $listMemberResolvedTargetClass = null,
 
         /** Precomputed union metadata for union-typed list members. */
-        public readonly ?self $listMemberUnionInfo = null,
+        public ?self $listMemberUnionInfo = null,
 
         /** Cached map value type. */
-        public readonly ?int $mapValueType = null,
+        public ?int $mapValueType = null,
 
         /** Resolved map-value timestamp format. */
-        public readonly ?TimestampFormat $mapValueTimestampFormat = null,
+        public ?TimestampFormat $mapValueTimestampFormat = null,
 
         /** Whether this list or map schema is sparse. */
-        public readonly bool $sparse = false,
+        public bool $sparse = false,
 
         /** Resolved timestamp-member format. */
-        public readonly ?TimestampFormat $memberTimestampFormat = null,
+        public ?TimestampFormat $memberTimestampFormat = null,
 
         /** @var class-string|null Resolved target class for enum, struct, or union members. */
-        public readonly ?string $resolvedTargetClass = null,
+        public ?string $resolvedTargetClass = null,
 
         /** @var class-string|null Resolved map-value enum target class. */
-        public readonly ?string $mapValueResolvedTargetClass = null,
+        public ?string $mapValueResolvedTargetClass = null,
 
         /** Precomputed union metadata for union-typed map values. */
-        public readonly ?self $mapValueUnionInfo = null,
+        public ?self $mapValueUnionInfo = null,
 
         /** Canonical target schema for union members. */
-        public readonly ?Schema $resolvedTargetSchema = null,
+        public ?Schema $resolvedTargetSchema = null,
 
         /**
          * Packed union decode metadata by wire name.
          *
          * @var array<string, array{0: int, 1: string, 2: int, 3?: mixed}>
          */
-        public readonly array $unionDecodeByWireName = [],
+        public array $unionDecodeByWireName = [],
 
         /**
          * Packed union decode metadata by raw member name.
          *
          * @var array<string, array{0: int, 1: string, 2: int, 3?: mixed}>
          */
-        public readonly array $rawUnionDecodeByWireName = [],
+        public array $rawUnionDecodeByWireName = [],
 
         /**
          * Packed union encode metadata by member name.
          *
          * @var array<string, array{0: string, 1: int, 2?: mixed}>
          */
-        public readonly array $unionEncodeByMemberName = [],
+        public array $unionEncodeByMemberName = [],
 
         /**
          * Packed union encode metadata by member index.
          *
          * @var array<int, array{0: string, 1: int, 2?: mixed}>
          */
-        public readonly array $unionEncodeByMemberIndex = [],
+        public array $unionEncodeByMemberIndex = [],
 
         /**
          * Packed union encode metadata by raw member name.
          *
          * @var array<string, array{0: string, 1: int, 2?: mixed}>
          */
-        public readonly array $rawUnionEncodeByMemberName = [],
+        public array $rawUnionEncodeByMemberName = [],
 
         /**
          * Raw packed union encode metadata by member index.
          *
          * @var array<int, array{0: string, 1: int, 2?: mixed}>
          */
-        public readonly array $rawUnionEncodeByMemberIndex = [],
+        public array $rawUnionEncodeByMemberIndex = [],
 
         /** Whether the generated union supports indexed construction. */
-        public readonly bool $hasIndexedUnionFactory = false
+        public bool $hasIndexedUnionFactory = false
     ) {}
 }

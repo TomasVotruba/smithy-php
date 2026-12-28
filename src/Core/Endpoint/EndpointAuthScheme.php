@@ -18,7 +18,7 @@ namespace Smithy\Core\Endpoint;
  * resolver. The scheme ID is the canonical Smithy shape ID of the auth
  * scheme, such as `aws.auth#sigv4`.
  */
-final class EndpointAuthScheme
+final readonly class EndpointAuthScheme
 {
     /**
      * Create an endpoint auth-scheme override.
@@ -26,7 +26,7 @@ final class EndpointAuthScheme
      * @param array<string, mixed> $properties Signer property overrides.
      */
     public function __construct(
-        public readonly string $schemeId,
-        public readonly array $properties = []
+        public string $schemeId,
+        public array $properties = []
     ) {}
 }

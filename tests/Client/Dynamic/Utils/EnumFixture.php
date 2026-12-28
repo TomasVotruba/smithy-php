@@ -18,11 +18,11 @@ use Smithy\Core\Shape\EnumInterface;
 /**
  * Schema-backed typed enum used by document-factory tests.
  */
-final class EnumFixture implements EnumInterface
+final readonly class EnumFixture implements EnumInterface
 {
     public function __construct(
-        private readonly Schema $schema,
-        private readonly string|int $value
+        private Schema $schema,
+        private string|int $value
     ) {}
 
     public function getSchema(): Schema

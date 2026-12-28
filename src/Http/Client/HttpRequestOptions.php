@@ -18,7 +18,7 @@ use Smithy\Http\Client\Cancellation\CancellationInterface;
  * Connection setup belongs to ConnectConfiguration on the connection
  * manager.
  */
-final class HttpRequestOptions implements TransportOptionsInterface
+final readonly class HttpRequestOptions implements TransportOptionsInterface
 {
     private const MIN_UPLOAD_BUFFER_SIZE = 16 * 1024;
     private const MAX_UPLOAD_BUFFER_SIZE = 2 * 1024 * 1024;
@@ -34,37 +34,37 @@ final class HttpRequestOptions implements TransportOptionsInterface
         /**
          * Request timeout in seconds. 0 = no limit.
          */
-        public readonly float $timeout = 30.0,
+        public float $timeout = 30.0,
 
         /** Proxy URL (e.g. "http://proxy:8080"), or null for direct. */
-        public readonly ?string $proxy = null,
+        public ?string $proxy = null,
 
         /** Whether to decode content-encoded (gzip) responses. */
-        public readonly bool $decodeContent = true,
+        public bool $decodeContent = true,
 
         /** Request trailer fields for transports that support them. */
-        public readonly ?RequestTrailers $trailers = null,
+        public ?RequestTrailers $trailers = null,
 
         /** Signal used to cancel connection acquisition or transfer. */
-        public readonly ?CancellationInterface $cancellation = null,
+        public ?CancellationInterface $cancellation = null,
 
         /** Maximum buffered response bytes before transport backpressure. */
-        public readonly int $responseBufferSize = 256 * 1024,
+        public int $responseBufferSize = 256 * 1024,
 
         /** Largest response body buffered automatically in memory. */
-        public readonly int $maxBufferedResponseBytes = 1024 * 1024,
+        public int $maxBufferedResponseBytes = 1024 * 1024,
 
         /** Response read inactivity timeout in seconds. 0 = no limit. */
-        public readonly float $readTimeout = 30.0,
+        public float $readTimeout = 30.0,
 
         /** Maximum decoded response body bytes. 0 = no limit. */
-        public readonly int $maxResponseBodyBytes = 0,
+        public int $maxResponseBodyBytes = 0,
 
         /** Preferred transport upload buffer size in bytes. */
-        public readonly int $uploadBufferSize = 128 * 1024,
+        public int $uploadBufferSize = 128 * 1024,
 
         /** Preferred buffer size for buffered response downloads. */
-        public readonly int $bufferedDownloadBufferSize = 256 * 1024
+        public int $bufferedDownloadBufferSize = 256 * 1024
     )
     {
         if (!\is_finite($timeout)

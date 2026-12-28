@@ -32,7 +32,7 @@ use Smithy\Codegen\CodegenSettings;
  * A cross-generator equivalence test guarantees that the closure and
  * the generic loop produce identical output for every input map.
  */
-final class EndpointKeyBuilderGenerator
+final readonly class EndpointKeyBuilderGenerator
 {
     /** Suffix appended to the service short name to form the class name. */
     private const CLASS_SUFFIX = 'EndpointKeyBuilder';
@@ -41,7 +41,7 @@ final class EndpointKeyBuilderGenerator
      * @internal
      */
     public function __construct(
-        private readonly CodegenSettings $settings
+        private CodegenSettings $settings
     ) {}
 
     /**

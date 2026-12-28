@@ -20,13 +20,13 @@ use Smithy\Core\Shape\OperationInterface;
  * Used when a customer supplies an explicit endpoint override on the
  * client config, or in tests where no ruleset engine is available.
  */
-final class StaticEndpointResolver implements EndpointResolverInterface
+final readonly class StaticEndpointResolver implements EndpointResolverInterface
 {
     /**
      * Create a static endpoint resolver.
      */
     public function __construct(
-        private readonly Endpoint $endpoint
+        private Endpoint $endpoint
     ) {}
 
     /** @inheritDoc */

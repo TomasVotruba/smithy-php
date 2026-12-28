@@ -23,7 +23,7 @@ use Smithy\Core\Shape\OperationInterface;
  * {@see SigV4Signer} plus the AWS credential resolver registered by
  * the client config.
  */
-final class SigV4AuthScheme implements AuthSchemeInterface
+final readonly class SigV4AuthScheme implements AuthSchemeInterface
 {
     public const SCHEME_ID = 'aws.auth#sigv4';
 
@@ -39,8 +39,8 @@ final class SigV4AuthScheme implements AuthSchemeInterface
     public const UNSIGNED_PAYLOAD_TRAIT = 'aws.auth#unsignedPayload';
 
     public function __construct(
-        private readonly string $signingName,
-        private readonly string $signingRegion,
+        private string $signingName,
+        private string $signingRegion,
     ) {}
 
     public function getSchemeId(): string

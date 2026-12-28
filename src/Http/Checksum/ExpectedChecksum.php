@@ -15,11 +15,11 @@ use Smithy\Core\Checksum\ChecksumAlgorithm;
  * A response checksum to validate: the algorithm and the base64 digest the
  * response reported. The digest is decoded only when it is compared.
  */
-final class ExpectedChecksum
+final readonly class ExpectedChecksum
 {
     public function __construct(
-        public readonly ChecksumAlgorithm $algorithm,
-        public readonly string $base64Digest,
+        public ChecksumAlgorithm $algorithm,
+        public string $base64Digest,
     ) {}
 
     /**

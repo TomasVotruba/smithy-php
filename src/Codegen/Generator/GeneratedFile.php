@@ -12,7 +12,7 @@ namespace Smithy\Codegen\Generator;
 /**
  * Represents a generated PHP file with its content and target path.
  */
-final class GeneratedFile
+final readonly class GeneratedFile
 {
     /**
      * Matches URI-style schemes that PHP would interpret as stream wrappers.
@@ -39,9 +39,9 @@ final class GeneratedFile
 
     public function __construct(
         /** The file path where this file should be written */
-        public readonly string $path,
+        public string $path,
         /** The full PHP file content */
-        public readonly string $content
+        public string $content
     ) {}
 
     /**

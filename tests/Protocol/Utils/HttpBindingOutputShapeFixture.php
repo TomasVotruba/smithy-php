@@ -14,7 +14,7 @@ use Smithy\Core\Serde\SerializableStructInterface;
 use Smithy\Core\Serde\ShapeSerializerInterface;
 use Smithy\Core\Shape\FromMembersTrait;
 
-final class HttpBindingOutputShapeFixture implements SerializableStructInterface
+final readonly class HttpBindingOutputShapeFixture implements SerializableStructInterface
 {
     use FromMembersTrait;
 
@@ -23,14 +23,14 @@ final class HttpBindingOutputShapeFixture implements SerializableStructInterface
      * @param array<string, string>|null $metadata
      */
     public function __construct(
-        public readonly ?string $media = null,
-        public readonly ?int $count = null,
-        public readonly ?array $list = null,
-        public readonly ?array $metadata = null,
-        public readonly ?int $status = null,
-        public readonly ?string $body = null,
-        public readonly ?HttpBindingStringEnumFixture $state = null,
-        public readonly ?HttpBindingIntEnumFixture $priority = null
+        public ?string $media = null,
+        public ?int $count = null,
+        public ?array $list = null,
+        public ?array $metadata = null,
+        public ?int $status = null,
+        public ?string $body = null,
+        public ?HttpBindingStringEnumFixture $state = null,
+        public ?HttpBindingIntEnumFixture $priority = null
     )
     {
         self::schema();

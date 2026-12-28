@@ -14,11 +14,11 @@ use Smithy\Auth\IdentityInterface;
 /**
  * Test identity with an access key ID and an expiration time.
  */
-final class ExpiringIdentityFixture implements IdentityInterface
+final readonly class ExpiringIdentityFixture implements IdentityInterface
 {
     public function __construct(
-        public readonly string $accessKeyId,
-        private readonly ?float $expiration
+        public string $accessKeyId,
+        private ?float $expiration
     ) {}
 
     public function getExpirationTime(): ?float

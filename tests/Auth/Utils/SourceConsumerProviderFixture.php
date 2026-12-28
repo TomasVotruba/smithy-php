@@ -19,12 +19,12 @@ use Smithy\Auth\{
  * Test provider named `consumer` that requests a named source resolver,
  * records `found` or `missing`, and registers the source resolver.
  */
-final class SourceConsumerProviderFixture implements
+final readonly class SourceConsumerProviderFixture implements
     ChainIdentityProviderInterface
 {
     public function __construct(
-        private readonly string $sourceName,
-        private readonly SeenValueFixture $seen
+        private string $sourceName,
+        private SeenValueFixture $seen
     ) {}
 
     public function name(): string

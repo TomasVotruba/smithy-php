@@ -14,15 +14,15 @@ namespace Smithy\Client\Pagination;
  *
  * @internal
  */
-final class PaginationSchemaExtension
+final readonly class PaginationSchemaExtension
 {
     /**
      * Create modeled pagination metadata.
      */
     public function __construct(
-        public readonly string $inputToken,
-        public readonly string $outputToken,
-        public readonly ?string $items = null,
-        public readonly ?string $pageSize = null
+        public string $inputToken,
+        public string $outputToken,
+        public ?string $items = null,
+        public ?string $pageSize = null
     ) {}
 }

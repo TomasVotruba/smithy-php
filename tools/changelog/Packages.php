@@ -14,13 +14,13 @@ namespace Smithy\Tools\Changelog;
  *
  * @internal
  */
-final class Packages
+final readonly class Packages
 {
     /**
      * @param array<string, string> $directories Source directory under src,
      *     keyed by short package name.
      */
-    private function __construct(private readonly array $directories) {}
+    private function __construct(private array $directories) {}
 
     /**
      * Reads the text of a split map. Each row is

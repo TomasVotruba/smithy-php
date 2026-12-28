@@ -20,7 +20,7 @@ namespace Smithy\Core\Endpoint;
  * resolver-selected scheme. Headers are merged into the request before
  * signing.
  */
-final class Endpoint
+final readonly class Endpoint
 {
     /**
      * Create a resolved endpoint.
@@ -30,10 +30,10 @@ final class Endpoint
      * @param array<string, mixed> $properties
      */
     public function __construct(
-        public readonly string $url,
-        public readonly array $authSchemes = [],
-        public readonly array $headers = [],
-        public readonly array $properties = []
+        public string $url,
+        public array $authSchemes = [],
+        public array $headers = [],
+        public array $properties = []
     ) {}
 
     /**

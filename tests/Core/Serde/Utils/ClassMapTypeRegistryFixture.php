@@ -16,12 +16,12 @@ use Smithy\Core\Serde\TypeRegistryInterface;
 /**
  * Test registry that maps shape IDs to generated classes.
  */
-final class ClassMapTypeRegistryFixture implements TypeRegistryInterface
+final readonly class ClassMapTypeRegistryFixture implements TypeRegistryInterface
 {
     use TypeRegistryDeserializeTrait;
 
     /** @param array<string, class-string> $classes */
-    public function __construct(private readonly array $classes) {}
+    public function __construct(private array $classes) {}
 
     public function schemaFor(string $shapeId): ?Schema
     {

@@ -16,19 +16,19 @@ use Smithy\Auth\{
     OrderingConstraint
 };
 
-final class TestProviderFixture implements ChainIdentityProviderInterface
+final readonly class TestProviderFixture implements ChainIdentityProviderInterface
 {
     /**
      * @param IdentityResolverInterface<TestIdentityFixture>|null $resolver
      * @param list<string> $featureIds
      */
     public function __construct(
-        private readonly string $name,
-        private readonly OrderingConstraint $ordering,
-        private readonly CallLogFixture $log,
-        private readonly ?IdentityResolverInterface $resolver = null,
-        private readonly array $featureIds = [],
-        private readonly bool $terminal = false
+        private string $name,
+        private OrderingConstraint $ordering,
+        private CallLogFixture $log,
+        private ?IdentityResolverInterface $resolver = null,
+        private array $featureIds = [],
+        private bool $terminal = false
     ) {}
 
     public function name(): string

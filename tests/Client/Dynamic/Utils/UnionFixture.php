@@ -18,12 +18,12 @@ use Smithy\Core\Shape\UnionInterface;
 /**
  * Schema-backed typed union used by document-factory tests.
  */
-final class UnionFixture implements UnionInterface
+final readonly class UnionFixture implements UnionInterface
 {
     public function __construct(
-        private readonly Schema $schema,
-        private readonly string $tag,
-        private readonly mixed $value
+        private Schema $schema,
+        private string $tag,
+        private mixed $value
     ) {}
 
     public function getSchema(): Schema

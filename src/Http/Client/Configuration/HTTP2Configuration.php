@@ -14,14 +14,14 @@ namespace Smithy\Http\Client\Configuration;
  *
  * Values are used to configure the HTTP/2 connection client settings frame.
  */
-final class HTTP2Configuration
+final readonly class HTTP2Configuration
 {
     /**
      * @throws \InvalidArgumentException If the stream limit is invalid.
      */
     public function __construct(
         /** Maximum number of concurrent streams per HTTP/2 connection. */
-        public readonly int $maxStreams = 100
+        public int $maxStreams = 100
     )
     {
         if ($maxStreams < 1) {

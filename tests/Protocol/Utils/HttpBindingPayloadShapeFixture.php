@@ -14,12 +14,12 @@ use Smithy\Core\Serde\SerializableStructInterface;
 use Smithy\Core\Serde\ShapeSerializerInterface;
 use Smithy\Core\Shape\FromMembersTrait;
 
-final class HttpBindingPayloadShapeFixture implements SerializableStructInterface
+final readonly class HttpBindingPayloadShapeFixture implements SerializableStructInterface
 {
     use FromMembersTrait;
 
     public function __construct(
-        public readonly ?string $value = null
+        public ?string $value = null
     )
     {
         self::schema();

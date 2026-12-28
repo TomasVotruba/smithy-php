@@ -17,163 +17,163 @@ use Smithy\Core\Serde\{
 /**
  * Store precomputed CBOR metadata for a schema.
  */
-final class CborSchemaExtension
+final readonly class CborSchemaExtension
 {
     public function __construct(
         /** Encoded CBOR member name, or null for non-members. */
-        public readonly ?string $memberNameBytes = null,
+        public ?string $memberNameBytes = null,
 
         /**
          * Member schemas in ascending memberIndex order.
          *
          * @var list<Schema>
          */
-        public readonly array $orderedMemberSchemas = [],
+        public array $orderedMemberSchemas = [],
 
         /**
          * Member indices parallel to orderedMemberSchemas.
          *
          * @var list<int>
          */
-        public readonly array $orderedMemberIndexes = [],
+        public array $orderedMemberIndexes = [],
 
         /**
          * Member shape types parallel to orderedMemberSchemas.
          *
          * @var list<int>
          */
-        public readonly array $orderedMemberTypes = [],
+        public array $orderedMemberTypes = [],
 
         /**
          * Raw member-name bytes in ascending memberIndex order.
          *
          * @var list<string>
          */
-        public readonly array $orderedMemberNameBytes = [],
+        public array $orderedMemberNameBytes = [],
 
         /**
          * Name lengths parallel to orderedMemberNameBytes.
          *
          * @var list<int>
          */
-        public readonly array $orderedMemberNameLengths = [],
+        public array $orderedMemberNameLengths = [],
 
         /**
          * Schema-order slots by raw member-name bytes.
          *
          * @var array<string, int>
          */
-        public readonly array $memberSlotByName = [],
+        public array $memberSlotByName = [],
 
         /** Longest raw member-name length, in bytes. */
-        public readonly int $maxMemberNameLength = 0,
+        public int $maxMemberNameLength = 0,
 
         /**
          * Packed short-name lookup table for 1-byte names.
          *
          * @var array<int, int>
          */
-        public readonly array $orderedMemberLookup1 = [],
+        public array $orderedMemberLookup1 = [],
 
         /**
          * Packed short-name lookup table for 2-byte names.
          *
          * @var array<int, int>
          */
-        public readonly array $orderedMemberLookup2 = [],
+        public array $orderedMemberLookup2 = [],
 
         /**
          * Packed short-name lookup table for 3-byte names.
          *
          * @var array<int, int>
          */
-        public readonly array $orderedMemberLookup3 = [],
+        public array $orderedMemberLookup3 = [],
 
         /**
          * Packed short-name lookup table for 4-byte names.
          *
          * @var array<int, int>
          */
-        public readonly array $orderedMemberLookup4 = [],
+        public array $orderedMemberLookup4 = [],
 
         /**
          * Resolved target classes parallel to orderedMemberSchemas.
          *
          * @var list<?string>
          */
-        public readonly array $orderedMemberResolvedTargetClasses = [],
+        public array $orderedMemberResolvedTargetClasses = [],
 
         /**
          * Resolved target schemas parallel to orderedMemberSchemas.
          *
          * @var list<?Schema>
          */
-        public readonly array $orderedMemberResolvedTargetSchemas = [],
+        public array $orderedMemberResolvedTargetSchemas = [],
 
         /**
          * Encoded field names by memberIndex.
          *
          * @var array<int, string>
          */
-        public readonly array $fieldNameTable = [],
+        public array $fieldNameTable = [],
 
         /** Cached member count. */
-        public readonly int $memberCount = 0,
+        public int $memberCount = 0,
 
         /**
          * Null-filled member template.
          *
          * @var array<int, mixed>
          */
-        public readonly array $membersTemplate = [],
+        public array $membersTemplate = [],
 
         /** Cached list-member type. */
-        public readonly ?int $listMemberType = null,
+        public ?int $listMemberType = null,
 
         /** Resolved list-member schema. */
-        public readonly ?Schema $listMemberSchema = null,
+        public ?Schema $listMemberSchema = null,
 
         /** Resolved target class for list members. */
-        public readonly ?string $listMemberResolvedTargetClass = null,
+        public ?string $listMemberResolvedTargetClass = null,
 
         /** Resolved target schema for list members. */
-        public readonly ?Schema $listMemberResolvedTargetSchema = null,
+        public ?Schema $listMemberResolvedTargetSchema = null,
 
         /** Precomputed union metadata for union-typed list members. */
-        public readonly ?self $listMemberUnionInfo = null,
+        public ?self $listMemberUnionInfo = null,
 
         /** Explicit timestamp format for timestamp list members. */
-        public readonly ?TimestampFormat $listMemberTimestampFormat = null,
+        public ?TimestampFormat $listMemberTimestampFormat = null,
 
         /** Whether a list or map schema is sparse. */
-        public readonly bool $sparse = false,
+        public bool $sparse = false,
 
         /** Resolved map value schema. */
-        public readonly ?Schema $mapValueSchema = null,
+        public ?Schema $mapValueSchema = null,
 
         /** Cached map-value type. */
-        public readonly ?int $mapValueType = null,
+        public ?int $mapValueType = null,
 
         /** Resolved target class for map values. */
-        public readonly ?string $mapValueResolvedTargetClass = null,
+        public ?string $mapValueResolvedTargetClass = null,
 
         /** Resolved target schema for map values. */
-        public readonly ?Schema $mapValueResolvedTargetSchema = null,
+        public ?Schema $mapValueResolvedTargetSchema = null,
 
         /** Precomputed union metadata for union-typed map values. */
-        public readonly ?self $mapValueUnionInfo = null,
+        public ?self $mapValueUnionInfo = null,
 
         /** Explicit timestamp format for timestamp map values. */
-        public readonly ?TimestampFormat $mapValueTimestampFormat = null,
+        public ?TimestampFormat $mapValueTimestampFormat = null,
 
         /** Explicit timestamp format for timestamp schemas. */
-        public readonly ?TimestampFormat $timestampFormat = null,
+        public ?TimestampFormat $timestampFormat = null,
 
         /** Resolved target class for member schemas. */
-        public readonly ?string $resolvedTargetClass = null,
+        public ?string $resolvedTargetClass = null,
 
         /** Resolved target schema for recursive stub members. */
-        public readonly ?Schema $resolvedTargetSchema = null,
+        public ?Schema $resolvedTargetSchema = null,
 
         /**
          * Complete union decode entries in member-index order.
@@ -187,7 +187,7 @@ final class CborSchemaExtension
          *     5: ?Schema
          * }>
          */
-        public readonly array $unionDecodeEntries = [],
+        public array $unionDecodeEntries = [],
 
         /**
          * Complete union encode metadata by member name.
@@ -201,7 +201,7 @@ final class CborSchemaExtension
          *     5: ?Schema
          * }>
          */
-        public readonly array $unionEncodeByMemberName = [],
+        public array $unionEncodeByMemberName = [],
 
         /**
          * Complete union encode metadata by member index.
@@ -215,9 +215,9 @@ final class CborSchemaExtension
          *     5: ?Schema
          * }>
          */
-        public readonly array $unionEncodeByMemberIndex = [],
+        public array $unionEncodeByMemberIndex = [],
 
         /** Whether the generated union supports indexed construction. */
-        public readonly bool $hasIndexedUnionFactory = false
+        public bool $hasIndexedUnionFactory = false
     ) {}
 }
