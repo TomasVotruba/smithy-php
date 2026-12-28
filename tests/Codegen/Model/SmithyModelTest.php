@@ -725,8 +725,7 @@ final class SmithyModelTest extends TestCase
             'untitled',
             $model->getMemberDefault('smithy.example#Settings', 'label')
         );
-        $this->assertSame(
-            true,
+        $this->assertTrue(
             $model->getMemberDefault('smithy.example#Settings', 'enabled')
         );
         $this->assertSame(

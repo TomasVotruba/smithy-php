@@ -54,7 +54,9 @@ final class DoubleDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#Double';
+                    $this->assertSame('smithy.api#Double', $s->id);
+
+                    return true;
                 }),
                 2.5,
                 0

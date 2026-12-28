@@ -128,7 +128,7 @@ final class ComposerAutoPluginRegistryTest extends TestCase
             $firstError = $e;
         }
 
-        self::assertNotNull($firstError);
+        self::assertInstanceOf(\RuntimeException::class, $firstError);
         self::assertStringContainsString(
             'must have a public constructor with no required arguments',
             $firstError->getMessage()

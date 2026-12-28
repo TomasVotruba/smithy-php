@@ -1,0 +1,11 @@
+{
+    "type": "misc",
+    "packages": [
+        "client",
+        "codec",
+        "codegen",
+        "core",
+        "http"
+    ],
+    "description": "Use more specific PHPUnit asserts in tests."
+}

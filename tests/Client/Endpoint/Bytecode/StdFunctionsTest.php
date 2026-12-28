@@ -357,7 +357,7 @@ final class StdFunctionsTest extends TestCase
         // is non-empty. It must short-circuit even though PHP `??` would
         // pass through it.
         $fn = StdFunctions::get('coalesce');
-        $this->assertSame(false, $fn->apply([null, false, 'x']));
+        $this->assertFalse($fn->apply([null, false, 'x']));
     }
 
     public function testCoalesceReturnsLastArgWhenAllNull(): void

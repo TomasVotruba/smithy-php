@@ -70,7 +70,9 @@ final class BigDecimalDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#BigDecimal';
+                    $this->assertSame('smithy.api#BigDecimal', $s->id);
+
+                    return true;
                 }),
                 $value,
                 0

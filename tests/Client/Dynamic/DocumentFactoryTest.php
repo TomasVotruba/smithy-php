@@ -91,8 +91,7 @@ final class DocumentFactoryTest extends TestCase
             ['first', null],
             $this->memberValue($document, 'sparse')
         );
-        self::assertSame(
-            true,
+        self::assertTrue(
             $this->memberValue($document, 'doc')
                 ->getMember('enabled')
                 ?->asBoolean()

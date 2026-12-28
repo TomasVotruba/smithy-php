@@ -67,7 +67,9 @@ final class StringDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#String';
+                    $this->assertSame('smithy.api#String', $s->id);
+
+                    return true;
                 }),
                 'x',
                 0

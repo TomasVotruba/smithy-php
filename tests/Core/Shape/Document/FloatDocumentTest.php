@@ -68,7 +68,9 @@ final class FloatDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#Float';
+                    $this->assertSame('smithy.api#Float', $s->id);
+
+                    return true;
                 }),
                 1.5,
                 0

@@ -70,7 +70,9 @@ final class BigIntegerDocumentTest extends TestCase
                 $this->callback(function (Schema $s) use (&$captured): bool {
                     $captured = $s;
 
-                    return $s->id === 'smithy.api#BigInteger';
+                    $this->assertSame('smithy.api#BigInteger', $s->id);
+
+                    return true;
                 }),
                 $value,
                 0

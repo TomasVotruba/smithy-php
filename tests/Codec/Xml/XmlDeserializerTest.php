@@ -57,7 +57,7 @@ final class XmlDeserializerTest extends TestCase
         self::assertSame(3, $output->count);
         self::assertTrue($output->active);
         self::assertNotNull($output->ratio);
-        self::assertTrue(\is_infinite($output->ratio));
+        self::assertInfinite($output->ratio);
         self::assertSame("\x01\x02", $output->data);
         self::assertSame(100.0, $output->created);
         self::assertInstanceOf(XmlStringEnumFixture::class, $output->status);
