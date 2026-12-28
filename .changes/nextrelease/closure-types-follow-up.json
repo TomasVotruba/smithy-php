@@ -1,0 +1,10 @@
+{
+    "type": "misc",
+    "packages": [
+        "async",
+        "client",
+        "codegen",
+        "http"
+    ],
+    "description": "Add never return types to closures that always throw, and types to willReturnCallback() closures."
+}
