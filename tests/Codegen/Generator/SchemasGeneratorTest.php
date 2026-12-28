@@ -212,11 +212,11 @@ final class SchemasGeneratorTest extends TestCase
         $file = $generator->generate(['smithy.example#Settings' => true]);
 
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\Schema;',
+            'use ' . Schema::class . ';',
             $file->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\ShapeType;',
+            'use ' . ShapeType::class . ';',
             $file->content
         );
     }

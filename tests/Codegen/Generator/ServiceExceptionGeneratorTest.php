@@ -12,6 +12,7 @@ namespace Smithy\Tests\Codegen\Generator;
 use PHPUnit\Framework\TestCase;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Generator\ServiceExceptionGenerator;
+use Smithy\Core\Exception\ApiException;
 use Smithy\Tests\Codegen\Fixtures\ServiceExceptionMemberIntegration;
 
 final class ServiceExceptionGeneratorTest extends TestCase
@@ -33,7 +34,7 @@ final class ServiceExceptionGeneratorTest extends TestCase
         );
         // Default parent is Smithy\Core\Exception\ApiException.
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Exception\\ApiException;',
+            'use ' . ApiException::class . ';',
             $file->content
         );
         $this->assertStringContainsString(

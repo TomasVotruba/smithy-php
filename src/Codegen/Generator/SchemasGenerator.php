@@ -14,7 +14,9 @@ use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProviderInterface;
 use Smithy\Codegen\PriorCodegenEvaluator;
 use Smithy\Codegen\Writer\PhpCodeWriter;
+use Smithy\Core\Serde\Schema;
 use Smithy\Core\Serde\SchemaTraits;
+use Smithy\Core\Shape\ShapeType;
 
 /**
  * Generates a centralized Schemas class for a service.
@@ -97,8 +99,8 @@ final class SchemasGenerator
         $outputDir = $this->settings->outputDir;
 
         $writer = new PhpCodeWriter($namespace);
-        $writer->addImport('Smithy\\Core\\Serde\\Schema');
-        $writer->addImport('Smithy\\Core\\Shape\\ShapeType');
+        $writer->addImport(Schema::class);
+        $writer->addImport(ShapeType::class);
         $this->prepareTargetClassReferences($writer);
 
         $writer->writeDocBlock([

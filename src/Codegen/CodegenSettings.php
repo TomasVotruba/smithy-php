@@ -9,6 +9,9 @@ declare(strict_types=1);
 
 namespace Smithy\Codegen;
 
+use Smithy\Client\AbstractClient;
+use Smithy\Client\ClientConfig;
+use Smithy\Client\ClientInterface;
 use Smithy\Client\Endpoint\Bytecode\RulesFunctionInterface;
 
 /**
@@ -20,11 +23,11 @@ final class CodegenSettings
     private const CLASS_NAME_PATTERN =
         '/^\\\\?[A-Za-z_][A-Za-z0-9_]*(?:\\\\[A-Za-z_][A-Za-z0-9_]*)*$/D';
     private const DEFAULT_CLIENT_BASE_CLASS =
-        'Smithy\\Client\\AbstractClient';
+        AbstractClient::class;
     private const DEFAULT_CLIENT_BASE_INTERFACE =
-        'Smithy\\Client\\ClientInterface';
+        ClientInterface::class;
     private const DEFAULT_CLIENT_CONFIG_CLASS =
-        'Smithy\\Client\\ClientConfig';
+        ClientConfig::class;
 
     private const ORGANIZATIONS = [
         'categorized',

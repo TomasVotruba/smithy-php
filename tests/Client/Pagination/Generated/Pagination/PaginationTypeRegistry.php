@@ -12,6 +12,12 @@ namespace Smithy\Tests\Client\Pagination\Generated\Pagination;
 use Smithy\Core\Serde\Schema;
 use Smithy\Core\Serde\TypeRegistryDeserializeTrait;
 use Smithy\Core\Serde\TypeRegistryInterface;
+use Smithy\Tests\Client\Pagination\Generated\Pagination\Input\ListMapsInput;
+use Smithy\Tests\Client\Pagination\Generated\Pagination\Input\ListStringsInput;
+use Smithy\Tests\Client\Pagination\Generated\Pagination\Input\ListWithoutPageSizeInput;
+use Smithy\Tests\Client\Pagination\Generated\Pagination\Output\ListMapsOutput;
+use Smithy\Tests\Client\Pagination\Generated\Pagination\Output\ListStringsOutput;
+use Smithy\Tests\Client\Pagination\Generated\Pagination\Output\ListWithoutPageSizeOutput;
 
 /**
  * Shape-ID registry for the Pagination service.
@@ -30,24 +36,24 @@ final class PaginationTypeRegistry implements TypeRegistryInterface
      * @var array<string, class-string>
      */
     private const CLASSES_BY_SHAPE_ID = [
-        'smithy.pagination#ListMapsInput' => 'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Input\\ListMapsInput',
-        'smithy.pagination#ListMapsOutput' => 'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Output\\ListMapsOutput',
-        'smithy.pagination#ListStringsInput' => 'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Input\\ListStringsInput',
-        'smithy.pagination#ListStringsOutput' => 'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Output\\ListStringsOutput',
-        'smithy.pagination#ListWithoutPageSizeInput' => 'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Input\\ListWithoutPageSizeInput',
-        'smithy.pagination#ListWithoutPageSizeOutput' => 'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Output\\ListWithoutPageSizeOutput'
+        'smithy.pagination#ListMapsInput' => ListMapsInput::class,
+        'smithy.pagination#ListMapsOutput' => ListMapsOutput::class,
+        'smithy.pagination#ListStringsInput' => ListStringsInput::class,
+        'smithy.pagination#ListStringsOutput' => ListStringsOutput::class,
+        'smithy.pagination#ListWithoutPageSizeInput' => ListWithoutPageSizeInput::class,
+        'smithy.pagination#ListWithoutPageSizeOutput' => ListWithoutPageSizeOutput::class
     ];
 
     /**
      * @var array<class-string, string>
      */
     private const SHAPE_IDS_BY_CLASS = [
-        'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Input\\ListMapsInput' => 'smithy.pagination#ListMapsInput',
-        'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Output\\ListMapsOutput' => 'smithy.pagination#ListMapsOutput',
-        'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Input\\ListStringsInput' => 'smithy.pagination#ListStringsInput',
-        'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Output\\ListStringsOutput' => 'smithy.pagination#ListStringsOutput',
-        'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Input\\ListWithoutPageSizeInput' => 'smithy.pagination#ListWithoutPageSizeInput',
-        'Smithy\\Tests\\Client\\Pagination\\Generated\\Pagination\\Output\\ListWithoutPageSizeOutput' => 'smithy.pagination#ListWithoutPageSizeOutput'
+        ListMapsInput::class => 'smithy.pagination#ListMapsInput',
+        ListMapsOutput::class => 'smithy.pagination#ListMapsOutput',
+        ListStringsInput::class => 'smithy.pagination#ListStringsInput',
+        ListStringsOutput::class => 'smithy.pagination#ListStringsOutput',
+        ListWithoutPageSizeInput::class => 'smithy.pagination#ListWithoutPageSizeInput',
+        ListWithoutPageSizeOutput::class => 'smithy.pagination#ListWithoutPageSizeOutput'
     ];
 
     /**

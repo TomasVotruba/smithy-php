@@ -13,6 +13,10 @@ use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\ServiceProjection;
 use Smithy\Codegen\Writer\PhpCodeWriter;
+use Smithy\Core\Serde\Schema;
+use Smithy\Core\Shape\GeneratedServiceTrait;
+use Smithy\Core\Shape\ServiceInterface;
+use Smithy\Core\Shape\ShapeType;
 
 /**
  * Generates a service metadata class from a Smithy service shape.
@@ -61,10 +65,10 @@ final class ServiceGenerator
         $writer = new PhpCodeWriter($namespace);
 
         // Add imports
-        $writer->addImport('Smithy\\Core\\Serde\\Schema');
-        $writer->addImport('Smithy\\Core\\Shape\\GeneratedServiceTrait');
-        $writer->addImport('Smithy\\Core\\Shape\\ServiceInterface');
-        $writer->addImport('Smithy\\Core\\Shape\\ShapeType');
+        $writer->addImport(Schema::class);
+        $writer->addImport(GeneratedServiceTrait::class);
+        $writer->addImport(ServiceInterface::class);
+        $writer->addImport(ShapeType::class);
 
         // Import operation classes
         $operationsNamespace = $this->settings->resolveOperationsNamespace();

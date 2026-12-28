@@ -25,7 +25,7 @@ final class AwsErrorFactoryIntegrationTest extends TestCase
         $file = self::generate('Aws\\S3', null, AwsProtocolException::class);
 
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Exception\\ErrorFault;',
+            'use ' . ErrorFault::class . ';',
             $file
         );
         $this->assertStringContainsString(

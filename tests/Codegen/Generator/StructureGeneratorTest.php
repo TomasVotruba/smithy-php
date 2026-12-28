@@ -18,8 +18,12 @@ use Smithy\Codegen\Generator\UnionGenerator;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProvider;
 use Smithy\Codegen\PriorCodegenEvaluator;
+use Smithy\Core\Retry\RetrySafety;
 use Smithy\Core\Serde\Schema;
+use Smithy\Core\Shape\BigInteger;
 use Smithy\Core\Shape\Document\AbstractDocument;
+use Smithy\Core\Shape\Document\MapDocument;
+use Smithy\Core\Shape\SensitiveStringableTrait;
 use Smithy\Tests\Codegen\Fixtures\AutoloadedParentException;
 
 final class StructureGeneratorTest extends TestCase
@@ -361,7 +365,7 @@ final class StructureGeneratorTest extends TestCase
             $content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\Document\\MapDocument;',
+            'use ' . MapDocument::class . ';',
             $content
         );
     }
@@ -823,11 +827,11 @@ JSON);
         )->content;
 
         $this->assertStringNotContainsString(
-            'use Smithy\\Core\\Shape\\BigInteger;',
+            'use ' . BigInteger::class . ';',
             $content
         );
         $this->assertStringContainsString(
-            '@param list<\\Smithy\\Core\\Shape\\BigInteger>|null $values',
+            '@param list<\\' . BigInteger::class . '>|null $values',
             $content
         );
     }
@@ -875,7 +879,7 @@ JSON);
             1,
             \substr_count(
                 $content,
-                'use Smithy\\Core\\Shape\\BigInteger;'
+                'use ' . BigInteger::class . ';'
             )
         );
         $this->assertStringNotContainsString(
@@ -1017,7 +1021,7 @@ JSON);
             $content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\SensitiveStringableTrait;',
+            'use ' . SensitiveStringableTrait::class . ';',
             $content
         );
         $this->assertStringContainsString(
@@ -2087,7 +2091,7 @@ JSON);
         // A client-fault error marked retryable+throttling overrides the
         // fault-derived default (which would be RetrySafety::No).
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Retry\\RetrySafety;',
+            'use ' . RetrySafety::class . ';',
             $throttling
         );
         $this->assertStringContainsString(
@@ -2143,7 +2147,7 @@ JSON);
         $this->assertStringNotContainsString('retrySafetyOverride', $content);
         $this->assertStringNotContainsString('throttleOverride', $content);
         $this->assertStringNotContainsString(
-            'Smithy\\Core\\Retry\\RetrySafety',
+            RetrySafety::class,
             $content
         );
     }

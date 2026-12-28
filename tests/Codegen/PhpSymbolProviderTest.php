@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProvider;
+use Smithy\Core\Unit;
 
 /**
  * Focused unit tests for {@see PhpSymbolProvider} - specifically the
@@ -518,7 +519,7 @@ final class PhpSymbolProviderTest extends TestCase
         $provider = $this->buildProvider(['Bucket']);
 
         self::assertSame(
-            'Smithy\\Core\\Unit',
+            Unit::class,
             $provider->toClassName('smithy.api#Unit')
         );
         self::assertSame(
@@ -527,7 +528,7 @@ final class PhpSymbolProviderTest extends TestCase
         );
         $type = $provider->toPhpType('smithy.api#Unit');
         self::assertSame('Unit', $type->typeHint);
-        self::assertSame('Smithy\\Core\\Unit', $type->fqcn);
+        self::assertSame(Unit::class, $type->fqcn);
     }
 
     public function testModelShapeNamedUnitKeepsItsName(): void
@@ -543,7 +544,7 @@ final class PhpSymbolProviderTest extends TestCase
             $provider->toClassName('com.amazonaws.s3#Unit')
         );
         self::assertSame(
-            'Smithy\\Core\\Unit',
+            Unit::class,
             $provider->toClassName('smithy.api#Unit')
         );
     }
@@ -572,7 +573,7 @@ final class PhpSymbolProviderTest extends TestCase
             $provider->toShortClassName('software.example#Unit')
         );
         self::assertSame(
-            'Smithy\\Core\\Unit',
+            Unit::class,
             $provider->toClassName('smithy.api#Unit')
         );
     }

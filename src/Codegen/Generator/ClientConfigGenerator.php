@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Smithy\Codegen\Generator;
 
+use Smithy\Client\AbstractClientConfig;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\Writer\PhpCodeWriter;
@@ -19,7 +20,7 @@ use Smithy\Codegen\Writer\PhpCodeWriter;
 final class ClientConfigGenerator
 {
     private const ABSTRACT_CLIENT_CONFIG =
-        'Smithy\\Client\\AbstractClientConfig';
+        AbstractClientConfig::class;
 
     /**
      * @internal

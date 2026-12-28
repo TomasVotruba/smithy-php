@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Smithy\Codegen\Generator;
 
+use Smithy\Client\Pagination\PaginatedRequestInterface;
 use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Model\SensitiveShapeDetector;
 use Smithy\Codegen\Model\SmithyModel;
@@ -17,6 +18,15 @@ use Smithy\Codegen\PriorCodegenEvaluator;
 use Smithy\Codegen\ShapeCategory;
 use Smithy\Codegen\Writer\PhpCodeWriter;
 use Smithy\Core\Exception\ApiException;
+use Smithy\Core\Exception\ErrorFault;
+use Smithy\Core\Retry\RetrySafety;
+use Smithy\Core\Serde\Schema;
+use Smithy\Core\Serde\SerializableStructInterface;
+use Smithy\Core\Serde\ShapeSerializerInterface;
+use Smithy\Core\Shape\ArraySerializableTrait;
+use Smithy\Core\Shape\FromMembersTrait;
+use Smithy\Core\Shape\ReadonlyArrayAccessTrait;
+use Smithy\Core\Shape\SensitiveStringableTrait;
 
 /**
  * Generates PHP classes from Smithy structure shapes.
@@ -105,11 +115,11 @@ final class StructureGenerator
         // (`fromFields`). The struct interface extends
         // `SerializableShapeInterface` (the universal `serialize($s, $idx)`
         // marker), so generated code only declares the leaf.
-        $writer->addImport('Smithy\\Core\\Serde\\SerializableStructInterface');
-        $writer->addImport('Smithy\\Core\\Serde\\ShapeSerializerInterface');
+        $writer->addImport(SerializableStructInterface::class);
+        $writer->addImport(ShapeSerializerInterface::class);
         if ($paginationTokenMember !== null) {
             $writer->addImport(
-                'Smithy\\Client\\Pagination\\PaginatedRequestInterface'
+                PaginatedRequestInterface::class
             );
         }
         if ($paginationPageSizeMember !== null) {
@@ -138,7 +148,7 @@ final class StructureGenerator
             $errorFault = is_string($errorTraitValue)
                 ? $errorTraitValue
                 : 'other';
-            $writer->addImport('Smithy\\Core\\Exception\\ErrorFault');
+            $writer->addImport(ErrorFault::class);
 
             // A modeled `retryable` error overrides the fault-derived retry
             // default: it classifies as retryable, and as a throttle when the
@@ -152,7 +162,7 @@ final class StructureGenerator
                     'throttling' => \is_array($trait)
                         && ($trait['throttling'] ?? false) === true
                 ];
-                $writer->addImport('Smithy\\Core\\Retry\\RetrySafety');
+                $writer->addImport(RetrySafety::class);
             }
         }
 
@@ -173,21 +183,21 @@ final class StructureGenerator
         // or a member type. The model class keeps the short name, and the
         // runtime schema class gets an alias.
         $schemaClass = $writer->addImportReference(
-            'Smithy\\Core\\Serde\\Schema',
+            Schema::class,
             'SmithySchema',
             [$className]
         );
 
         $readonlyArrayAccessTrait = $withArrayAccess
             ? $writer->addImportReference(
-                'Smithy\\Core\\Shape\\ReadonlyArrayAccessTrait',
+                ReadonlyArrayAccessTrait::class,
                 'SmithyReadonlyArrayAccessTrait',
                 [$className]
             )
             : null;
         $arraySerializableTrait = $withArraySerialization
             ? $writer->addImportReference(
-                'Smithy\\Core\\Shape\\ArraySerializableTrait',
+                ArraySerializableTrait::class,
                 'SmithyArraySerializableTrait',
                 [$className]
             )
@@ -207,14 +217,14 @@ final class StructureGenerator
                 [$className]
             );
             $writer->addImport(
-                'Smithy\\Core\\Shape\\SensitiveStringableTrait'
+                SensitiveStringableTrait::class
             );
         }
 
         // FromMembersTrait provides the `fromMembers()` sink used
         // by the runtime deserializer. Every generated struct participates in
         // the codec deserialization path, so the trait applies unconditionally.
-        $writer->addImport('Smithy\\Core\\Shape\\FromMembersTrait');
+        $writer->addImport(FromMembersTrait::class);
 
 
 
@@ -1410,7 +1420,7 @@ final class StructureGenerator
         }
 
         return $this->settings->baseServiceException
-            ?? 'Smithy\\Core\\Exception\\ApiException';
+            ?? ApiException::class;
     }
 
     /**

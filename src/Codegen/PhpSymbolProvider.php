@@ -10,6 +10,10 @@ declare(strict_types=1);
 namespace Smithy\Codegen;
 
 use Smithy\Codegen\Model\SmithyModel;
+use Smithy\Core\Shape\BigDecimal;
+use Smithy\Core\Shape\BigInteger;
+use Smithy\Core\Shape\Document\DocumentInterface;
+use Smithy\Core\Unit;
 
 /**
  * Maps Smithy shape types to PHP type representations.
@@ -81,7 +85,7 @@ final class PhpSymbolProvider implements PhpSymbolProviderInterface
     /**
      * Runtime class that every generated client uses for the unit type.
      */
-    public const UNIT_CLASS = 'Smithy\\Core\\Unit';
+    public const UNIT_CLASS = Unit::class;
 
     /**
      * Disambiguation map: shape ID -> resolved short PHP class name.
@@ -308,19 +312,19 @@ final class PhpSymbolProvider implements PhpSymbolProviderInterface
             'bigInteger' => new PhpType(
                 'BigInteger',
                 builtIn: false,
-                fqcn: 'Smithy\\Core\\Shape\\BigInteger'
+                fqcn: BigInteger::class
             ),
             'bigDecimal' => new PhpType(
                 'BigDecimal',
                 builtIn: false,
-                fqcn: 'Smithy\\Core\\Shape\\BigDecimal'
+                fqcn: BigDecimal::class
             ),
             'blob' => new PhpType('string', builtIn: true),
             'timestamp' => new PhpType('float', builtIn: true),
             'document' => new PhpType(
                 'DocumentInterface',
                 builtIn: false,
-                fqcn: 'Smithy\\Core\\Shape\\Document\\DocumentInterface'
+                fqcn: DocumentInterface::class
             ),
             'list' => $this->resolveListType($shapeId),
             'map' => $this->resolveMapType($shapeId),

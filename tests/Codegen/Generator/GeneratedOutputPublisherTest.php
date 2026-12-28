@@ -14,6 +14,8 @@ use PHPUnit\Framework\TestCase;
 use Smithy\Codegen\Generator\GeneratedFile;
 use Smithy\Codegen\Generator\GeneratedOutputPublisher;
 use Smithy\Codegen\Generator\SchemasGenerator;
+use Smithy\Core\Serde\Schema;
+use Smithy\Core\Shape\ShapeType;
 
 #[CoversClass(GeneratedOutputPublisher::class)]
 final class GeneratedOutputPublisherTest extends TestCase
@@ -653,10 +655,10 @@ final class GeneratedOutputPublisherTest extends TestCase
         $signature = SchemasGenerator::GENERATED_FILE_SIGNATURE;
         $imports = [];
         if ($namespace !== 'Smithy\\Core\\Serde') {
-            $imports[] = 'use Smithy\\Core\\Serde\\Schema;';
+            $imports[] = 'use ' . Schema::class . ';';
         }
         if ($namespace !== 'Smithy\\Core\\Shape') {
-            $imports[] = 'use Smithy\\Core\\Shape\\ShapeType;';
+            $imports[] = 'use ' . ShapeType::class . ';';
         }
         $importBlock = \implode("\n", $imports);
 

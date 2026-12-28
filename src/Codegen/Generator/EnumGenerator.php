@@ -13,6 +13,9 @@ use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Model\SmithyModel;
 use Smithy\Codegen\PhpSymbolProviderInterface;
 use Smithy\Codegen\Writer\PhpCodeWriter;
+use Smithy\Core\Serde\Schema;
+use Smithy\Core\Serde\ShapeSerializerInterface;
+use Smithy\Core\Shape\EnumInterface;
 
 /**
  * Generates PHP enum classes from Smithy enum and intEnum shapes.
@@ -77,15 +80,15 @@ final class EnumGenerator
         $outputDir = $this->settings->resolveOutputDir($category);
 
         $writer = new PhpCodeWriter($namespace);
-        $writer->addImport('Smithy\\Core\\Shape\\EnumInterface');
+        $writer->addImport(EnumInterface::class);
         // An enum may have the short name `Schema`. The enum keeps it, and
         // the runtime schema class gets an alias.
         $schemaClass = $writer->addImportReference(
-            'Smithy\\Core\\Serde\\Schema',
+            Schema::class,
             'SmithySchema',
             [$className]
         );
-        $writer->addImport('Smithy\\Core\\Serde\\ShapeSerializerInterface');
+        $writer->addImport(ShapeSerializerInterface::class);
         $writer->addImport($this->settings->namespace . '\\Schemas');
 
         $backingType = $shapeType === 'intEnum' ? 'int' : 'string';

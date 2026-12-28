@@ -12,6 +12,8 @@ namespace Smithy\Tests\Client\Waiter\Generated\Waiter;
 use Smithy\Core\Serde\Schema;
 use Smithy\Core\Serde\TypeRegistryDeserializeTrait;
 use Smithy\Core\Serde\TypeRegistryInterface;
+use Smithy\Tests\Client\Waiter\Generated\Waiter\Input\GetThingInput;
+use Smithy\Tests\Client\Waiter\Generated\Waiter\Output\GetThingOutput;
 
 /**
  * Shape-ID registry for the Waiter service.
@@ -30,16 +32,16 @@ final class WaiterTypeRegistry implements TypeRegistryInterface
      * @var array<string, class-string>
      */
     private const CLASSES_BY_SHAPE_ID = [
-        'smithy.waiter#GetThingInput' => 'Smithy\\Tests\\Client\\Waiter\\Generated\\Waiter\\Input\\GetThingInput',
-        'smithy.waiter#GetThingOutput' => 'Smithy\\Tests\\Client\\Waiter\\Generated\\Waiter\\Output\\GetThingOutput'
+        'smithy.waiter#GetThingInput' => GetThingInput::class,
+        'smithy.waiter#GetThingOutput' => GetThingOutput::class
     ];
 
     /**
      * @var array<class-string, string>
      */
     private const SHAPE_IDS_BY_CLASS = [
-        'Smithy\\Tests\\Client\\Waiter\\Generated\\Waiter\\Input\\GetThingInput' => 'smithy.waiter#GetThingInput',
-        'Smithy\\Tests\\Client\\Waiter\\Generated\\Waiter\\Output\\GetThingOutput' => 'smithy.waiter#GetThingOutput'
+        GetThingInput::class => 'smithy.waiter#GetThingInput',
+        GetThingOutput::class => 'smithy.waiter#GetThingOutput'
     ];
 
     /**

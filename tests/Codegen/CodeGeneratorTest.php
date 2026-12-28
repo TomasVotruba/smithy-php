@@ -17,7 +17,11 @@ use Smithy\Codegen\CodegenSettings;
 use Smithy\Codegen\Generator\GeneratedFile;
 use Smithy\Codegen\Integration\AbstractCodegenIntegration;
 use Smithy\Codegen\Model\SmithyModel;
+use Smithy\Core\Serde\Schema;
+use Smithy\Core\Shape\ArraySerializableTrait;
+use Smithy\Core\Shape\FromMembersTrait;
 use Smithy\Core\Shape\OperationInterface;
+use Smithy\Core\Shape\ReadonlyArrayAccessTrait;
 use Smithy\Core\Unit;
 use Smithy\Http\Message\Response;
 use Smithy\Protocol\Aws\{
@@ -172,7 +176,7 @@ final class CodeGeneratorTest extends TestCase
         // own unit coverage, not by re-asserting on every generated shape.
         $this->assertStringContainsString('use FromMembersTrait;', $content);
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\FromMembersTrait;',
+            'use ' . FromMembersTrait::class . ';',
             $content
         );
 
@@ -430,7 +434,7 @@ final class CodeGeneratorTest extends TestCase
             $content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\ReadonlyArrayAccessTrait;',
+            'use ' . ReadonlyArrayAccessTrait::class . ';',
             $content
         );
     }
@@ -454,7 +458,7 @@ final class CodeGeneratorTest extends TestCase
         $this->assertNotNull($humanFile);
 
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\ArraySerializableTrait;',
+            'use ' . ArraySerializableTrait::class . ';',
             $humanFile->content
         );
         $this->assertStringContainsString(
@@ -519,12 +523,12 @@ final class CodeGeneratorTest extends TestCase
         $container = $this->findFile($files, 'Container.php');
         $this->assertNotNull($container);
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\ArraySerializableTrait '
+            'use ' . ArraySerializableTrait::class . ' '
                 . 'as SmithyArraySerializableTrait;',
             $container->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Shape\\ReadonlyArrayAccessTrait '
+            'use ' . ReadonlyArrayAccessTrait::class . ' '
                 . 'as SmithyReadonlyArrayAccessTrait;',
             $container->content
         );
@@ -637,7 +641,7 @@ JSON);
         $outputDir = \sys_get_temp_dir() . '/smithy-schema-struct-' . $suffix;
         $files = $this->generateCategorized($model, $namespace, $outputDir);
 
-        $alias = 'use Smithy\\Core\\Serde\\Schema as SmithySchema;';
+        $alias = 'use ' . Schema::class . ' as SmithySchema;';
         $schema = $this->findFile($files, 'Schema.php');
         $input = $this->findFile($files, 'CreateDatasetRequest.php');
         $sibling = $this->findFile($files, 'TimeSeriesIdentifiers.php');
@@ -663,7 +667,7 @@ JSON);
         );
         // A class that names no model class `Schema` keeps the plain import.
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\Schema;',
+            'use ' . Schema::class . ';',
             $plain->content
         );
         $this->assertStringNotContainsString('SmithySchema', $plain->content);
@@ -796,7 +800,7 @@ JSON);
         $outputDir = \sys_get_temp_dir() . '/smithy-schema-enum-' . $suffix;
         $files = $this->generateCategorized($model, $namespace, $outputDir);
 
-        $alias = 'use Smithy\\Core\\Serde\\Schema as SmithySchema;';
+        $alias = 'use ' . Schema::class . ' as SmithySchema;';
         $schema = $this->findFile($files, 'Schema.php');
         $holder = $this->findFile(
             $files,
@@ -961,7 +965,7 @@ JSON);
         $outputDir = \sys_get_temp_dir() . '/smithy-schema-output-' . $suffix;
         $files = $this->generateCategorized($model, $namespace, $outputDir);
 
-        $alias = 'use Smithy\\Core\\Serde\\Schema as SmithySchema;';
+        $alias = 'use ' . Schema::class . ' as SmithySchema;';
         $describe = $this->findFile($files, 'DescribeLayoutOperation.php');
         $put = $this->findFile($files, 'PutLayoutOperation.php');
         $choice = $this->findFile($files, 'Choice.php');
@@ -1129,11 +1133,11 @@ JSON);
         $describe = $files[$describePos];
         $list = $files[$listPos];
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\Schema as SmithySchema;',
+            'use ' . Schema::class . ' as SmithySchema;',
             $describe->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\Schema;',
+            'use ' . Schema::class . ';',
             $list->content
         );
         $this->assertStringContainsString(
@@ -1203,7 +1207,7 @@ JSON);
             $schema->content
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\Schema as SmithySchema;',
+            'use ' . Schema::class . ' as SmithySchema;',
             $schema->content
         );
 
@@ -1265,7 +1269,7 @@ JSON);
         $this->assertNotNull($union);
         $this->assertNotNull($this->findFile($files, 'SchEma.php'));
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Serde\\Schema as SmithySchema;',
+            'use ' . Schema::class . ' as SmithySchema;',
             $union->content
         );
 
@@ -1317,7 +1321,7 @@ JSON);
         $this->assertNull($this->findFile($files, 'Unit.php'));
         $this->assertNotNull($operation);
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Unit;',
+            'use ' . Unit::class . ';',
             $operation->content
         );
         $this->assertStringContainsString(
@@ -2024,15 +2028,15 @@ JSON);
 
         $this->assertArrayNotHasKey('Unit.php', $contents);
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Unit;',
+            'use ' . Unit::class . ';',
             $contents['UpdateSettingsOperation.php']
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Unit;',
+            'use ' . Unit::class . ';',
             $contents['ExampleClient.php']
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Unit;',
+            'use ' . Unit::class . ';',
             $contents['ExampleClientInterface.php']
         );
     }
@@ -2097,7 +2101,7 @@ JSON);
             $contents['PutAlarmInput.php']
         );
         $this->assertStringContainsString(
-            'use Smithy\\Core\\Unit;',
+            'use ' . Unit::class . ';',
             $contents['PutAlarmOperation.php']
         );
         $this->assertStringContainsString(
@@ -2164,7 +2168,7 @@ JSON);
         $this->assertArrayHasKey('Unit.php', $contents);
         foreach (['ExampleClient.php', 'ExampleClientInterface.php'] as $name) {
             $this->assertStringContainsString(
-                'use Smithy\\Core\\Unit;',
+                'use ' . Unit::class . ';',
                 $contents[$name]
             );
             $this->assertStringContainsString(

@@ -11,6 +11,7 @@ namespace Smithy\Tests\Codegen\Writer;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Smithy\Client\Plugin\PluginCollection;
 use Smithy\Codegen\Writer\PhpCodeWriter;
 
 final class PhpCodeWriterTest extends TestCase
@@ -139,7 +140,7 @@ final class PhpCodeWriterTest extends TestCase
     {
         $writer = new PhpCodeWriter('Aws\\Example');
         // Deliberately added out of order - output must be ksort'd.
-        $writer->addImport('Smithy\\Http\\Client\\HttpClientInterface');
+        $writer->addImport(\Smithy\Http\Client\HttpClientInterface::class);
         $writer->addImport('Aws\\Core\\Credentials\\AwsCredentials');
 
         $output = $writer->toFileContent();
@@ -293,14 +294,14 @@ final class PhpCodeWriterTest extends TestCase
             'ConfiguredClientConfig'
         );
         $pluginReference = $writer->addImportReference(
-            'Smithy\\Client\\Plugin\\PluginCollection',
+            PluginCollection::class,
             'RuntimePluginCollection'
         );
 
         $this->assertSame('PluginCollection', $configReference);
         $this->assertSame('RuntimePluginCollection', $pluginReference);
         $this->assertStringContainsString(
-            'use Smithy\\Client\\Plugin\\PluginCollection as '
+            'use ' . PluginCollection::class . ' as '
                 . 'RuntimePluginCollection;',
             $writer->toFileContent()
         );

@@ -1,0 +1,8 @@
+{
+    "type": "misc",
+    "packages": [
+        "client",
+        "codegen"
+    ],
+    "description": "Use ::class constants instead of class name strings."
+}
