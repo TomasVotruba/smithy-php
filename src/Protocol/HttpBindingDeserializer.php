@@ -318,7 +318,7 @@ final class HttpBindingDeserializer implements ShapeDeserializerInterface
     private function parseStringList(array $values): array
     {
         if (\count($values) > 1) {
-            return \array_map('trim', $values);
+            return \array_map(\trim(...), $values);
         }
         $raw = $values[0];
         // RFC 7230 quoted-string parsing is only needed for values containing

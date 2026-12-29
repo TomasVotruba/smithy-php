@@ -413,7 +413,7 @@ final class CodegenApplication
         }
 
         $categories = \array_map(
-            'trim',
+            \trim(...),
             \explode(',', (string) $value)
         );
 
@@ -440,7 +440,7 @@ final class CodegenApplication
         return [
             'enabled' => true,
             'categories' => \array_map(
-                'trim',
+                \trim(...),
                 \explode(',', (string) $value)
             )
         ];
@@ -456,7 +456,7 @@ final class CodegenApplication
         }
 
         return \array_map(
-            'trim',
+            \trim(...),
             \explode(',', (string) $value)
         );
     }

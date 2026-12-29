@@ -1,0 +1,9 @@
+{
+    "type": "misc",
+    "packages": [
+        "auth",
+        "codegen",
+        "protocol"
+    ],
+    "description": "Use first-class callables instead of function name strings."
+}

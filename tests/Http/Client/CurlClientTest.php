@@ -355,7 +355,7 @@ final class CurlClientTest extends TestCase
         $this->assertArrayHasKey('transfer-encoding', $capture['headers']);
         $this->assertSame(
             ['chunked'],
-            \array_map('strtolower', $capture['headers']['transfer-encoding'])
+            \array_map(\strtolower(...), $capture['headers']['transfer-encoding'])
         );
     }
 
@@ -379,7 +379,7 @@ final class CurlClientTest extends TestCase
         $this->assertArrayNotHasKey('content-length', $capture['headers']);
         $this->assertSame(
             ['chunked'],
-            \array_map('strtolower', $capture['headers']['transfer-encoding'])
+            \array_map(\strtolower(...), $capture['headers']['transfer-encoding'])
         );
     }
 
@@ -403,7 +403,7 @@ final class CurlClientTest extends TestCase
         $this->assertSame(
             ['chunked'],
             \array_map(
-                'strtolower',
+                \strtolower(...),
                 $capture['headers']['transfer-encoding']
             )
         );
@@ -726,7 +726,7 @@ final class CurlClientTest extends TestCase
         $this->assertSame($body, $capture['body']);
         $this->assertSame(
             ['100-continue'],
-            \array_map('strtolower', $capture['headers']['expect'])
+            \array_map(\strtolower(...), $capture['headers']['expect'])
         );
     }
 

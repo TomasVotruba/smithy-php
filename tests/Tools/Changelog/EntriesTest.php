@@ -49,7 +49,7 @@ final class EntriesTest extends TestCase
     {
         \exec(
             'git -C ' . \escapeshellarg($this->directory) . ' '
-                . \implode(' ', \array_map('escapeshellarg', $arguments)) . ' 2>&1',
+                . \implode(' ', \array_map(\escapeshellarg(...), $arguments)) . ' 2>&1',
             $output,
             $status
         );
