@@ -368,7 +368,7 @@ final class CodegenIntegrationTest extends TestCase
                     PhpSymbolProviderInterface
                 {
                     public function __construct(
-                        private PhpSymbolProviderInterface $delegate
+                        private readonly PhpSymbolProviderInterface $delegate
                     ) {}
 
                     public function toPhpType(string $shapeId): PhpType

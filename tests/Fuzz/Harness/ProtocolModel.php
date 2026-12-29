@@ -24,7 +24,7 @@ final class ProtocolModel
 {
     private const RESPONSE_TESTS = 'smithy.test#httpResponseTests';
 
-    private SchemaConverter $converter;
+    private readonly SchemaConverter $converter;
 
     /** @var list<string> Sorted shape IDs the selector byte chooses from. */
     private array $shapeIds = [];

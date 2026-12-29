@@ -36,7 +36,7 @@ final class XmlDeserializer implements ShapeDeserializerInterface
     private readonly bool $honorTimestampFormatTrait;
 
     public function __construct(
-        private \SimpleXMLElement $element,
+        private readonly \SimpleXMLElement $element,
         ?XmlCodecSettings $settings = null
     )
     {

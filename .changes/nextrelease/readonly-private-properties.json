@@ -1,0 +1,9 @@
+{
+    "type": "misc",
+    "packages": [
+        "codec",
+        "codegen",
+        "http"
+    ],
+    "description": "Make private properties that are never reassigned readonly."
+}

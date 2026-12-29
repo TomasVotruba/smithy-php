@@ -15,7 +15,7 @@ namespace Smithy\Benchmarks\Serde\Support;
 final class GeneratedCodeLoader
 {
     /** @var \Closure(string): void */
-    private \Closure $loader;
+    private readonly \Closure $loader;
 
     private bool $registered = false;
 

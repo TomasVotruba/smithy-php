@@ -31,7 +31,7 @@ final class JsonDeserializer implements ShapeDeserializerInterface
     /**
      * Decoded wire body.
      */
-    private mixed $parsed;
+    private readonly mixed $parsed;
 
     public function __construct(
         StreamInterface $source,
