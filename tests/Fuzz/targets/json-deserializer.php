@@ -40,7 +40,8 @@ Target::register(
             if ($decodable) {
                 throw new AssertionError(
                     'Rejected JSON that json_decode accepts: '
-                        . $e->getMessage()
+                        . $e->getMessage(),
+                    previous: $e
                 );
             }
 
