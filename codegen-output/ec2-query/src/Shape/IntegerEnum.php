@@ -21,12 +21,9 @@ final class IntegerEnum implements EnumInterface
     /** @var array<int, self> */
     private static array $known = [];
 
-    public readonly int $value;
-
-    private function __construct(int $value)
-    {
-        $this->value = $value;
-    }
+    private function __construct(
+        public readonly int $value
+    ) {}
 
     public static function a(): self
     {

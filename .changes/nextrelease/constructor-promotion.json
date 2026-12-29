@@ -1,0 +1,8 @@
+{
+    "type": "misc",
+    "packages": [
+        "auth",
+        "codegen"
+    ],
+    "description": "Use constructor property promotion, in generated enums too."
+}

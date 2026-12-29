@@ -21,12 +21,9 @@ final class TestEnum implements EnumInterface
     /** @var array<array-key, self> */
     private static array $known = [];
 
-    public readonly string $value;
-
-    private function __construct(string $value)
-    {
-        $this->value = $value;
-    }
+    private function __construct(
+        public readonly string $value
+    ) {}
 
     public static function foo(): self
     {

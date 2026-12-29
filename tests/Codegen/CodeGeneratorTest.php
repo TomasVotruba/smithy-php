@@ -247,7 +247,7 @@ final class CodeGeneratorTest extends TestCase
             $content
         );
         $this->assertStringContainsString(
-            'public readonly int $value;',
+            'public readonly int $value',
             $content
         );
         $this->assertStringContainsString('public static function low(): self', $content);
