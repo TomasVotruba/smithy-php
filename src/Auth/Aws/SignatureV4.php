@@ -407,7 +407,7 @@ final class SignatureV4
                 continue;
             }
             // Combine multiple header values and collapse whitespace.
-            $value = implode(',', array_map('trim', $values));
+            $value = implode(',', array_map(trim(...), $values));
             $value = preg_replace('/\s+/', ' ', $value);
             $headers[$name] = $name . ':' . $value;
         }

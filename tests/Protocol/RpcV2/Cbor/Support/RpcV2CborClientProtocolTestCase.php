@@ -392,7 +392,7 @@ abstract class RpcV2CborClientProtocolTestCase extends TestCase
             }
 
             return $http->getLastRequest()
-                ?? throw new \LogicException('No request was captured.');
+                ?? throw new \LogicException('No request was captured.', previous: $error);
         }
 
         throw new \LogicException('The request reached no HTTP transport.');

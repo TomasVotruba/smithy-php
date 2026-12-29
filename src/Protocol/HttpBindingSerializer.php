@@ -796,7 +796,7 @@ final class HttpBindingSerializer implements ShapeSerializerInterface
      */
     private static function encodeGreedyLabel(string $value): string
     {
-        return \implode('/', \array_map('rawurlencode', \explode('/', $value)));
+        return \implode('/', \array_map(\rawurlencode(...), \explode('/', $value)));
     }
 
     private function validateGreedyLabel(string $value, int $memberIndex): void

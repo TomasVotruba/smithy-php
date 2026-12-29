@@ -49,7 +49,8 @@ Target::register(
         } catch (CodecException $e) {
             if ($parsable) {
                 throw new AssertionError(
-                    'Rejected XML that ext-dom accepts: ' . $e->getMessage()
+                    'Rejected XML that ext-dom accepts: ' . $e->getMessage(),
+                    previous: $e
                 );
             }
 

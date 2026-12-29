@@ -41,7 +41,7 @@ if ($name === '') {
     changelogFail('No branch name to use for the file name. Pass --name=FILE.', 2);
 }
 
-$list = \array_values(\array_filter(\array_map('trim', \explode(',', $chosen)), static fn(string $p): bool => $p !== ''));
+$list = \array_values(\array_filter(\array_map(\trim(...), \explode(',', $chosen)), static fn(string $p): bool => $p !== ''));
 $json = Entries::encode($type, $list, $description);
 
 try {

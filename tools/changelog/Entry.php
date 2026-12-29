@@ -55,7 +55,7 @@ final readonly class Entry
         try {
             $data = \json_decode($json, true, 512, \JSON_THROW_ON_ERROR);
         } catch (\JsonException $exception) {
-            throw new \InvalidArgumentException('invalid JSON: ' . $exception->getMessage());
+            throw new \InvalidArgumentException('invalid JSON: ' . $exception->getMessage(), previous: $exception);
         }
 
         if (!\is_array($data) || \array_is_list($data)) {
