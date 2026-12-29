@@ -35,12 +35,9 @@ final class PhpCodeWriter
     /** @var array<string, string> Same-namespace FQCN => short name */
     private array $sameNamespaceReferences = [];
 
-    private string $namespace = '';
-
-    public function __construct(string $namespace = '')
-    {
-        $this->namespace = $namespace;
-    }
+    public function __construct(
+        private string $namespace = ''
+    ) {}
 
     /**
      * Add a use import statement.
