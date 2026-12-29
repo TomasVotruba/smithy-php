@@ -67,7 +67,7 @@ final class CurlClient implements HttpClientInterface
     private readonly HttpRequestOptions $defaultOptions;
     private readonly ConnectionManagerInterface $connectionManager;
     private readonly ConnectConfiguration $connectConfig;
-    private \CurlMultiHandle $multiHandle;
+    private readonly \CurlMultiHandle $multiHandle;
 
     /** @var array<string, RequestContext> Contexts by destination and proxy. */
     private array $requestContexts = [];

@@ -15,7 +15,7 @@ final class LocalServerFixture
     private $process;
 
     /** @var array<int, resource> */
-    private array $pipes;
+    private readonly array $pipes;
 
     /**
      * @param array<int, resource> $pipes

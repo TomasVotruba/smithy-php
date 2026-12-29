@@ -17,7 +17,7 @@ namespace Smithy\Http\Client\Connection;
 final class FifoConnectionPool implements ConnectionPoolInterface
 {
     /** @var \SplQueue<HttpConnectionInterface> */
-    private \SplQueue $queue;
+    private readonly \SplQueue $queue;
 
     private int $size = 0;
 

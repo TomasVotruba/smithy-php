@@ -36,7 +36,7 @@ final class CurlConnection implements
     private int $requestCount = 0;
 
     public function __construct(
-        private \CurlHandle $handle,
+        private readonly \CurlHandle $handle,
         private readonly RequestContext $requestContext,
         private HttpVersion $httpVersion = HttpVersion::HTTP_1_1,
         float $createdAt = 0.0

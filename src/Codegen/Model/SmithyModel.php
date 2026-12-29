@@ -35,10 +35,10 @@ final class SmithyModel
     private array $shapes;
 
     /** @var array<string, mixed> Full model metadata */
-    private array $metadata;
+    private readonly array $metadata;
 
     /** Smithy version declared by the JSON AST. */
-    private string $smithyVersion;
+    private readonly string $smithyVersion;
 
     /** @var array<string, string> Shape ID => operation role ('input' or 'output') */
     private array $operationRoles = [];
