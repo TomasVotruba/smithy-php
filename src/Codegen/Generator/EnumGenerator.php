@@ -142,15 +142,12 @@ final readonly class EnumGenerator
         $writer->writeLine('private static array $known = [];');
         $writer->writeLine();
 
-        // Public readonly value property
-        $writer->writeLine("public readonly {$backingType} \$value;");
-        $writer->writeLine();
-
-        // Private constructor
-        $writer->writeLine("private function __construct({$backingType} \$value)");
-        $writer->openBlock('{');
-        $writer->writeLine('$this->value = $value;');
-        $writer->closeBlock();
+        // Private constructor with the public readonly value property
+        $writer->writeLine('private function __construct(');
+        $writer->pushIndent();
+        $writer->writeLine("public readonly {$backingType} \$value");
+        $writer->popIndent();
+        $writer->writeLine(') {}');
         $writer->writeLine();
 
         // Named static factory methods for each known value

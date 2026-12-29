@@ -18,17 +18,13 @@ namespace Smithy\Auth;
  */
 final class IdentityResolvers implements IdentityResolversInterface
 {
-    /** @var array<class-string<IdentityInterface>, IdentityResolverInterface<IdentityInterface>> */
-    private array $resolvers;
-
     /**
      * @param array<class-string<IdentityInterface>, IdentityResolverInterface<IdentityInterface>> $resolvers
      *        Resolvers keyed by the identity type they resolve.
      */
-    public function __construct(array $resolvers = [])
-    {
-        $this->resolvers = $resolvers;
-    }
+    public function __construct(
+        private array $resolvers = []
+    ) {}
 
     /**
      * Return a copy with `$resolver` registered for `$identityClass`.

@@ -70,7 +70,7 @@ final class EnumGeneratorTest extends TestCase
         );
         // Constructor takes the backing string type.
         $this->assertStringContainsString(
-            'private function __construct(string $value)',
+            "private function __construct(\n        public readonly string \$value\n    ) {}",
             $file->content
         );
         // getValue() returns the backing type.
@@ -105,7 +105,7 @@ final class EnumGeneratorTest extends TestCase
         );
         // The backing type is `int` for intEnum, not `string`.
         $this->assertStringContainsString(
-            'private function __construct(int $value)',
+            "private function __construct(\n        public readonly int \$value\n    ) {}",
             $file->content
         );        $this->assertStringContainsString(
             'public function getValue(): int',
