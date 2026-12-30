@@ -79,7 +79,7 @@ final class BigDecimalDocumentTest extends TestCase
             );
 
         (new BigDecimalDocument($value))->serialize($serializer, 0);
-        $this->assertNotNull($captured);
+        $this->assertInstanceOf(Schema::class, $captured);
         $this->assertSame(ShapeType::BigDecimal->value, $captured->type);
     }
 }

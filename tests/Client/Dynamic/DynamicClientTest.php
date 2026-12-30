@@ -16,6 +16,7 @@ use Psr\Http\Message\RequestInterface;
 use Smithy\Client\{
     ClientConfig,
     Dynamic\DynamicClient,
+    Dynamic\DynamicOperation,
     Dynamic\DynamicService,
     RequestOverrideConfig
 };
@@ -1022,7 +1023,7 @@ final class DynamicClientTest extends TestCase
             endpointParameters: ['Host' => 'example.com']
         );
         $operation = $client->getOperation('Echo');
-        self::assertNotNull($operation);
+        self::assertInstanceOf(DynamicOperation::class, $operation);
         $input = $operation->createInputFromValue(['message' => 'hello']);
 
         $endpoint = $client->getConfig()->endpointResolver->resolveEndpoint(

@@ -229,7 +229,7 @@ final class RpcV2CborClientProtocolTest extends TestCase
         );
 
         $messageMember = $outputSchema->getMember('message');
-        self::assertNotNull($messageMember);
+        self::assertInstanceOf(Schema::class, $messageMember);
         self::assertSame('ok', $output->getMemberValue($messageMember));
     }
 
@@ -278,7 +278,7 @@ final class RpcV2CborClientProtocolTest extends TestCase
         );
 
         $messageMember = $outputSchema->getMember('message');
-        self::assertNotNull($messageMember);
+        self::assertInstanceOf(Schema::class, $messageMember);
         self::assertSame('ok', $output->getMemberValue($messageMember));
     }
 

@@ -78,7 +78,7 @@ final class BooleanDocumentTest extends TestCase
             );
 
         $doc->serialize($serializer, 0);
-        $this->assertNotNull($captured);
+        $this->assertInstanceOf(Schema::class, $captured);
         $this->assertSame(ShapeType::Boolean->value, $captured->type);
     }
 }

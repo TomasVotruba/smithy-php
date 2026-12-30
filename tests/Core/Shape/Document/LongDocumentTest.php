@@ -63,7 +63,7 @@ final class LongDocumentTest extends TestCase
             );
 
         (new LongDocument(5))->serialize($serializer, 0);
-        $this->assertNotNull($captured);
+        $this->assertInstanceOf(Schema::class, $captured);
         $this->assertSame(ShapeType::Long->value, $captured->type);
     }
 }

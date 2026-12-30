@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Smithy\Core\Shape\BigInteger;
 use Smithy\Core\Shape\Exception\InvalidShapeValueException;
 
-class BigIntegerTest extends TestCase
+final class BigIntegerTest extends TestCase
 {
     public function testAcceptsPositiveDigits(): void
     {

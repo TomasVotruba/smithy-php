@@ -16,12 +16,12 @@ use Smithy\Core\Serde\SchemaExtensionProviderInterface;
 use Smithy\Core\Shape\ShapeType;
 use Smithy\Tests\Core\Serde\Utils\CountingExtensionProviderFixture;
 
-class SchemaExtensionTest extends TestCase
+final class SchemaExtensionTest extends TestCase
 {
     public function testExtensionKeyAssignsUniqueIds(): void
     {
-        $provider1 = $this->createMock(SchemaExtensionProviderInterface::class);
-        $provider2 = $this->createMock(SchemaExtensionProviderInterface::class);
+        $provider1 = $this->createStub(SchemaExtensionProviderInterface::class);
+        $provider2 = $this->createStub(SchemaExtensionProviderInterface::class);
         $key1 = new SchemaExtensionKey($provider1);
         $key2 = new SchemaExtensionKey($provider2);
         $this->assertNotEquals($key1->id, $key2->id);
@@ -48,12 +48,12 @@ class SchemaExtensionTest extends TestCase
         // First call computes
         $result1 = $schema->getExtension($key);
         $this->assertEquals('computed_test#Bar', $result1);
-        $this->assertEquals(1, $provider->calls);
+        $this->assertSame(1, $provider->calls);
 
         // Second call returns cached
         $result2 = $schema->getExtension($key);
         $this->assertEquals('computed_test#Bar', $result2);
-        $this->assertEquals(1, $provider->calls); // NOT incremented
+        $this->assertSame(1, $provider->calls); // NOT incremented
     }
 
     public function testProviderCanReturnNull(): void

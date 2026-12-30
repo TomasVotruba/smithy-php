@@ -23,6 +23,7 @@ use Smithy\Client\Interceptor\{
     RequestContext
 };
 use Smithy\Core\Endpoint\Endpoint;
+use Smithy\Core\Serde\Schema;
 use Smithy\Core\Transport\TransportRequestInterface;
 use Smithy\Http\Message\{
     HttpTransportRequest,
@@ -252,7 +253,7 @@ final class HostPrefixInterceptorTest extends TestCase
 
         self::assertSame($input, $context->input);
         $member = $input->getSchema()->getMember('label');
-        self::assertNotNull($member);
+        self::assertInstanceOf(Schema::class, $member);
         self::assertSame('bar', $input->getMemberValue($member));
     }
 

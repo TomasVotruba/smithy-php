@@ -73,7 +73,7 @@ final class ListDocumentTest extends TestCase
             );
 
         (new ListDocument([]))->serialize($serializer, 0);
-        $this->assertNotNull($captured);
+        $this->assertInstanceOf(Schema::class, $captured);
         $this->assertSame(ShapeType::List_->value, $captured->type);
     }
 }

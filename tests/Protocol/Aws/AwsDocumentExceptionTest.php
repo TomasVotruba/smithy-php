@@ -42,7 +42,7 @@ final class AwsDocumentExceptionTest extends TestCase
         );
 
         $detail = $schema->getMember('detail');
-        $this->assertNotNull($detail);
+        $this->assertInstanceOf(Schema::class, $detail);
 
         $this->assertSame($schema, $error->getSchema());
         $this->assertSame(
@@ -101,7 +101,7 @@ final class AwsDocumentExceptionTest extends TestCase
         $error->setRetryAfter(2.5);
 
         $detail = $schema->getMember('detail');
-        $this->assertNotNull($detail);
+        $this->assertInstanceOf(Schema::class, $detail);
 
         $copy = $error->withMemberValue($detail, 'new');
 

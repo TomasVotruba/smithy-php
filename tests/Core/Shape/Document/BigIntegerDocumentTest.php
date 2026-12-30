@@ -79,7 +79,7 @@ final class BigIntegerDocumentTest extends TestCase
             );
 
         (new BigIntegerDocument($value))->serialize($serializer, 0);
-        $this->assertNotNull($captured);
+        $this->assertInstanceOf(Schema::class, $captured);
         $this->assertSame(ShapeType::BigInteger->value, $captured->type);
     }
 }

@@ -93,7 +93,7 @@ final class IntegerDocumentTest extends TestCase
             );
 
         (new IntegerDocument(5))->serialize($serializer, 0);
-        $this->assertNotNull($captured);
+        $this->assertInstanceOf(Schema::class, $captured);
         $this->assertSame(ShapeType::Integer->value, $captured->type);
     }
 }

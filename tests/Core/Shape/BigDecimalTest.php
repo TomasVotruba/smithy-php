@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use Smithy\Core\Shape\BigDecimal;
 use Smithy\Core\Shape\Exception\InvalidShapeValueException;
 
-class BigDecimalTest extends TestCase
+final class BigDecimalTest extends TestCase
 {
     #[DataProvider('validValues')]
     public function testAcceptsValidValue(string $valid): void

@@ -1,0 +1,10 @@
+{
+    "type": "misc",
+    "packages": [
+        "client",
+        "core",
+        "protocol",
+        "protocol-aws"
+    ],
+    "description": "Assert exact types in tests, use stubs and final test classes."
+}
