@@ -4,7 +4,7 @@ BENCHMARK_PHP ?= $(PHP) -d opcache.enable_cli=1 -d opcache.jit=tracing -d opcach
 
 .DEFAULT_GOAL := help
 
-.PHONY: help install autoload test lint fuzz static-analysis check codegen codegen-output codegen-output-check license-check package-manifests-check declared-dependencies-check composer-validate changelog-add changelog-check changelog-compile clean benchmark benchmark-generate benchmark-serde benchmark-client benchmark-update-results benchmark-clean
+.PHONY: help install autoload test lint fuzz static-analysis rector rector-check check codegen codegen-output codegen-output-check license-check package-manifests-check declared-dependencies-check composer-validate changelog-add changelog-check changelog-compile clean benchmark benchmark-generate benchmark-serde benchmark-client benchmark-update-results benchmark-clean
 .NOTPARALLEL: check benchmark
 
 help: ## List available targets
@@ -27,6 +27,12 @@ fuzz: ## Run fuzz targets; pass targets and --max-duration with ARGS
 
 static-analysis: ## Run PHPStan
 	$(COMPOSER) static-analysis $(if $(ARGS),-- $(ARGS))
+
+rector: ## Apply Rector rules
+	$(COMPOSER) rector $(if $(ARGS),-- $(ARGS))
+
+rector-check: ## Check that Rector rules are applied
+	$(COMPOSER) rector:check $(if $(ARGS),-- $(ARGS))
 
 check: ## Run checks used by CI
 	$(MAKE) lint

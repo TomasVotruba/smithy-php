@@ -1,0 +1,10 @@
+{
+    "type": "misc",
+    "packages": [
+        "codec",
+        "codegen",
+        "client",
+        "http"
+    ],
+    "description": "Add Rector with the rules the code already follows."
+}
