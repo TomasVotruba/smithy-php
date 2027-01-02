@@ -36,7 +36,7 @@ final class PhpCodeWriter
     private array $sameNamespaceReferences = [];
 
     public function __construct(
-        private string $namespace = ''
+        private readonly string $namespace = ''
     ) {}
 
     /**
