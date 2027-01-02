@@ -90,7 +90,7 @@ final class InterceptorChainTest extends TestCase
         $ordinary->expects(self::never())->method('interceptCall');
         $inner = $this->callWrapper('inner', $calls);
         $output = new FakeOutput('output');
-        $terminal = function (InputContext $ctx) use ($calls, $output) {
+        $terminal = function (InputContext $ctx) use ($calls, $output): FakeOutput {
             $calls[] = 'call';
 
             return $output;

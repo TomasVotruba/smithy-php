@@ -900,7 +900,7 @@ final class CurlClientTest extends TestCase
 
         try {
             $responses = $eventLoop->run([
-                static fn() => $client->sendRequest(
+                static fn(): ResponseInterface => $client->sendRequest(
                     $request,
                     new HttpRequestOptions(
                         timeout: 1.0,
@@ -3564,7 +3564,7 @@ final class CurlClientTest extends TestCase
         $client ??= new CurlClient();
         $options ??= new HttpRequestOptions(timeout: 5.0);
         $responses = Async::all(
-            static fn() => $client->sendRequest(
+            static fn(): ResponseInterface => $client->sendRequest(
                 $request,
                 $options
             )

@@ -31,6 +31,7 @@ use Smithy\Http\Client\Curl\{
     CurlConnection,
     CurlConnectionManager
 };
+use Smithy\Http\Client\Connection\ExchangeInterface;
 use Smithy\Http\Client\Exception\ConnectionAcquireTimeoutException;
 use Smithy\Tests\Http\Client\Curl\Utils\{
     NonCurlConnectionFixture,
@@ -174,7 +175,7 @@ final class CurlConnectionManagerTest extends TestCase
 
         try {
             $eventLoop->run([
-                static fn() => $manager->lease($context)
+                static fn(): ExchangeInterface => $manager->lease($context)
             ]);
             $this->fail('Expected connection acquisition to time out.');
         } catch (ConnectionAcquireTimeoutException $error) {
@@ -436,7 +437,7 @@ final class CurlConnectionManagerTest extends TestCase
 
         try {
             (new RevoltEventLoop())->run([
-                static fn() => $manager->lease($context)
+                static fn(): ExchangeInterface => $manager->lease($context)
             ]);
             $this->fail('Expected connection acquisition to time out.');
         } catch (ConnectionAcquireTimeoutException) {

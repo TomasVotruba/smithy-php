@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
+use Smithy\Auth\AuthSchemeInterface;
 use Smithy\Client\{
     ClientConfig,
     Dynamic\DynamicClient,
@@ -913,7 +914,7 @@ final class DynamicClientTest extends TestCase
         self::assertContains(
             'example.auth#custom',
             \array_map(
-                static fn($scheme): string => $scheme->getSchemeId(),
+                static fn(AuthSchemeInterface $scheme): string => $scheme->getSchemeId(),
                 $client->getConfig()->supportedAuthSchemes
             )
         );
