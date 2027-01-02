@@ -24,14 +24,14 @@ use Smithy\Core\Shape\Document\UnionDocument;
 /**
  * Deserialize JSON into Smithy shapes.
  */
-final class JsonDeserializer implements ShapeDeserializerInterface
+final readonly class JsonDeserializer implements ShapeDeserializerInterface
 {
-    private readonly JsonCodecSettings $settings;
-    private readonly bool $honorTimestampFormatTrait;
+    private JsonCodecSettings $settings;
+    private bool $honorTimestampFormatTrait;
     /**
      * Decoded wire body.
      */
-    private readonly mixed $parsed;
+    private mixed $parsed;
 
     public function __construct(
         StreamInterface $source,

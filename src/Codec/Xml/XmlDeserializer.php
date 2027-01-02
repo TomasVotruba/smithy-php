@@ -30,13 +30,13 @@ use Smithy\Core\Shape\Document\UnionDocument;
  *           depend on {@see ShapeDeserializerInterface}. The concrete parser
  *           choice is a private detail of the codec.
  */
-final class XmlDeserializer implements ShapeDeserializerInterface
+final readonly class XmlDeserializer implements ShapeDeserializerInterface
 {
-    private readonly XmlCodecSettings $settings;
-    private readonly bool $honorTimestampFormatTrait;
+    private XmlCodecSettings $settings;
+    private bool $honorTimestampFormatTrait;
 
     public function __construct(
-        private readonly \SimpleXMLElement $element,
+        private \SimpleXMLElement $element,
         ?XmlCodecSettings $settings = null
     )
     {
